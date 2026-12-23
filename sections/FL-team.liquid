@@ -1,0 +1,1777 @@
+{% assign section_id = section.id | default: 'fl-team' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+{% assign data_source = section.settings.data_source | default: 'manual' %}
+
+{% assign show_eyebrow = true %}
+{% if section.settings.show_eyebrow == false %}
+  {% assign show_eyebrow = false %}
+{% endif %}
+
+{% assign show_secondary_btn = true %}
+{% if section.settings.show_secondary_btn == false %}
+  {% assign show_secondary_btn = false %}
+{% endif %}
+
+{% assign show_decorations = true %}
+{% if section.settings.show_decorations == false %}
+  {% assign show_decorations = false %}
+{% endif %}
+
+{% assign show_socials = true %}
+{% if section.settings.show_socials == false %}
+  {% assign show_socials = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign eyebrow_text = section.settings.eyebrow_text | default: 'Our Team' %}
+{% if shop.locale == 'ar' %}
+  {% assign eyebrow_text = section.settings.eyebrow_text_ar | default: 'فريقنا' %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Meet Our **Experts**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'تعرّف على **خبراء الرعاية**' %}
+{% endif %}
+
+{% assign secondary_btn_text = section.settings.secondary_btn_text | default: 'View All Team' %}
+{% if shop.locale == 'ar' %}
+  {% assign secondary_btn_text = section.settings.secondary_btn_text_ar | default: 'عرض جميع الفريق' %}
+{% endif %}
+{% assign secondary_btn_url = section.settings.secondary_btn_url | default: '/team' %}
+
+{% assign primary_btn_text = section.settings.primary_btn_text | default: 'Book Now' %}
+{% if shop.locale == 'ar' %}
+  {% assign primary_btn_text = section.settings.primary_btn_text_ar | default: 'احجز الآن' %}
+{% endif %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 64 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 64 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 36 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 40 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign has_custom_bg = false %}
+{% if bg_type == 'color' or bg_type == 'image' or bg_type == 'video' %}
+  {% assign has_custom_bg = true %}
+{% endif %}
+
+{% assign manual_members = section.settings.members %}
+{% assign picked_members = section.settings.team_ids %}
+{% assign use_picked = false %}
+{% if data_source == 'team_picker' and picked_members != blank and picked_members.size > 0 %}
+  {% assign use_picked = true %}
+{% endif %}
+
+{% assign default_members_list = manual_members %}
+{% if use_picked %}
+  {% assign default_members_list = picked_members %}
+{% endif %}
+
+<section
+  id="fl-team-{{ section_id }}"
+  class="fl-team{% if has_custom_bg %} fl-team--has-bg{% endif %}{% if sec_width == 'full_width' %} fl-team--full{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-source="{{ data_source }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  {% if bg_type == 'color' and section.settings.section_bg != blank %}
+    style="background-color: {{ section.settings.section_bg }};"
+  {% endif %}
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-team__bg-layer" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" class="fl-team__bg-img" loading="lazy">
+    </div>
+  {% endif %}
+
+  {% if bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-team__bg-layer" aria-hidden="true">
+      <video class="fl-team__bg-video" autoplay muted loop playsinline>
+        <source src="{{ section.settings.section_bg_video }}">
+      </video>
+    </div>
+  {% endif %}
+
+  {% if show_decorations %}
+    <span class="fl-team__deco fl-team__deco--1" aria-hidden="true">
+      <svg viewBox="0 0 112 112" width="112" height="112" fill="currentColor">
+        <ellipse cx="22" cy="52" rx="11" ry="15" transform="rotate(-22 22 52)"/>
+        <ellipse cx="44" cy="30" rx="11" ry="16" transform="rotate(-8 44 30)"/>
+        <ellipse cx="68" cy="30" rx="11" ry="16" transform="rotate(8 68 30)"/>
+        <ellipse cx="90" cy="52" rx="11" ry="15" transform="rotate(22 90 52)"/>
+        <path d="M56 49c-17 0-29 14-29 26 0 10 8 16 17 16 5 0 8-3 12-3s7 3 12 3c9 0 17-6 17-16 0-12-12-26-29-26z"/>
+      </svg>
+    </span>
+    <span class="fl-team__deco fl-team__deco--2" aria-hidden="true">
+      <svg viewBox="0 0 112 112" width="96" height="96" fill="currentColor">
+        <ellipse cx="22" cy="52" rx="11" ry="15" transform="rotate(-22 22 52)"/>
+        <ellipse cx="44" cy="30" rx="11" ry="16" transform="rotate(-8 44 30)"/>
+        <ellipse cx="68" cy="30" rx="11" ry="16" transform="rotate(8 68 30)"/>
+        <ellipse cx="90" cy="52" rx="11" ry="15" transform="rotate(22 90 52)"/>
+        <path d="M56 49c-17 0-29 14-29 26 0 10 8 16 17 16 5 0 8-3 12-3s7 3 12 3c9 0 17-6 17-16 0-12-12-26-29-26z"/>
+      </svg>
+    </span>
+  {% endif %}
+
+  <div class="fl-team__inner">
+    <div class="fl-team__header">
+      <div class="fl-team__header-text">
+        {% if show_eyebrow and eyebrow_text != blank %}
+          <div class="fl-team__eyebrow">
+            <span class="fl-team__eyebrow-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+              </svg>
+            </span>
+            <span>{{ eyebrow_text }}</span>
+          </div>
+        {% endif %}
+
+        {% if heading_text != blank %}
+          <h2 class="fl-team__heading">
+            {% assign heading_parts = heading_text | split: '**' %}
+            {% for part in heading_parts %}
+              {% assign mod_val = forloop.index | modulo: 2 %}
+              {% if mod_val == 0 %}
+                <span class="fl-team__heading-highlight">{{ part }}</span>
+              {% else %}
+                {{ part }}
+              {% endif %}
+            {% endfor %}
+          </h2>
+        {% endif %}
+      </div>
+
+      {% if show_secondary_btn and secondary_btn_text != blank %}
+        <div class="fl-team__header-cta fl-team__header-cta--desktop">
+          <a href="{{ secondary_btn_url }}" class="fl-team__secondary-btn">{{ secondary_btn_text }}</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if default_members_list.size > 0 %}
+      <div class="fl-team__stage">
+        {% comment %} Selector list (right rail on desktop RTL, stacked cards below featured card on mobile) {% endcomment %}
+        <div class="fl-team__selector" role="tablist" aria-label="{{ heading_text | replace: '**', '' }}">
+          <div class="fl-team__rail" aria-hidden="true">
+            <span class="fl-team__rail-indicator" data-fl-team-indicator></span>
+          </div>
+          <div class="fl-team__selector-list">
+            {% for member in default_members_list %}
+              {% if use_picked %}
+                {% assign m_name = member.name | default: '' %}
+                {% assign m_role = member.role | default: member.title | default: '' %}
+                {% assign m_img_url = member.image | default: member.avatar | default: '' %}
+              {% else %}
+                {% assign m_name = member.name %}
+                {% if shop.locale == 'ar' and member.name_ar != blank %}
+                  {% assign m_name = member.name_ar %}
+                {% endif %}
+                {% assign m_role = member.role %}
+                {% if shop.locale == 'ar' and member.role_ar != blank %}
+                  {% assign m_role = member.role_ar %}
+                {% endif %}
+                {% assign m_img_raw = member.image %}
+                {% assign m_img_url = '' %}
+                {% if m_img_raw != blank %}
+                  {% if m_img_raw.url != blank %}
+                    {% assign m_img_url = m_img_raw.url %}
+                  {% elsif m_img_raw.src != blank %}
+                    {% assign m_img_url = m_img_raw.src %}
+                  {% else %}
+                    {% assign m_img_url = m_img_raw | image_url %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+              <button
+                type="button"
+                class="fl-team__selector-item{% if forloop.first %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                data-fl-team-tab="{{ forloop.index0 }}"
+              >
+                <span class="fl-team__selector-avatar">
+                  {% if m_img_url != blank %}
+                    <img src="{{ m_img_url }}" alt="{{ m_name }}" loading="lazy">
+                  {% else %}
+                    <span class="fl-team__avatar-fallback" aria-hidden="true">{{ m_name | slice: 0, 1 }}</span>
+                  {% endif %}
+                </span>
+                <span class="fl-team__selector-meta">
+                  <span class="fl-team__selector-name">{{ m_name }}</span>
+                  {% if m_role != blank %}
+                    <span class="fl-team__selector-role">{{ m_role }}</span>
+                  {% endif %}
+                </span>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% comment %} Featured Showcase Panels {% endcomment %}
+        <div class="fl-team__panels">
+          {% for member in default_members_list %}
+            {% if use_picked %}
+              {% assign m_name = member.name | default: '' %}
+              {% assign m_role = member.role | default: member.title | default: '' %}
+              {% assign m_bio = member.bio | default: member.excerpt | default: member.description | default: '' %}
+              {% assign m_img_url = member.image | default: member.avatar | default: '' %}
+              {% assign m_url = member.url | default: '/team' %}
+              {% assign m_btn = primary_btn_text %}
+              {% assign m_ig = member.instagram | default: '' %}
+              {% assign m_tw = member.twitter | default: '' %}
+              {% assign m_fb = member.facebook | default: '' %}
+              {% assign m_li = member.linkedin | default: '' %}
+            {% else %}
+              {% assign m_name = member.name %}
+              {% if shop.locale == 'ar' and member.name_ar != blank %}
+                {% assign m_name = member.name_ar %}
+              {% endif %}
+              {% assign m_role = member.role %}
+              {% if shop.locale == 'ar' and member.role_ar != blank %}
+                {% assign m_role = member.role_ar %}
+              {% endif %}
+              {% assign m_bio = member.bio %}
+              {% if shop.locale == 'ar' and member.bio_ar != blank %}
+                {% assign m_bio = member.bio_ar %}
+              {% endif %}
+              {% assign m_img_raw = member.image %}
+              {% assign m_img_url = '' %}
+              {% if m_img_raw != blank %}
+                {% if m_img_raw.url != blank %}
+                  {% assign m_img_url = m_img_raw.url %}
+                {% elsif m_img_raw.src != blank %}
+                  {% assign m_img_url = m_img_raw.src %}
+                {% else %}
+                  {% assign m_img_url = m_img_raw | image_url %}
+                {% endif %}
+              {% endif %}
+              {% assign m_url = member.cta_url | default: '/contact-us' %}
+              {% assign m_btn = member.cta_text | default: primary_btn_text %}
+              {% if shop.locale == 'ar' and member.cta_text_ar != blank %}
+                {% assign m_btn = member.cta_text_ar %}
+              {% endif %}
+              {% assign m_ig = member.instagram | default: '' %}
+              {% assign m_tw = member.twitter | default: '' %}
+              {% assign m_fb = member.facebook | default: '' %}
+              {% assign m_li = member.linkedin | default: '' %}
+            {% endif %}
+
+            <article
+              class="fl-team__card{% if forloop.first %} is-active{% endif %}"
+              role="tabpanel"
+              data-fl-team-panel="{{ forloop.index0 }}"
+              {% unless forloop.first %}hidden{% endunless %}
+            >
+              <div class="fl-team__card-media">
+                {% if m_img_url != blank %}
+                  <img src="{{ m_img_url }}" alt="{{ m_name }}" loading="lazy">
+                {% else %}
+                  <div class="fl-team__card-placeholder" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4"/>
+                      <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
+                    </svg>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="fl-team__card-body">
+                <div class="fl-team__card-meta">
+                  {% if m_name != blank %}
+                    <h3 class="fl-team__card-name">{{ m_name }}</h3>
+                  {% endif %}
+                  {% if m_role != blank %}
+                    <div class="fl-team__card-role">{{ m_role }}</div>
+                  {% endif %}
+                </div>
+
+                {% if m_bio != blank %}
+                  <p class="fl-team__card-bio">{{ m_bio }}</p>
+                {% endif %}
+
+                <div class="fl-team__card-actions">
+                  <a href="{{ m_url }}" class="fl-team__primary-btn">
+                    <span class="fl-team__primary-btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                        <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                        <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                        <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                        <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                        <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                      </svg>
+                    </span>
+                    <span>{{ m_btn }}</span>
+                  </a>
+
+                  {% if show_socials %}
+                    <div class="fl-team__socials">
+                      {% if m_ig != blank %}
+                        <a href="{{ m_ig }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="fl-team__social-link">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                          </svg>
+                        </a>
+                      {% endif %}
+                      {% if m_tw != blank %}
+                        <a href="{{ m_tw }}" target="_blank" rel="noopener noreferrer" aria-label="X" class="fl-team__social-link">
+                          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                          </svg>
+                        </a>
+                      {% endif %}
+                      {% if m_li != blank %}
+                        <a href="{{ m_li }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="fl-team__social-link">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-3.16-1.69-4.63-3.94-4.63-1.82 0-2.63 1-3.09 1.7V8.5H10.04c.04.96 0 11 0 11h3.37v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.35 1.87-1.35 1.32 0 1.85 1.01 1.85 2.48V19.5h3.37v-6.48h-.18z"/>
+                          </svg>
+                        </a>
+                      {% endif %}
+                      {% if m_fb != blank %}
+                        <a href="{{ m_fb }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="fl-team__social-link">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                          </svg>
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if show_secondary_btn and secondary_btn_text != blank %}
+      <div class="fl-team__header-cta fl-team__header-cta--mobile">
+        <a href="{{ secondary_btn_url }}" class="fl-team__secondary-btn">{{ secondary_btn_text }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #fl-team-{{ section_id }} {
+    --fl-tm-eyebrow: {% if use_custom_colors %}{{ section.settings.eyebrow_color | default: '#996801' }}{% else %}color-mix(in srgb, var(--color-primary, #FED102) 60%, #3E2A00){% endif %};
+    --fl-tm-eyebrow-bg: {% if use_custom_colors %}{{ section.settings.eyebrow_bg_color | default: '#C6E2FC' }}{% else %}#C6E2FC{% endif %};
+    --fl-tm-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-tm-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-tm-card-bg: {% if use_custom_colors %}{{ section.settings.card_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
+    --fl-tm-name: {% if use_custom_colors %}{{ section.settings.member_name_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-tm-role: {% if use_custom_colors %}{{ section.settings.member_role_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
+    --fl-tm-role-mobile: #2286D2;
+    --fl-tm-bio: {% if use_custom_colors %}{{ section.settings.member_bio_color | default: '#575B62' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 65%, transparent){% endif %};
+    --fl-tm-accent: {% if use_custom_colors %}{{ section.settings.accent_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-tm-btn-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-tm-btn-text: {% if use_custom_colors %}{{ section.settings.primary_btn_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-tm-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-tm-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-tm-btn-hover-text: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-tm-btn-hover-icon-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_icon_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-tm-btn-hover-icon: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-tm-sec-btn-border: {% if use_custom_colors %}{{ section.settings.secondary_btn_border_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
+    --fl-tm-sec-btn-text: {% if use_custom_colors %}{{ section.settings.secondary_btn_text_color | default: '#1C1D21' }}{% else %}var(--text-color, #1C1D21){% endif %};
+    --fl-tm-track: #E3E4E5;
+    --fl-tm-deco: #C6E2FC;
+
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding-top: {{ pad_top_m }}px;
+    padding-bottom: {{ pad_bot_m }}px;
+    margin-bottom: {{ margin_bot_m }}px;
+    font-family: var(--font-body, 'Tajawal', sans-serif);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__bg-img,
+  #fl-team-{{ section_id }} .fl-team__bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__deco {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    color: var(--fl-tm-deco);
+    opacity: 0.7;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-team-{{ section_id }}.fl-team--full .fl-team__inner {
+    max-width: 100%;
+    padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  /* Mobile Header (matches Team mobile.svg) */
+  #fl-team-{{ section_id }} .fl-team__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__header-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background-color: var(--fl-tm-eyebrow-bg);
+    color: #090A0C;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__eyebrow-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__heading {
+    margin: 0;
+    font-family: var(--font-heading, var(--font-body, 'Tajawal', sans-serif));
+    font-size: clamp(28px, 7.6vw, 36px);
+    font-weight: 800;
+    line-height: 1.24;
+    color: var(--fl-tm-title);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__heading-highlight {
+    color: var(--fl-tm-highlight);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__header-cta--desktop {
+    display: none;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__header-cta--mobile {
+    display: block;
+    margin-top: 20px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 54px;
+    padding: 0 28px;
+    border-radius: 999px;
+    border: 1.5px solid var(--fl-tm-sec-btn-border);
+    color: var(--fl-tm-sec-btn-text);
+    background: transparent;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__secondary-btn:hover {
+    background-color: var(--fl-tm-btn-hover-bg);
+    border-color: var(--fl-tm-btn-hover-bg);
+    color: var(--fl-tm-btn-hover-text);
+  }
+
+  /* Stage: on mobile featured card first, selector cards below */
+  #fl-team-{{ section_id }} .fl-team__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__panels {
+    order: 1;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector {
+    order: 2;
+    position: relative;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__rail {
+    display: none;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 80px;
+    padding: 12px 14px;
+    border: 2px solid transparent;
+    border-radius: 24px;
+    background-color: var(--fl-tm-card-bg);
+    cursor: pointer;
+    text-align: start;
+    font-family: inherit;
+    box-shadow: 0 4px 14px rgba(9, 10, 12, 0.035);
+    transition: border-color 0.2s ease;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-item.is-active {
+    border-color: var(--fl-tm-accent);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #E1F0FD;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__avatar-fallback {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--fl-tm-name);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-name {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #2B2D32;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-item.is-active .fl-team__selector-name {
+    color: var(--fl-tm-name);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-role {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #747981;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__selector-item.is-active .fl-team__selector-role {
+    color: var(--fl-tm-role);
+  }
+
+  /* Featured Card (Mobile) */
+  #fl-team-{{ section_id }} .fl-team__card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--fl-tm-card-bg);
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(5, 40, 70, 0.055);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card[hidden] {
+    display: none;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-media {
+    width: 100%;
+    height: 223px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #DCEEFB 0%, #FFF2C5 100%);
+    flex-shrink: 0;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(5, 40, 70, 0.35);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: start;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-name {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--fl-tm-name);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-role {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fl-tm-role-mobile);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-bio {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--fl-tm-bio);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 2px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 52px;
+    padding: 6px 24px 6px 10px;
+    border-radius: 40px;
+    background-color: var(--fl-tm-btn-bg, #FED102);
+    color: var(--fl-tm-btn-text, #090A0C);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
+    transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  #fl-team-{{ section_id }}[dir="rtl"] .fl-team__primary-btn {
+    padding: 6px 10px 6px 24px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn:hover {
+    background-color: var(--fl-tm-btn-hover-bg, #052846);
+    color: var(--fl-tm-btn-hover-text, #FFFFFF);
+    box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: var(--fl-tm-btn-icon-bg, #FFFFFF);
+    color: var(--fl-tm-btn-text, #090A0C);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn:hover .fl-team__primary-btn-icon {
+    background-color: var(--fl-tm-btn-hover-icon-bg, #FED102);
+    color: var(--fl-tm-btn-hover-icon, #090A0C);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__primary-btn:hover .fl-team__primary-btn-icon svg {
+    transform: scale(1.32) rotate(18deg);
+  }
+
+  #fl-team-{{ section_id }}[dir="rtl"] .fl-team__primary-btn:hover .fl-team__primary-btn-icon svg {
+    transform: scale(1.32) rotate(-18deg);
+  }
+
+  #fl-team-{{ section_id }} .fl-team__socials {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-tm-name);
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__social-link:hover {
+    color: var(--fl-tm-role-mobile);
+    transform: translateY(-2px);
+  }
+
+  /* Desktop Prototype Layout (matches Team Section – Prototype desktop.svg 1280x622) */
+  @media (min-width: 1024px) {
+    #fl-team-{{ section_id }} {
+      padding-top: {{ pad_top_d }}px;
+      padding-bottom: {{ pad_bot_d }}px;
+      margin-bottom: {{ margin_bot_d }}px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__deco {
+      display: block;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__deco--1 {
+      top: 40px;
+      inset-inline-end: 24px;
+      transform: rotate(-14deg);
+    }
+
+    #fl-team-{{ section_id }} .fl-team__deco--2 {
+      top: 40px;
+      inset-inline-start: 28px;
+      transform: rotate(12deg);
+    }
+
+    #fl-team-{{ section_id }} .fl-team__header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      text-align: start;
+      margin-bottom: 44px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__header-text {
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__eyebrow {
+      background: transparent;
+      padding: 0;
+      height: auto;
+      color: var(--fl-tm-eyebrow);
+      font-size: 16px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__eyebrow-icon {
+      color: var(--fl-tm-highlight);
+    }
+
+    #fl-team-{{ section_id }} .fl-team__heading {
+      font-size: clamp(36px, 3.3vw, 48px);
+      line-height: 1.18;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__header-cta--desktop {
+      display: block;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__header-cta--mobile {
+      display: none;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__secondary-btn {
+      width: auto;
+      min-width: 192px;
+      height: 53px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__stage {
+      display: grid;
+      grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+      gap: 40px;
+      align-items: stretch;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector {
+      order: 1;
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__rail {
+      display: block;
+      position: relative;
+      width: 2px;
+      background-color: var(--fl-tm-track);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__rail-indicator {
+      position: absolute;
+      inset-inline-start: -1px;
+      top: 0;
+      width: 4px;
+      height: 92px;
+      border-radius: 999px;
+      background-color: var(--fl-tm-accent);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s ease;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-list {
+      flex: 1 1 auto;
+      gap: 18px;
+      justify-content: space-between;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-item {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 6px 4px;
+      min-height: 82px;
+      gap: 14px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-avatar {
+      width: 76px;
+      height: 76px;
+      border: 3px solid transparent;
+      transition: border-color 0.22s ease;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-item.is-active .fl-team__selector-avatar {
+      border-color: var(--fl-tm-accent);
+      width: 79px;
+      height: 79px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-name {
+      font-size: 20px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-role {
+      font-size: 14px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__panels {
+      order: 2;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card {
+      flex-direction: row;
+      align-items: stretch;
+      border-radius: 40px;
+      padding: 20px;
+      min-height: 460px;
+      gap: 36px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-media {
+      width: 360px;
+      height: auto;
+      min-height: 420px;
+      border-radius: 28px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-body {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 16px 16px 16px 28px;
+      gap: 20px;
+    }
+
+    #fl-team-{{ section_id }}[dir="ltr"] .fl-team__card-body {
+      padding: 16px 28px 16px 16px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-name {
+      font-size: clamp(28px, 2.5vw, 36px);
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-role {
+      color: var(--fl-tm-role);
+      font-size: 16px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-bio {
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 456px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__card-actions {
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__primary-btn {
+      width: auto;
+      min-width: 172px;
+      height: 56px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('fl-team-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var debug = root.dataset.debug === 'true';
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-fl-team-tab]'));
+    var panels = Array.prototype.slice.call(root.querySelectorAll('[data-fl-team-panel]'));
+    var indicator = root.querySelector('[data-fl-team-indicator]');
+
+    function moveIndicator(tab) {
+      if (!indicator || !tab) return;
+      var listWrap = tab.parentElement;
+      if (!listWrap) return;
+      var top = tab.offsetTop;
+      var h = tab.offsetHeight || 88;
+      indicator.style.transform = 'translateY(' + top + 'px)';
+      indicator.style.height = h + 'px';
+    }
+
+    function activate(idx) {
+      tabs.forEach(function (t, i) {
+        var active = i === idx;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) moveIndicator(t);
+      });
+      panels.forEach(function (p, i) {
+        var active = i === idx;
+        p.classList.toggle('is-active', active);
+        p.hidden = !active;
+      });
+      if (debug) {
+        console.info('[FL-team] Switched member', { sectionId: '{{ section_id }}', index: idx });
+      }
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () {
+        activate(i);
+      });
+    });
+
+    if (tabs.length > 0) {
+      moveIndicator(tabs[0]);
+      window.addEventListener('resize', function () {
+        var activeTab = root.querySelector('[data-fl-team-tab].is-active') || tabs[0];
+        moveIndicator(activeTab);
+      });
+    }
+
+    if (debug) {
+      console.info('[FL-team] Initialized', { sectionId: '{{ section_id }}', count: tabs.length });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-team",
+  "name": {
+    "en": "Team Members - Fluffy",
+    "ar": "فريق العمل - فلافي"
+  },
+  "category": "team",
+  "preview": "",
+  "page_types": [
+    "home",
+    "team",
+    "team-member",
+    "about-us",
+    "services",
+    "custom"
+  ],
+  "reusable": true,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Background Type",
+      "label_ar": "نوع الخلفية",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None (Theme Default)", "label_ar": "بدون (خلفية القالب الافتراضية)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background Color",
+      "label_ar": "لون الخلفية",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Background Image",
+      "label_ar": "صورة الخلفية",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Indicator Color",
+      "label_ar": "لون التمييز والمؤشر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل حاوية (Container)" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل (Full Width)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorations",
+      "label": "Show Paw Decorations",
+      "label_ar": "إظهار زخارف الباو الجانبية",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "عناوين القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow",
+      "label": "Show Eyebrow",
+      "label_ar": "إظهار العنوان الترويجي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text_ar",
+      "label": "Promotional Title (Arabic)",
+      "label_ar": "العنوان الترويجي بالعربية",
+      "default": "فريقنا",
+      "visible_if": "{{ section.settings.show_eyebrow == true }}"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Promotional Title (English)",
+      "label_ar": "العنوان الترويجي بالإنجليزية",
+      "default": "Our Team",
+      "visible_if": "{{ section.settings.show_eyebrow == true }}"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow Text Color",
+      "label_ar": "لون العنوان الترويجي",
+      "default": "#996801",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_bg_color",
+      "label": "Eyebrow Background Color (Mobile)",
+      "label_ar": "لون خلفية العنوان الترويجي – جوال",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "تعرّف على **خبراء الرعاية**"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Meet Our **Experts**"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_btn",
+      "label": "Show Header Button",
+      "label_ar": "إظهار زر عرض الفريق بالكامل",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "secondary_btn_text_ar",
+      "label": "Header Button Text (Arabic)",
+      "label_ar": "نص زر عرض الفريق بالعربية",
+      "default": "عرض جميع الفريق",
+      "visible_if": "{{ section.settings.show_secondary_btn == true }}"
+    },
+    {
+      "type": "text",
+      "id": "secondary_btn_text",
+      "label": "Header Button Text (English)",
+      "label_ar": "نص زر عرض الفريق بالإنجليزية",
+      "default": "View All Team",
+      "visible_if": "{{ section.settings.show_secondary_btn == true }}"
+    },
+    {
+      "type": "url",
+      "id": "secondary_btn_url",
+      "label": "Header Button Link",
+      "label_ar": "رابط زر عرض الفريق",
+      "default": "/team",
+      "visible_if": "{{ section.settings.show_secondary_btn == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_border_color",
+      "label": "Header Button Border Color",
+      "label_ar": "لون حدود زر عرض الفريق",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_text_color",
+      "label": "Header Button Text Color",
+      "label_ar": "لون نص زر عرض الفريق",
+      "default": "#1C1D21",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Featured Card & Buttons",
+      "content_ar": "البطاقة المميزة والأزرار"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background Color",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "member_name_color",
+      "label": "Member Name Color",
+      "label_ar": "لون اسم العضو",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "member_role_color",
+      "label": "Member Role Color",
+      "label_ar": "لون المسمى الوظيفي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "member_bio_color",
+      "label": "Member Bio Color",
+      "label_ar": "لون نبذة العضو",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_socials",
+      "label": "Show Social Links",
+      "label_ar": "إظهار أيقونات التواصل الاجتماعي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "primary_btn_text_ar",
+      "label": "Default Button Text (Arabic)",
+      "label_ar": "نص الزر الافتراضي بالعربية",
+      "default": "احجز الآن"
+    },
+    {
+      "type": "text",
+      "id": "primary_btn_text",
+      "label": "Default Button Text (English)",
+      "label_ar": "نص الزر الافتراضي بالإنجليزية",
+      "default": "Book Now"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_hover_bg_color",
+      "label": "Button Hover Background Color",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_hover_text_color",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_hover_icon_bg_color",
+      "label": "Button Hover Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر عند التمرير",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_hover_icon_color",
+      "label": "Button Hover Icon Color",
+      "label_ar": "لون أيقونة الزر عند التمرير",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Team Members Data",
+      "content_ar": "بيانات فريق العمل"
+    },
+    {
+      "type": "select",
+      "id": "data_source",
+      "label": "Data Source",
+      "label_ar": "مصدر البيانات",
+      "default": "manual",
+      "options": [
+        { "value": "manual", "label": "Manual Entry", "label_ar": "إدخال يدوي" },
+        { "value": "team_picker", "label": "Select from Catalog", "label_ar": "الاختيار من الكتالوج" }
+      ]
+    },
+    {
+      "type": "team_picker",
+      "id": "team_ids",
+      "label": "Team Members from Catalog",
+      "label_ar": "أعضاء الفريق من الكتالوج",
+      "default": [],
+      "multiple": true,
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
+    },
+    {
+      "type": "repeater",
+      "id": "members",
+      "label": "Team Members",
+      "label_ar": "أعضاء الفريق",
+      "visible_if": "{{ section.settings.data_source == 'manual' }}",
+      "default": [
+        {
+          "name_ar": "د. عمر حسن",
+          "name": "Dr. Omar Hassan",
+          "role_ar": "طبيب بيطري أول",
+          "role": "Senior Veterinarian",
+          "bio_ar": "خبرة تزيد عن 10 سنوات في رعاية الحيوانات الأليفة والتغذية السليمة والفحوصات الدورية، مع شغف حقيقي بتوفير بيئة مريحة وآمنة لكل أليف.",
+          "bio": "Over 10 years of experience in pet care, nutrition, and preventive medicine with a passion for keeping every pet calm and healthy.",
+          "cta_text_ar": "احجز الآن",
+          "cta_text": "Book Now",
+          "cta_url": "/contact-us",
+          "instagram": "#",
+          "twitter": "#",
+          "linkedin": "#",
+          "facebook": "#"
+        },
+        {
+          "name_ar": "سارة العتيبي",
+          "name": "Sara Al-Otaibi",
+          "role_ar": "أخصائية عناية وتنظيف",
+          "role": "Grooming Specialist",
+          "bio_ar": "متخصصة في جلسات الاستحمام والتصفيف اللطيف للقطط والكلاب باستخدام منتجات عضوية آمنة ولطيفة على البشرة والفراء.",
+          "bio": "Specialist in gentle baths and styling for cats and dogs using safe, organic, skin-friendly products.",
+          "cta_text_ar": "احجز الآن",
+          "cta_text": "Book Now",
+          "cta_url": "/contact-us",
+          "instagram": "#",
+          "twitter": "",
+          "linkedin": "",
+          "facebook": ""
+        },
+        {
+          "name_ar": "خالد المنصور",
+          "name": "Khaled Al-Mansour",
+          "role_ar": "مدرب سلوك حيوانات",
+          "role": "Pet Behavior Trainer",
+          "bio_ar": "يساعد المربين على بناء علاقة متوازنة وممتعة مع أليفهم من خلال برامج تدريب إيجابية تناسب كل عمر وفصيلة.",
+          "bio": "Helps pet parents build happy, balanced bonds through positive reinforcement training tailored to every breed.",
+          "cta_text_ar": "احجز الآن",
+          "cta_text": "Book Now",
+          "cta_url": "/contact-us",
+          "instagram": "#",
+          "twitter": "#",
+          "linkedin": "",
+          "facebook": ""
+        },
+        {
+          "name_ar": "نورة السالم",
+          "name": "Noura Al-Salem",
+          "role_ar": "منسقة رعاية منزلية",
+          "role": "Home Care Coordinator",
+          "bio_ar": "تشرف على زيارات الرعاية المنزلية والإقامة اليومية لضمان راحة وأمان أليفك مع تحديثات مستمرة بالصور.",
+          "bio": "Coordinates home visits and daily boarding care so your pet stays happy and safe with regular photo updates.",
+          "cta_text_ar": "احجز الآن",
+          "cta_text": "Book Now",
+          "cta_url": "/contact-us",
+          "instagram": "#",
+          "twitter": "",
+          "linkedin": "#",
+          "facebook": ""
+        }
+      ],
+      "fields": [
+        {
+          "type": "image",
+          "id": "image",
+          "label": "Member Photo",
+          "label_ar": "صورة العضو"
+        },
+        {
+          "type": "text",
+          "id": "name_ar",
+          "label": "Name (Arabic)",
+          "label_ar": "الاسم بالعربية",
+          "default": "د. عمر حسن"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name (English)",
+          "label_ar": "الاسم بالإنجليزية",
+          "default": "Dr. Omar Hassan"
+        },
+        {
+          "type": "text",
+          "id": "role_ar",
+          "label": "Role (Arabic)",
+          "label_ar": "المسمى الوظيفي بالعربية",
+          "default": "طبيب بيطري أول"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Role (English)",
+          "label_ar": "المسمى الوظيفي بالإنجليزية",
+          "default": "Senior Veterinarian"
+        },
+        {
+          "type": "textarea",
+          "id": "bio_ar",
+          "label": "Bio (Arabic)",
+          "label_ar": "نبذة بالعربية",
+          "default": "خبرة تزيد عن 10 سنوات في رعاية الحيوانات الأليفة."
+        },
+        {
+          "type": "textarea",
+          "id": "bio",
+          "label": "Bio (English)",
+          "label_ar": "نبذة بالإنجليزية",
+          "default": "Over 10 years of experience in pet care and nutrition."
+        },
+        {
+          "type": "text",
+          "id": "cta_text_ar",
+          "label": "Button Text (Arabic)",
+          "label_ar": "نص الزر بالعربية",
+          "default": "احجز الآن"
+        },
+        {
+          "type": "text",
+          "id": "cta_text",
+          "label": "Button Text (English)",
+          "label_ar": "نص الزر بالإنجليزية",
+          "default": "Book Now"
+        },
+        {
+          "type": "url",
+          "id": "cta_url",
+          "label": "Button Link",
+          "label_ar": "رابط الزر",
+          "default": "/contact-us"
+        },
+        {
+          "type": "url",
+          "id": "instagram",
+          "label": "Instagram URL",
+          "label_ar": "رابط إنستغرام",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "twitter",
+          "label": "X (Twitter) URL",
+          "label_ar": "رابط إكس (تويتر)",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "linkedin",
+          "label": "LinkedIn URL",
+          "label_ar": "رابط لينكدإن",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "facebook",
+          "label": "Facebook URL",
+          "label_ar": "رابط فيسبوك",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Top Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 36,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Bottom Section Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Section Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F1F8FE",
+    "section_bg_video": "",
+    "accent_color": "#FED102",
+    "section_width": "container",
+    "show_decorations": true,
+    "show_eyebrow": true,
+    "eyebrow_text_ar": "فريقنا",
+    "eyebrow_text": "Our Team",
+    "eyebrow_color": "#996801",
+    "eyebrow_bg_color": "#C6E2FC",
+    "heading_ar": "تعرّف على **خبراء الرعاية**",
+    "heading": "Meet Our **Experts**",
+    "title_color": "#052846",
+    "highlight_color": "#EBBF02",
+    "show_secondary_btn": true,
+    "secondary_btn_text_ar": "عرض جميع الفريق",
+    "secondary_btn_text": "View All Team",
+    "secondary_btn_url": "/team",
+    "secondary_btn_border_color": "#43464C",
+    "secondary_btn_text_color": "#1C1D21",
+    "card_bg_color": "#FFFFFF",
+    "member_name_color": "#052846",
+    "member_role_color": "#43464C",
+    "member_bio_color": "#575B62",
+    "show_socials": true,
+    "primary_btn_text_ar": "احجز الآن",
+    "primary_btn_text": "Book Now",
+    "primary_btn_bg_color": "#FED102",
+    "primary_btn_text_color": "#090A0C",
+    "primary_btn_icon_bg_color": "#FFFFFF",
+    "primary_btn_hover_bg_color": "#052846",
+    "primary_btn_hover_text_color": "#FFFFFF",
+    "primary_btn_hover_icon_bg_color": "#FED102",
+    "primary_btn_hover_icon_color": "#090A0C",
+    "data_source": "manual",
+    "team_ids": [],
+    "members": [
+      {
+        "name_ar": "د. عمر حسن",
+        "name": "Dr. Omar Hassan",
+        "role_ar": "طبيب بيطري أول",
+        "role": "Senior Veterinarian",
+        "bio_ar": "خبرة تزيد عن 10 سنوات في رعاية الحيوانات الأليفة والتغذية السليمة والفحوصات الدورية، مع شغف حقيقي بتوفير بيئة مريحة وآمنة لكل أليف.",
+        "bio": "Over 10 years of experience in pet care, nutrition, and preventive medicine with a passion for keeping every pet calm and healthy.",
+        "cta_text_ar": "احجز الآن",
+        "cta_text": "Book Now",
+        "cta_url": "/contact-us",
+        "instagram": "#",
+        "twitter": "#",
+        "linkedin": "#",
+        "facebook": "#"
+      },
+      {
+        "name_ar": "سارة العتيبي",
+        "name": "Sara Al-Otaibi",
+        "role_ar": "أخصائية عناية وتنظيف",
+        "role": "Grooming Specialist",
+        "bio_ar": "متخصصة في جلسات الاستحمام والتصفيف اللطيف للقطط والكلاب باستخدام منتجات عضوية آمنة ولطيفة على البشرة والفراء.",
+        "bio": "Specialist in gentle baths and styling for cats and dogs using safe, organic, skin-friendly products.",
+        "cta_text_ar": "احجز الآن",
+        "cta_text": "Book Now",
+        "cta_url": "/contact-us",
+        "instagram": "#",
+        "twitter": "",
+        "linkedin": "",
+        "facebook": ""
+      },
+      {
+        "name_ar": "خالد المنصور",
+        "name": "Khaled Al-Mansour",
+        "role_ar": "مدرب سلوك حيوانات",
+        "role": "Pet Behavior Trainer",
+        "bio_ar": "يساعد المربين على بناء علاقة متوازنة وممتعة مع أليفهم من خلال برامج تدريب إيجابية تناسب كل عمر وفصيلة.",
+        "bio": "Helps pet parents build happy, balanced bonds through positive reinforcement training tailored to every breed.",
+        "cta_text_ar": "احجز الآن",
+        "cta_text": "Book Now",
+        "cta_url": "/contact-us",
+        "instagram": "#",
+        "twitter": "#",
+        "linkedin": "",
+        "facebook": ""
+      },
+      {
+        "name_ar": "نورة السالم",
+        "name": "Noura Al-Salem",
+        "role_ar": "منسقة رعاية منزلية",
+        "role": "Home Care Coordinator",
+        "bio_ar": "تشرف على زيارات الرعاية المنزلية والإقامة اليومية لضمان راحة وأمان أليفك مع تحديثات مستمرة بالصور.",
+        "bio": "Coordinates home visits and daily boarding care so your pet stays happy and safe with regular photo updates.",
+        "cta_text_ar": "احجز الآن",
+        "cta_text": "Book Now",
+        "cta_url": "/contact-us",
+        "instagram": "#",
+        "twitter": "",
+        "linkedin": "#",
+        "facebook": ""
+      }
+    ],
+    "padding_top_desktop": 64,
+    "padding_bottom_desktop": 64,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

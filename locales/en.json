@@ -325,5 +325,15 @@
         "result_single": "1 result",
         "results_count": "results",
         "view_all_results": "View all results"
+    },
+    "fl_hero": {
+        "prev_chip": "Previous",
+        "next_chip": "Next",
+        "image_alt": "Happy Fluffy pet",
+        "profile_image_alt": "Care specialist portrait"
+    },
+    "fl_why_us": {
+        "play_video": "Play video",
+        "close_video": "Close video"
     }
 }

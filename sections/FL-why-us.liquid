@@ -1,0 +1,1857 @@
+{% assign section_id = section.id | default: 'fl-why-us' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_eyebrow = true %}
+{% if section.settings.show_eyebrow == false %}
+  {% assign show_eyebrow = false %}
+{% endif %}
+
+{% assign show_cta = true %}
+{% if section.settings.show_cta == false %}
+  {% assign show_cta = false %}
+{% endif %}
+
+{% assign show_media = true %}
+{% if section.settings.show_media == false %}
+  {% assign show_media = false %}
+{% endif %}
+
+{% assign show_media_on_mobile = false %}
+{% if section.settings.show_media_on_mobile == true %}
+  {% assign show_media_on_mobile = true %}
+{% endif %}
+
+{% assign show_play_button = true %}
+{% if section.settings.show_play_button == false %}
+  {% assign show_play_button = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign eyebrow_text = section.settings.eyebrow_text | default: 'Why Fluffy' %}
+{% if shop.locale == 'ar' %}
+  {% assign eyebrow_text = section.settings.eyebrow_text_ar | default: 'لماذا فلافي' %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Why Pet Parents **Choose Fluffy**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'لماذا يختار المربون **فلافي**؟' %}
+{% endif %}
+
+{% assign cta_text = section.settings.cta_text | default: 'Shop Now' %}
+{% if shop.locale == 'ar' %}
+  {% assign cta_text = section.settings.cta_text_ar | default: 'تسوق الآن' %}
+{% endif %}
+
+{% assign cta_url = section.settings.cta_url | default: '/collections/all' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign media_img_raw = section.settings.media_image %}
+{% assign media_img_url = '' %}
+{% if media_img_raw != blank %}
+  {% if media_img_raw.url != blank %}
+    {% assign media_img_url = media_img_raw.url %}
+  {% elsif media_img_raw.src != blank %}
+    {% assign media_img_url = media_img_raw.src %}
+  {% else %}
+    {% assign media_img_url = media_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign media_alt = section.settings.media_alt | default: 'Happy pets at Fluffy' %}
+{% if shop.locale == 'ar' %}
+  {% assign media_alt = section.settings.media_alt_ar | default: 'حيوانات أليفة سعيدة مع فلافي' %}
+{% endif %}
+
+{% assign video_url = section.settings.video_url | default: '' | strip %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 64 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 64 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 36 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 40 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign aria_play_fallback = 'Play video' %}
+{% assign aria_close_fallback = 'Close video' %}
+{% if shop.locale == 'ar' %}
+  {% assign aria_play_fallback = 'تشغيل الفيديو' %}
+  {% assign aria_close_fallback = 'إغلاق الفيديو' %}
+{% endif %}
+
+{% assign features_items = section.settings.features %}
+{% assign features_count = features_items.size | default: 0 %}
+
+{% assign has_custom_bg = false %}
+{% if bg_type == 'color' or bg_type == 'image' or bg_type == 'video' %}
+  {% assign has_custom_bg = true %}
+{% endif %}
+
+<section
+  id="fl-why-us-{{ section_id }}"
+  class="fl-why-us{% if has_custom_bg %} fl-why-us--has-bg{% endif %}{% if sec_width == 'full_width' %} fl-why-us--full{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  {% if bg_type == 'color' and section.settings.section_bg != blank %}
+    style="background-color: {{ section.settings.section_bg }};"
+  {% endif %}
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-why-us__bg-layer" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" class="fl-why-us__bg-img" loading="lazy">
+    </div>
+  {% endif %}
+
+  {% if bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-why-us__bg-layer" aria-hidden="true">
+      <video class="fl-why-us__bg-video" autoplay muted loop playsinline>
+        <source src="{{ section.settings.section_bg_video }}">
+      </video>
+    </div>
+  {% endif %}
+
+  <div class="fl-why-us__inner">
+    <div class="fl-why-us__bento">
+      {% comment %} Mobile-first header block (rendered in center column on desktop) {% endcomment %}
+      <div class="fl-why-us__center">
+        <div class="fl-why-us__header">
+          {% if show_eyebrow and eyebrow_text != blank %}
+            <div class="fl-why-us__eyebrow">
+              <span class="fl-why-us__eyebrow-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                  <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                  <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                  <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                  <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                  <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                </svg>
+              </span>
+              <span class="fl-why-us__eyebrow-text">{{ eyebrow_text }}</span>
+            </div>
+          {% endif %}
+
+          {% if heading_text != blank %}
+            <h2 class="fl-why-us__heading">
+              {% assign heading_parts = heading_text | split: '**' %}
+              {% for part in heading_parts %}
+                {% assign mod_val = forloop.index | modulo: 2 %}
+                {% if mod_val == 0 %}
+                  <span class="fl-why-us__heading-highlight">{{ part }}</span>
+                {% else %}
+                  {{ part }}
+                {% endif %}
+              {% endfor %}
+            </h2>
+          {% endif %}
+
+          {% if show_cta and cta_text != blank %}
+            <div class="fl-why-us__cta-wrap fl-why-us__cta-wrap--desktop">
+              <a href="{{ cta_url }}" class="fl-why-us__cta">
+                <span class="fl-why-us__cta-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                    <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                    <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                    <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                    <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                    <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                  </svg>
+                </span>
+                <span class="fl-why-us__cta-label">{{ cta_text }}</span>
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if show_media %}
+          <div class="fl-why-us__media{% if show_media_on_mobile %} fl-why-us__media--mobile-visible{% endif %}">
+            {% if media_img_url != blank %}
+              <img src="{{ media_img_url }}" alt="{{ media_alt }}" class="fl-why-us__media-img" loading="lazy">
+            {% else %}
+              <div class="fl-why-us__media-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="4"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+              </div>
+            {% endif %}
+
+            {% if show_play_button %}
+              <button
+                type="button"
+                class="fl-why-us__play-btn"
+                data-fl-play-btn
+                data-video-url="{{ video_url }}"
+                aria-label="{{ translations.fl_why_us.play_video | default: aria_play_fallback }}"
+              >
+                <span class="fl-why-us__play-halo" aria-hidden="true"></span>
+                <span class="fl-why-us__play-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M8 5.5L19 12L8 18.5V5.5Z"/>
+                  </svg>
+                </span>
+              </button>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% comment %} Feature Cards Column A (Items 1 & 3 on desktop, indices 0 & 2) {% endcomment %}
+      <div class="fl-why-us__cards-col fl-why-us__cards-col--start">
+        {% for item in features_items %}
+          {% assign idx = forloop.index %}
+          {% if idx == 1 or idx == 3 %}
+            {% assign item_num = item.number | default: '' %}
+            {% if item_num == blank %}
+              {% if idx < 10 %}
+                {% assign item_num = '0' | append: idx %}
+              {% else %}
+                {% assign item_num = idx %}
+              {% endif %}
+            {% endif %}
+            {% assign item_title = item.title %}
+            {% if shop.locale == 'ar' and item.title_ar != blank %}
+              {% assign item_title = item.title_ar %}
+            {% endif %}
+            {% assign item_desc = item.description %}
+            {% if shop.locale == 'ar' and item.description_ar != blank %}
+              {% assign item_desc = item.description_ar %}
+            {% endif %}
+            {% assign item_icon = item.icon | default: 'cat' %}
+            {% assign item_img_raw = item.icon_image %}
+            {% assign item_img_url = '' %}
+            {% if item_img_raw != blank %}
+              {% if item_img_raw.url != blank %}
+                {% assign item_img_url = item_img_raw.url %}
+              {% elsif item_img_raw.src != blank %}
+                {% assign item_img_url = item_img_raw.src %}
+              {% else %}
+                {% assign item_img_url = item_img_raw | image_url %}
+              {% endif %}
+            {% endif %}
+            <article
+              class="fl-why-us__card fl-why-us__card--{{ idx }}"
+              {% if use_custom_colors %}
+                style="{% if item.card_bg != blank %}--fl-card-bg: {{ item.card_bg }};{% endif %}{% if item.number_color != blank %}--fl-card-num: {{ item.number_color }};{% endif %}{% if item.icon_color != blank %}--fl-card-icon: {{ item.icon_color }};{% endif %}{% if item.title_color != blank %}--fl-card-title: {{ item.title_color }};{% endif %}{% if item.desc_color != blank %}--fl-card-desc: {{ item.desc_color }};{% endif %}"
+              {% endif %}
+            >
+              <div class="fl-why-us__card-top">
+                <span class="fl-why-us__card-num">{{ item_num }}</span>
+                <span class="fl-why-us__card-icon" aria-hidden="true">
+                  {% if item_img_url != blank %}
+                    <img src="{{ item_img_url }}" alt="" class="fl-why-us__card-icon-img" loading="lazy">
+                  {% elsif item_icon == 'dog' %}
+                    <svg viewBox="0 0 40 34" width="38" height="34" fill="currentColor">
+                      <path d="M2.96 4.435C2.96 2.217 0 2.217 0 5.174C0 11.826 2.96 16.261 7.41 18.478L6.67 28.087L5.19 31.044C4.44 32.522 5.19 34 6.67 34H10.37C11.85 34 12.59 33.261 12.59 31.783V24.391L14.81 25.13L15.56 31.044C15.56 32.522 16.3 33.261 17.78 33.261H20C21.48 33.261 21.48 31.044 20 30.304L19.26 24.391H24.44L25.19 31.044C25.19 33.261 25.93 34 27.41 34H31.11C32.59 34 32.59 31.783 31.11 31.044L30.37 22.913C32.59 20.696 33.33 17.739 33.33 14.783H36.3C38.52 14.783 40 13.304 40 11.087V9.609C40 8.13 39.26 7.391 37.78 7.391H34.07L32.59 3.696C31.85 1.478 30.37 0 28.15 0H25.93C23.7 0 22.22 1.478 22.22 3.696L22.96 8.87C22.96 11.087 25.19 11.826 26.67 10.348L27.41 7.391C28.15 11.087 26.67 13.304 23.7 13.304H13.33C11.11 13.304 9.63 14.044 8.89 14.783C5.19 12.565 2.96 8.87 2.96 4.435Z"/>
+                    </svg>
+                  {% elsif item_icon == 'fish' %}
+                    <svg viewBox="0 0 40 22" width="40" height="22" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M5.4 10C4 8.7 0 8.8 0 11.2C0 13 2.4 14.1 5.6 13.2C6.2 14.7 7.3 15.8 8.9 16.4L4.1 18.3C3 18.8 3.3 20 4.7 20H12.2C13.3 20 14.4 19.4 15.2 18.4L17 16.7C20.4 17.1 23.7 16.6 26.5 15.3L30.9 19.1C31.5 19.7 32.2 20 33.1 20H37.1C38.1 20 38.4 19 37.5 18.5L34.9 17.1L32.5 14.2C35.4 14.7 38.2 13.6 39.6 12.2C39.867 11.933 40 11.667 40 11.4C40 11 39.867 10.667 39.6 10.4C38.2 8.7 36.2 7.5 33.7 7.1C32.4 3.8 30.3 0.6 28.2 0C27 0 27 1.7 27.7 3.3L29.4 6.8C26.8 4.1 23.5 1.3 20.3 0.7C18.5 0.4 18.1 1.7 19.4 3C21.2 4.9 23.4 6.5 25.7 7.7C22.1 8.7 20 7.8 17 7.1C12.5 6 8.2 7.1 5.4 10ZM35.5 9.1C36.052 9.1 36.5 9.548 36.5 10.1C36.5 10.652 36.052 11.1 35.5 11.1C34.948 11.1 34.5 10.652 34.5 10.1C34.5 9.548 34.948 9.1 35.5 9.1Z"/>
+                    </svg>
+                  {% elsif item_icon == 'bird' %}
+                    <svg viewBox="0 0 40 36" width="38" height="34" fill="currentColor">
+                      <path d="M21.98 15.17C22.71 9.926 26.35 3.933 29.99 1.686C31.45 0.936 32.9 2.435 32.17 4.682L29.26 15.17C32.17 14.421 34.36 15.919 35.09 18.167L39.45 19.665C40.18 20.04 40.18 20.789 39.45 21.163L35.09 22.662C32.9 27.905 28.53 30.153 22.71 29.404L11.79 35.397C9.61 36.895 8.15 35.397 9.61 33.149L12.52 27.156C5.97 24.16 1.6 18.916 0.14 13.672C-0.59 11.424 1.6 9.926 3.78 12.174L10.33 17.418C6.69 12.174 5.24 6.18 6.69 1.686C7.42 -0.562 9.61 -0.562 10.33 1.686C13.25 8.428 16.89 12.174 21.98 15.17Z"/>
+                    </svg>
+                  {% elsif item_icon == 'heart' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  {% elsif item_icon == 'shield' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+                    </svg>
+                  {% elsif item_icon == 'truck' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                    </svg>
+                  {% elsif item_icon == 'star' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  {% else %}
+                    <svg viewBox="0 0 36 34" width="36" height="34" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M4 0L14 7C16.667 6 19.333 6 22 7L32 0L31 16L36 14.5V17.5L31.8 19L32 21H36V24H31.5C29.833 30.667 25.333 34 18 34C10.667 34 6.167 30.667 4.5 24H0V21H4L4.2 19L0 17.5V14.5L5 16L4 0ZM14 18C14 16.3 13.1 15.5 12 15.5C10.9 15.5 10 16.3 10 18C10 19.7 10.9 20.5 12 20.5C13.1 20.5 14 19.7 14 18ZM26 18C26 16.3 25.1 15.5 24 15.5C22.9 15.5 22 16.3 22 18C22 19.7 22.9 20.5 24 20.5C25.1 20.5 26 19.7 26 18ZM15 24L18 27.5L21 24H15Z"/>
+                    </svg>
+                  {% endif %}
+                </span>
+              </div>
+              <div class="fl-why-us__card-body">
+                {% if item_title != blank %}
+                  <h3 class="fl-why-us__card-title">{{ item_title }}</h3>
+                {% endif %}
+                {% if item_desc != blank %}
+                  <p class="fl-why-us__card-desc">{{ item_desc }}</p>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% comment %} Feature Cards Column B (Items 2 & 4 on desktop, indices 1 & 3) {% endcomment %}
+      <div class="fl-why-us__cards-col fl-why-us__cards-col--end">
+        {% for item in features_items %}
+          {% assign idx = forloop.index %}
+          {% if idx == 2 or idx == 4 %}
+            {% assign item_num = item.number | default: '' %}
+            {% if item_num == blank %}
+              {% if idx < 10 %}
+                {% assign item_num = '0' | append: idx %}
+              {% else %}
+                {% assign item_num = idx %}
+              {% endif %}
+            {% endif %}
+            {% assign item_title = item.title %}
+            {% if shop.locale == 'ar' and item.title_ar != blank %}
+              {% assign item_title = item.title_ar %}
+            {% endif %}
+            {% assign item_desc = item.description %}
+            {% if shop.locale == 'ar' and item.description_ar != blank %}
+              {% assign item_desc = item.description_ar %}
+            {% endif %}
+            {% assign item_icon = item.icon | default: 'dog' %}
+            {% assign item_img_raw = item.icon_image %}
+            {% assign item_img_url = '' %}
+            {% if item_img_raw != blank %}
+              {% if item_img_raw.url != blank %}
+                {% assign item_img_url = item_img_raw.url %}
+              {% elsif item_img_raw.src != blank %}
+                {% assign item_img_url = item_img_raw.src %}
+              {% else %}
+                {% assign item_img_url = item_img_raw | image_url %}
+              {% endif %}
+            {% endif %}
+            <article
+              class="fl-why-us__card fl-why-us__card--{{ idx }}"
+              {% if use_custom_colors %}
+                style="{% if item.card_bg != blank %}--fl-card-bg: {{ item.card_bg }};{% endif %}{% if item.number_color != blank %}--fl-card-num: {{ item.number_color }};{% endif %}{% if item.icon_color != blank %}--fl-card-icon: {{ item.icon_color }};{% endif %}{% if item.title_color != blank %}--fl-card-title: {{ item.title_color }};{% endif %}{% if item.desc_color != blank %}--fl-card-desc: {{ item.desc_color }};{% endif %}"
+              {% endif %}
+            >
+              <div class="fl-why-us__card-top">
+                <span class="fl-why-us__card-num">{{ item_num }}</span>
+                <span class="fl-why-us__card-icon" aria-hidden="true">
+                  {% if item_img_url != blank %}
+                    <img src="{{ item_img_url }}" alt="" class="fl-why-us__card-icon-img" loading="lazy">
+                  {% elsif item_icon == 'dog' %}
+                    <svg viewBox="0 0 40 34" width="38" height="34" fill="currentColor">
+                      <path d="M2.96 4.435C2.96 2.217 0 2.217 0 5.174C0 11.826 2.96 16.261 7.41 18.478L6.67 28.087L5.19 31.044C4.44 32.522 5.19 34 6.67 34H10.37C11.85 34 12.59 33.261 12.59 31.783V24.391L14.81 25.13L15.56 31.044C15.56 32.522 16.3 33.261 17.78 33.261H20C21.48 33.261 21.48 31.044 20 30.304L19.26 24.391H24.44L25.19 31.044C25.19 33.261 25.93 34 27.41 34H31.11C32.59 34 32.59 31.783 31.11 31.044L30.37 22.913C32.59 20.696 33.33 17.739 33.33 14.783H36.3C38.52 14.783 40 13.304 40 11.087V9.609C40 8.13 39.26 7.391 37.78 7.391H34.07L32.59 3.696C31.85 1.478 30.37 0 28.15 0H25.93C23.7 0 22.22 1.478 22.22 3.696L22.96 8.87C22.96 11.087 25.19 11.826 26.67 10.348L27.41 7.391C28.15 11.087 26.67 13.304 23.7 13.304H13.33C11.11 13.304 9.63 14.044 8.89 14.783C5.19 12.565 2.96 8.87 2.96 4.435Z"/>
+                    </svg>
+                  {% elsif item_icon == 'fish' %}
+                    <svg viewBox="0 0 40 22" width="40" height="22" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M5.4 10C4 8.7 0 8.8 0 11.2C0 13 2.4 14.1 5.6 13.2C6.2 14.7 7.3 15.8 8.9 16.4L4.1 18.3C3 18.8 3.3 20 4.7 20H12.2C13.3 20 14.4 19.4 15.2 18.4L17 16.7C20.4 17.1 23.7 16.6 26.5 15.3L30.9 19.1C31.5 19.7 32.2 20 33.1 20H37.1C38.1 20 38.4 19 37.5 18.5L34.9 17.1L32.5 14.2C35.4 14.7 38.2 13.6 39.6 12.2C39.867 11.933 40 11.667 40 11.4C40 11 39.867 10.667 39.6 10.4C38.2 8.7 36.2 7.5 33.7 7.1C32.4 3.8 30.3 0.6 28.2 0C27 0 27 1.7 27.7 3.3L29.4 6.8C26.8 4.1 23.5 1.3 20.3 0.7C18.5 0.4 18.1 1.7 19.4 3C21.2 4.9 23.4 6.5 25.7 7.7C22.1 8.7 20 7.8 17 7.1C12.5 6 8.2 7.1 5.4 10ZM35.5 9.1C36.052 9.1 36.5 9.548 36.5 10.1C36.5 10.652 36.052 11.1 35.5 11.1C34.948 11.1 34.5 10.652 34.5 10.1C34.5 9.548 34.948 9.1 35.5 9.1Z"/>
+                    </svg>
+                  {% elsif item_icon == 'bird' %}
+                    <svg viewBox="0 0 40 36" width="38" height="34" fill="currentColor">
+                      <path d="M21.98 15.17C22.71 9.926 26.35 3.933 29.99 1.686C31.45 0.936 32.9 2.435 32.17 4.682L29.26 15.17C32.17 14.421 34.36 15.919 35.09 18.167L39.45 19.665C40.18 20.04 40.18 20.789 39.45 21.163L35.09 22.662C32.9 27.905 28.53 30.153 22.71 29.404L11.79 35.397C9.61 36.895 8.15 35.397 9.61 33.149L12.52 27.156C5.97 24.16 1.6 18.916 0.14 13.672C-0.59 11.424 1.6 9.926 3.78 12.174L10.33 17.418C6.69 12.174 5.24 6.18 6.69 1.686C7.42 -0.562 9.61 -0.562 10.33 1.686C13.25 8.428 16.89 12.174 21.98 15.17Z"/>
+                    </svg>
+                  {% elsif item_icon == 'heart' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  {% elsif item_icon == 'shield' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+                    </svg>
+                  {% elsif item_icon == 'truck' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                    </svg>
+                  {% elsif item_icon == 'star' %}
+                    <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  {% else %}
+                    <svg viewBox="0 0 36 34" width="36" height="34" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M4 0L14 7C16.667 6 19.333 6 22 7L32 0L31 16L36 14.5V17.5L31.8 19L32 21H36V24H31.5C29.833 30.667 25.333 34 18 34C10.667 34 6.167 30.667 4.5 24H0V21H4L4.2 19L0 17.5V14.5L5 16L4 0ZM14 18C14 16.3 13.1 15.5 12 15.5C10.9 15.5 10 16.3 10 18C10 19.7 10.9 20.5 12 20.5C13.1 20.5 14 19.7 14 18ZM26 18C26 16.3 25.1 15.5 24 15.5C22.9 15.5 22 16.3 22 18C22 19.7 22.9 20.5 24 20.5C25.1 20.5 26 19.7 26 18ZM15 24L18 27.5L21 24H15Z"/>
+                    </svg>
+                  {% endif %}
+                </span>
+              </div>
+              <div class="fl-why-us__card-body">
+                {% if item_title != blank %}
+                  <h3 class="fl-why-us__card-title">{{ item_title }}</h3>
+                {% endif %}
+                {% if item_desc != blank %}
+                  <p class="fl-why-us__card-desc">{{ item_desc }}</p>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    {% comment %} Extra items if merchant adds more than 4 cards {% endcomment %}
+    {% if features_count > 4 %}
+      <div class="fl-why-us__extras">
+        {% for item in features_items %}
+          {% if forloop.index > 4 %}
+            {% assign item_num = item.number | default: '' %}
+            {% if item_num == blank %}
+              {% if forloop.index < 10 %}
+                {% assign item_num = '0' | append: forloop.index %}
+              {% else %}
+                {% assign item_num = forloop.index %}
+              {% endif %}
+            {% endif %}
+            {% assign item_title = item.title %}
+            {% if shop.locale == 'ar' and item.title_ar != blank %}
+              {% assign item_title = item.title_ar %}
+            {% endif %}
+            {% assign item_desc = item.description %}
+            {% if shop.locale == 'ar' and item.description_ar != blank %}
+              {% assign item_desc = item.description_ar %}
+            {% endif %}
+            <article
+              class="fl-why-us__card fl-why-us__card--extra"
+              {% if use_custom_colors %}
+                style="{% if item.card_bg != blank %}--fl-card-bg: {{ item.card_bg }};{% endif %}{% if item.number_color != blank %}--fl-card-num: {{ item.number_color }};{% endif %}{% if item.icon_color != blank %}--fl-card-icon: {{ item.icon_color }};{% endif %}{% if item.title_color != blank %}--fl-card-title: {{ item.title_color }};{% endif %}{% if item.desc_color != blank %}--fl-card-desc: {{ item.desc_color }};{% endif %}"
+              {% endif %}
+            >
+              <div class="fl-why-us__card-top">
+                <span class="fl-why-us__card-num">{{ item_num }}</span>
+                <span class="fl-why-us__card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="fl-why-us__card-body">
+                {% if item_title != blank %}
+                  <h3 class="fl-why-us__card-title">{{ item_title }}</h3>
+                {% endif %}
+                {% if item_desc != blank %}
+                  <p class="fl-why-us__card-desc">{{ item_desc }}</p>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if show_cta and cta_text != blank %}
+      <div class="fl-why-us__cta-wrap fl-why-us__cta-wrap--mobile">
+        <a href="{{ cta_url }}" class="fl-why-us__cta">
+          <span class="fl-why-us__cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+              <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+              <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+              <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+              <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+              <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+            </svg>
+          </span>
+          <span class="fl-why-us__cta-label">{{ cta_text }}</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if show_media and show_play_button %}
+    <div class="fl-why-us__modal" data-fl-video-modal hidden role="dialog" aria-modal="true" aria-label="{{ media_alt }}">
+      <div class="fl-why-us__modal-backdrop" data-fl-modal-close></div>
+      <div class="fl-why-us__modal-dialog">
+        <button
+          type="button"
+          class="fl-why-us__modal-close"
+          data-fl-modal-close
+          aria-label="{{ translations.fl_why_us.close_video | default: aria_close_fallback }}"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <div class="fl-why-us__modal-body" data-fl-modal-body></div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  #fl-why-us-{{ section_id }} {
+    --fl-wu-eyebrow: {% if use_custom_colors %}{{ section.settings.eyebrow_color | default: '#BF9101' }}{% else %}color-mix(in srgb, var(--color-primary, #FED102) 72%, #3A2C00){% endif %};
+    --fl-wu-eyebrow-bg: {% if use_custom_colors %}{{ section.settings.eyebrow_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
+    --fl-wu-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#1C1D21' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-wu-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-wu-cta-bg: {% if use_custom_colors %}{{ section.settings.cta_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-wu-cta-text: {% if use_custom_colors %}{{ section.settings.cta_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-wu-cta-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
+    --fl-wu-cta-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-wu-cta-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-wu-cta-hover-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_icon_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-wu-cta-hover-icon: {% if use_custom_colors %}{{ section.settings.cta_hover_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-wu-play-bg: {% if use_custom_colors %}{{ section.settings.play_btn_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-wu-play-icon: {% if use_custom_colors %}{{ section.settings.play_btn_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-wu-card-bg: var(--color-background-card, #FFFFFF);
+    --fl-wu-card-num-desktop: #E1F0FD;
+    --fl-wu-card-num-mobile: color-mix(in srgb, var(--color-primary, #FED102) 22%, #FFFFFF);
+    --fl-wu-card-icon: color-mix(in srgb, var(--color-primary, #FED102) 92%, #594400);
+    --fl-wu-card-title: var(--text-color, #1C1D21);
+    --fl-wu-card-desc: color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent);
+
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding-top: {{ pad_top_m }}px;
+    padding-bottom: {{ pad_bot_m }}px;
+    margin-bottom: {{ margin_bot_m }}px;
+    font-family: var(--font-body, 'Tajawal', sans-serif);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__bg-img,
+  #fl-why-us-{{ section_id }} .fl-why-us__bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-why-us-{{ section_id }}.fl-why-us--full .fl-why-us__inner {
+    max-width: 100%;
+    padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  /* Mobile layout (matches Why Fluffy mobile.svg) */
+  #fl-why-us-{{ section_id }} .fl-why-us__bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__center {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    max-width: 340px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background-color: var(--fl-wu-eyebrow-bg);
+    color: var(--fl-wu-eyebrow);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 2px 10px rgba(9, 10, 12, 0.04);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__eyebrow-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__heading {
+    margin: 0;
+    color: var(--fl-wu-title);
+    font-family: var(--font-heading, var(--font-body, 'Tajawal', sans-serif));
+    font-size: clamp(26px, 7.2vw, 34px);
+    font-weight: 800;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__heading-highlight {
+    color: var(--fl-wu-highlight);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta-wrap--desktop {
+    display: none;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta-wrap--mobile {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 157px;
+    height: 52px;
+    padding: 6px 24px 6px 10px;
+    border-radius: 40px;
+    background-color: var(--fl-wu-cta-bg, #FED102);
+    color: var(--fl-wu-cta-text, #090A0C);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
+    transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  #fl-why-us-{{ section_id }}[dir="rtl"] .fl-why-us__cta {
+    padding: 6px 10px 6px 24px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta:hover {
+    background-color: var(--fl-wu-cta-hover-bg, #052846);
+    color: var(--fl-wu-cta-hover-text, #FFFFFF);
+    box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: var(--fl-wu-cta-icon-bg, #FFFFFF);
+    color: var(--fl-wu-cta-text, #090A0C);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta:hover .fl-why-us__cta-icon {
+    background-color: var(--fl-wu-cta-hover-icon-bg, #FED102);
+    color: var(--fl-wu-cta-hover-icon, #090A0C);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cta:hover .fl-why-us__cta-icon svg {
+    transform: scale(1.32) rotate(18deg);
+  }
+
+  #fl-why-us-{{ section_id }}[dir="rtl"] .fl-why-us__cta:hover .fl-why-us__cta-icon svg {
+    transform: scale(1.32) rotate(-18deg);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__media {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #E1F0FD 0%, #FFF2C5 100%);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__media--mobile-visible {
+    display: block;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__media-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: color-mix(in srgb, var(--text-color, #090A0C) 38%, transparent);
+    background: radial-gradient(circle at 20% 20%, rgba(254, 209, 2, 0.25), transparent 55%),
+                linear-gradient(135deg, #DCEEFB 0%, #F4F7FA 100%);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__play-btn {
+    position: absolute;
+    bottom: 17px;
+    right: 20px;
+    width: 100px;
+    height: 100px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-why-us-{{ section_id }}[dir="rtl"] .fl-why-us__play-btn {
+    right: auto;
+    left: 20px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__play-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__play-circle {
+    position: relative;
+    z-index: 1;
+    width: 68px;
+    height: 68px;
+    border-radius: 999px;
+    background-color: var(--fl-wu-play-bg);
+    color: var(--fl-wu-play-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(9, 10, 12, 0.14);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__cards-col {
+    display: contents;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card {
+    background-color: var(--fl-card-bg, var(--fl-wu-card-bg));
+    border-radius: 28px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 196px;
+    box-shadow: 0 4px 20px rgba(9, 10, 12, 0.035);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card--1 { order: 1; }
+  #fl-why-us-{{ section_id }} .fl-why-us__card--2 { order: 2; }
+  #fl-why-us-{{ section_id }} .fl-why-us__card--3 { order: 3; }
+  #fl-why-us-{{ section_id }} .fl-why-us__card--4 { order: 4; }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    flex-direction: row-reverse;
+  }
+
+  #fl-why-us-{{ section_id }}[dir="ltr"] .fl-why-us__card-top {
+    flex-direction: row;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-num {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--fl-card-num, var(--fl-wu-card-num-mobile));
+    user-select: none;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-icon {
+    color: var(--fl-card-icon, var(--fl-wu-card-icon));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-icon svg {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: start;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--fl-card-title, var(--fl-wu-card-title));
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__card-desc {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--fl-card-desc, var(--fl-wu-card-desc));
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__extras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  /* Video modal */
+  #fl-why-us-{{ section_id }} .fl-why-us__modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal[hidden] {
+    display: none;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(9, 10, 12, 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 860px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #090A0C;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.9);
+    color: #090A0C;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-why-us-{{ section_id }}[dir="rtl"] .fl-why-us__modal-close {
+    right: auto;
+    left: 12px;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-body {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: #090A0C;
+  }
+
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-body iframe,
+  #fl-why-us-{{ section_id }} .fl-why-us__modal-body video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* Tablet */
+  @media (min-width: 640px) {
+    #fl-why-us-{{ section_id }} .fl-why-us__bento {
+      gap: 16px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card {
+      border-radius: 34px;
+      padding: 24px 22px;
+      min-height: 212px;
+      gap: 14px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-title {
+      font-size: 19px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-desc {
+      font-size: 14px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__media {
+      height: 250px;
+      border-radius: 34px;
+    }
+  }
+
+  /* Desktop (matches Why PawKeeper desktop .svg 1280x484 bento layout) */
+  @media (min-width: 1024px) {
+    #fl-why-us-{{ section_id }} {
+      padding-top: {{ pad_top_d }}px;
+      padding-bottom: {{ pad_bot_d }}px;
+      margin-bottom: {{ margin_bot_d }}px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__bento {
+      grid-template-columns: minmax(0, 305fr) minmax(0, 630fr) minmax(0, 305fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cards-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cards-col--start {
+      order: 1;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__center {
+      order: 2;
+      grid-column: auto;
+      margin-bottom: 0;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 20px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cards-col--end {
+      order: 3;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__header {
+      max-width: 520px;
+      margin-inline: auto;
+      padding-top: 2px;
+      gap: 18px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__eyebrow {
+      background-color: transparent;
+      box-shadow: none;
+      padding: 0;
+      min-height: auto;
+      font-size: 16px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__heading {
+      font-size: clamp(32px, 3vw, 44px);
+      line-height: 1.24;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cta-wrap--desktop {
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cta-wrap--mobile {
+      display: none;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__cta {
+      min-width: 163px;
+      height: 56px;
+      font-size: 16px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__media {
+      display: block;
+      height: 237px;
+      border-radius: 40px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card {
+      border-radius: 40px;
+      padding: 29px 30px 30px;
+      min-height: 232px;
+      gap: 14px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-top {
+      min-height: 44px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-body {
+      gap: 12px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card--1,
+    #fl-why-us-{{ section_id }} .fl-why-us__card--2,
+    #fl-why-us-{{ section_id }} .fl-why-us__card--3,
+    #fl-why-us-{{ section_id }} .fl-why-us__card--4 {
+      order: initial;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-num {
+      font-size: 48px;
+      color: var(--fl-card-num, var(--fl-wu-card-num-desktop));
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-title {
+      font-size: 21px;
+      line-height: 1.32;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__card-desc {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #fl-why-us-{{ section_id }} .fl-why-us__extras {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('fl-why-us-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var debug = root.dataset.debug === 'true';
+    var playBtn = root.querySelector('[data-fl-play-btn]');
+    var modal = root.querySelector('[data-fl-video-modal]');
+    var modalBody = root.querySelector('[data-fl-modal-body]');
+
+    if (debug) {
+      console.info('[FL-why-us] Initialized', { sectionId: '{{ section_id }}' });
+    }
+
+    function toEmbedUrl(raw) {
+      if (!raw) return null;
+      var ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return { type: 'iframe', src: 'https://www.youtube.com/embed/' + ytMatch[1] + '?autoplay=1&rel=0' };
+      }
+      var vmMatch = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vmMatch) {
+        return { type: 'iframe', src: 'https://player.vimeo.com/video/' + vmMatch[1] + '?autoplay=1' };
+      }
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(raw)) {
+        return { type: 'video', src: raw };
+      }
+      return { type: 'link', src: raw };
+    }
+
+    function closeModal() {
+      if (!modal || !modalBody) return;
+      modal.hidden = true;
+      modalBody.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    if (playBtn && modal && modalBody) {
+      playBtn.addEventListener('click', function () {
+        var url = (playBtn.dataset.videoUrl || '').trim();
+        if (debug) {
+          console.info('[FL-why-us] Action clicked', { action: 'play-video', url: url });
+        }
+        var parsed = toEmbedUrl(url);
+        if (!parsed) return;
+        if (parsed.type === 'link') {
+          window.open(parsed.src, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        modalBody.innerHTML = '';
+        if (parsed.type === 'iframe') {
+          var iframe = document.createElement('iframe');
+          iframe.src = parsed.src;
+          iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+          iframe.allowFullscreen = true;
+          modalBody.appendChild(iframe);
+        } else {
+          var video = document.createElement('video');
+          video.src = parsed.src;
+          video.controls = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          modalBody.appendChild(video);
+        }
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      });
+
+      modal.querySelectorAll('[data-fl-modal-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal && !modal.hidden) {
+          closeModal();
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-why-us",
+  "name": {
+    "en": "Features - Fluffy",
+    "ar": "المميزات - فلافي"
+  },
+  "category": "content",
+  "preview": "",
+  "page_types": [
+    "home",
+    "about-us",
+    "services",
+    "custom"
+  ],
+  "reusable": true,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Background Type",
+      "label_ar": "نوع الخلفية",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "None (Theme Default)",
+          "label_ar": "بدون (خلفية القالب الافتراضية)"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color",
+          "label_ar": "لون ثابت"
+        },
+        {
+          "value": "image",
+          "label": "Image",
+          "label_ar": "صورة"
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "label_ar": "فيديو"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background Color",
+      "label_ar": "لون الخلفية",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Background Image",
+      "label_ar": "صورة الخلفية",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container",
+          "label_ar": "داخل حاوية (Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width",
+          "label_ar": "عرض كامل (Full Width)"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Eyebrow Badge",
+      "content_ar": "العنوان الترويجي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow",
+      "label": "Show Eyebrow",
+      "label_ar": "إظهار العنوان الترويجي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text_ar",
+      "label": "Promotional Title (Arabic)",
+      "label_ar": "العنوان الترويجي بالعربية",
+      "default": "لماذا فلافي",
+      "visible_if": "{{ section.settings.show_eyebrow == true }}"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Promotional Title (English)",
+      "label_ar": "العنوان الترويجي بالإنجليزية",
+      "default": "Why Fluffy",
+      "visible_if": "{{ section.settings.show_eyebrow == true }}"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow Text Color",
+      "label_ar": "لون العنوان الترويجي",
+      "default": "#BF9101",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_bg_color",
+      "label": "Eyebrow Badge Background (Mobile)",
+      "label_ar": "لون خلفية العنوان الترويجي – جوال",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Main Title",
+      "content_ar": "العنوان الرئيسي"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "لماذا يختار المربون **فلافي**؟"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Why Pet Parents **Choose Fluffy**"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#1C1D21",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action Button",
+      "content_ar": "الزر التفاعلي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "تسوق الآن",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Shop Now",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button Link",
+      "label_ar": "رابط الزر",
+      "default": "/collections/all",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg_color",
+      "label": "Button Hover Background Color",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text_color",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_icon_bg_color",
+      "label": "Button Hover Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر عند التمرير",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_icon_color",
+      "label": "Button Hover Icon Color",
+      "label_ar": "لون أيقونة الزر عند التمرير",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Center Media & Video",
+      "content_ar": "الصورة والفيديو الأوسط"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_media",
+      "label": "Show Center Media Card",
+      "label_ar": "إظهار بطاقة الصورة / الفيديو",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_media_on_mobile",
+      "label": "Show Media Card on Mobile",
+      "label_ar": "إظهار بطاقة الصورة / الفيديو – جوال",
+      "default": false,
+      "visible_if": "{{ section.settings.show_media == true }}"
+    },
+    {
+      "type": "image",
+      "id": "media_image",
+      "label": "Media Thumbnail Image",
+      "label_ar": "صورة العرض الرئيسية",
+      "visible_if": "{{ section.settings.show_media == true }}"
+    },
+    {
+      "type": "text",
+      "id": "media_alt_ar",
+      "label": "Image Alt Text (Arabic)",
+      "label_ar": "النص البديل للصورة بالعربية",
+      "default": "حيوانات أليفة سعيدة مع فلافي",
+      "visible_if": "{{ section.settings.show_media == true }}"
+    },
+    {
+      "type": "text",
+      "id": "media_alt",
+      "label": "Image Alt Text (English)",
+      "label_ar": "النص البديل للصورة بالإنجليزية",
+      "default": "Happy pets at Fluffy",
+      "visible_if": "{{ section.settings.show_media == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_play_button",
+      "label": "Show Play Button",
+      "label_ar": "إظهار زر تشغيل الفيديو",
+      "default": true,
+      "visible_if": "{{ section.settings.show_media == true }}"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL (YouTube / Vimeo / MP4)",
+      "label_ar": "رابط الفيديو (YouTube / Vimeo / MP4)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_play_button == true }}"
+    },
+    {
+      "type": "color",
+      "id": "play_btn_bg_color",
+      "label": "Play Button Color",
+      "label_ar": "لون زر التشغيل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "play_btn_icon_color",
+      "label": "Play Button Icon Color",
+      "label_ar": "لون أيقونة التشغيل",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Feature Cards",
+      "content_ar": "بطاقات المميزات"
+    },
+    {
+      "type": "repeater",
+      "id": "features",
+      "label": "Features",
+      "label_ar": "المميزات",
+      "default": [
+        {
+          "number": "01",
+          "icon": "cat",
+          "title_ar": "جودة مضمونة 100%",
+          "title": "100% Verified Quality",
+          "description_ar": "نختار كل منتج بعناية من علامات تجارية موثوقة لضمان سلامة وصحة أليفك.",
+          "description": "Every product is carefully sourced from trusted brands for your pet's safety and health.",
+          "card_bg": "#FFFFFF",
+          "number_color": "#E1F0FD",
+          "icon_color": "#EBBF02",
+          "title_color": "#1C1D21",
+          "desc_color": "#575B62"
+        },
+        {
+          "number": "02",
+          "icon": "dog",
+          "title_ar": "شحن سريع وموثوق",
+          "title": "Fast & Reliable Delivery",
+          "description_ar": "توصيل سريع لباب منزلك في جميع أنحاء المملكة بتغليف آمن ومحافظ على الجودة.",
+          "description": "Quick doorstep delivery with secure packaging that keeps every order fresh.",
+          "card_bg": "#FFFFFF",
+          "number_color": "#E1F0FD",
+          "icon_color": "#EBBF02",
+          "title_color": "#1C1D21",
+          "desc_color": "#575B62"
+        },
+        {
+          "number": "03",
+          "icon": "fish",
+          "title_ar": "دعم خبراء الحيوانات",
+          "title": "Expert Pet Support",
+          "description_ar": "فريقنا من المختصين جاهز دائماً لمساعدتك في اختيار الأنسب لاحتياجات أليفك.",
+          "description": "Our pet care specialists are ready to help you pick the right match for your pet.",
+          "card_bg": "#FFFFFF",
+          "number_color": "#E1F0FD",
+          "icon_color": "#EBBF02",
+          "title_color": "#1C1D21",
+          "desc_color": "#575B62"
+        },
+        {
+          "number": "04",
+          "icon": "bird",
+          "title_ar": "عناية شاملة بأليفك",
+          "title": "Complete Pet Care",
+          "description_ar": "كل ما تحتاجه من طعام وعناية وألعاب وإكسسوارات في مكان واحد بكل سهولة.",
+          "description": "Food, grooming, toys, and accessories all in one joyful place.",
+          "card_bg": "#FFFFFF",
+          "number_color": "#E1F0FD",
+          "icon_color": "#EBBF02",
+          "title_color": "#1C1D21",
+          "desc_color": "#575B62"
+        }
+      ],
+      "fields": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Card Number",
+          "label_ar": "رقم البطاقة",
+          "default": "01"
+        },
+        {
+          "type": "color",
+          "id": "number_color",
+          "label": "Number Color",
+          "label_ar": "لون الرقم",
+          "default": "#E1F0FD",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "label_ar": "الأيقونة",
+          "default": "cat",
+          "options": [
+            { "value": "cat", "label": "Cat", "label_ar": "قطة" },
+            { "value": "dog", "label": "Dog", "label_ar": "كلب" },
+            { "value": "fish", "label": "Fish", "label_ar": "سمكة" },
+            { "value": "bird", "label": "Bird", "label_ar": "طائر" },
+            { "value": "heart", "label": "Heart", "label_ar": "قلب" },
+            { "value": "shield", "label": "Shield", "label_ar": "درع حماية" },
+            { "value": "truck", "label": "Delivery Truck", "label_ar": "شاحنة توصيل" },
+            { "value": "star", "label": "Star", "label_ar": "نجمة" }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon Color",
+          "label_ar": "لون الأيقونة",
+          "default": "#EBBF02",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "image",
+          "id": "icon_image",
+          "label": "Custom Icon Image",
+          "label_ar": "صورة أيقونة مخصصة"
+        },
+        {
+          "type": "text",
+          "id": "title_ar",
+          "label": "Title (Arabic)",
+          "label_ar": "العنوان بالعربية",
+          "default": "جودة مضمونة 100%"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title (English)",
+          "label_ar": "العنوان بالإنجليزية",
+          "default": "100% Verified Quality"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title Color",
+          "label_ar": "لون العنوان",
+          "default": "#1C1D21",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "description_ar",
+          "label": "Description (Arabic)",
+          "label_ar": "الوصف بالعربية",
+          "default": "نختار كل منتج بعناية من علامات تجارية موثوقة لضمان سلامة وصحة أليفك."
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description (English)",
+          "label_ar": "الوصف بالإنجليزية",
+          "default": "Every product is carefully sourced from trusted brands for your pet's safety and health."
+        },
+        {
+          "type": "color",
+          "id": "desc_color",
+          "label": "Description Color",
+          "label_ar": "لون الوصف",
+          "default": "#575B62",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Top Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 36,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Bottom Section Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Section Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "section_width": "container",
+    "show_eyebrow": true,
+    "eyebrow_text_ar": "لماذا فلافي",
+    "eyebrow_text": "Why Fluffy",
+    "eyebrow_color": "#BF9101",
+    "eyebrow_bg_color": "#FFFFFF",
+    "heading_ar": "لماذا يختار المربون **فلافي**؟",
+    "heading": "Why Pet Parents **Choose Fluffy**",
+    "title_color": "#1C1D21",
+    "highlight_color": "#EBBF02",
+    "show_cta": true,
+    "cta_text_ar": "تسوق الآن",
+    "cta_text": "Shop Now",
+    "cta_url": "/collections/all",
+    "cta_bg_color": "#FED102",
+    "cta_text_color": "#090A0C",
+    "cta_icon_bg_color": "#FFFFFF",
+    "cta_hover_bg_color": "#052846",
+    "cta_hover_text_color": "#FFFFFF",
+    "cta_hover_icon_bg_color": "#FED102",
+    "cta_hover_icon_color": "#090A0C",
+    "show_media": true,
+    "show_media_on_mobile": false,
+    "media_alt_ar": "حيوانات أليفة سعيدة مع فلافي",
+    "media_alt": "Happy pets at Fluffy",
+    "show_play_button": true,
+    "video_url": "",
+    "play_btn_bg_color": "#FED102",
+    "play_btn_icon_color": "#090A0C",
+    "features": [
+      {
+        "number": "01",
+        "icon": "cat",
+        "title_ar": "جودة مضمونة 100%",
+        "title": "100% Verified Quality",
+        "description_ar": "نختار كل منتج بعناية من علامات تجارية موثوقة لضمان سلامة وصحة أليفك.",
+        "description": "Every product is carefully sourced from trusted brands for your pet's safety and health.",
+        "card_bg": "#FFFFFF",
+        "number_color": "#E1F0FD",
+        "icon_color": "#EBBF02",
+        "title_color": "#1C1D21",
+        "desc_color": "#575B62"
+      },
+      {
+        "number": "02",
+        "icon": "dog",
+        "title_ar": "شحن سريع وموثوق",
+        "title": "Fast & Reliable Delivery",
+        "description_ar": "توصيل سريع لباب منزلك في جميع أنحاء المملكة بتغليف آمن ومحافظ على الجودة.",
+        "description": "Quick doorstep delivery with secure packaging that keeps every order fresh.",
+        "card_bg": "#FFFFFF",
+        "number_color": "#E1F0FD",
+        "icon_color": "#EBBF02",
+        "title_color": "#1C1D21",
+        "desc_color": "#575B62"
+      },
+      {
+        "number": "03",
+        "icon": "fish",
+        "title_ar": "دعم خبراء الحيوانات",
+        "title": "Expert Pet Support",
+        "description_ar": "فريقنا من المختصين جاهز دائماً لمساعدتك في اختيار الأنسب لاحتياجات أليفك.",
+        "description": "Our pet care specialists are ready to help you pick the right match for your pet.",
+        "card_bg": "#FFFFFF",
+        "number_color": "#E1F0FD",
+        "icon_color": "#EBBF02",
+        "title_color": "#1C1D21",
+        "desc_color": "#575B62"
+      },
+      {
+        "number": "04",
+        "icon": "bird",
+        "title_ar": "عناية شاملة بأليفك",
+        "title": "Complete Pet Care",
+        "description_ar": "كل ما تحتاجه من طعام وعناية وألعاب وإكسسوارات في مكان واحد بكل سهولة.",
+        "description": "Food, grooming, toys, and accessories all in one joyful place.",
+        "card_bg": "#FFFFFF",
+        "number_color": "#E1F0FD",
+        "icon_color": "#EBBF02",
+        "title_color": "#1C1D21",
+        "desc_color": "#575B62"
+      }
+    ],
+    "padding_top_desktop": 64,
+    "padding_bottom_desktop": 64,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

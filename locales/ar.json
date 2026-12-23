@@ -325,5 +325,15 @@
         "result_single": "نتيجة واحدة",
         "results_count": "نتائج",
         "view_all_results": "عرض جميع النتائج"
+    },
+    "fl_hero": {
+        "prev_chip": "السابق",
+        "next_chip": "التالي",
+        "image_alt": "حيوان أليف سعيد من فلافي",
+        "profile_image_alt": "صورة أخصائي الرعاية"
+    },
+    "fl_why_us": {
+        "play_video": "تشغيل الفيديو",
+        "close_video": "إغلاق الفيديو"
     }
 }
