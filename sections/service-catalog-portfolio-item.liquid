@@ -1,0 +1,1416 @@
+{% liquid
+  assign section_id = section.id | default: 'service-catalog-portfolio-item'
+  assign is_rtl = request.is_rtl
+  if shop.locale == 'ar' or request.locale.iso_code == 'ar' or localization.language.iso_code == 'ar' or dir == 'rtl'
+    assign is_rtl = true
+  endif
+
+  assign item = service_catalog.portfolio_item
+  assign portfolio_back_url = service_catalog.profile.portfolio_url | default: '/portfolio'
+  assign use_custom_colors = section.settings.use_custom_colors
+  assign grayscale_images = section.settings.grayscale_images
+  assign columns_desktop = section.settings.gallery_columns_desktop | default: '3'
+  assign columns_mobile = section.settings.gallery_columns_mobile | default: '2'
+%}
+
+{% if item %}
+{% liquid
+  assign hero_banner_image = item.gallery[0] | default: item.image
+  assign showcase_img_1 = item.gallery[1]
+  assign showcase_img_2 = item.gallery[2]
+
+  if is_rtl
+    assign badge_text = section.settings.challenge_badge_ar | default: 'التحدي'
+    assign title_template = section.settings.challenge_title_ar | default: 'كيف نخلّي {title} مختلف وسط كل المنافسين؟'
+  else
+    assign badge_text = section.settings.challenge_badge_en | default: 'The Challenge'
+    assign title_template = section.settings.challenge_title_en | default: 'How do we make {title} stand out among competitors?'
+  endif
+
+  assign resolved_heading = title_template | replace: '{title}', item.title
+  assign next_badge_en = section.settings.next_work_badge_en | default: 'Next'
+  assign next_badge_ar = section.settings.next_work_badge_ar | default: 'التالي'
+  assign next_heading_en = section.settings.next_work_heading_en | default: 'Next Project'
+  assign next_heading_ar = section.settings.next_work_heading_ar | default: 'مشاريعنا القادمة؟'
+  assign next_subtitle_en = section.settings.next_work_subtitle_en | default: 'Explore the next project in our portfolio'
+  assign next_subtitle_ar = section.settings.next_work_subtitle_ar | default: 'استكشف العمل التالي في معرض أعمالنا'
+  if is_rtl
+    assign next_badge = next_badge_ar
+    assign next_heading = next_heading_ar
+    assign next_subtitle = next_subtitle_ar
+  else
+    assign next_badge = next_badge_en
+    assign next_heading = next_heading_en
+    assign next_subtitle = next_subtitle_en
+  endif
+%}
+
+{% if section.settings.show_breadcrumb == false %}
+  <style>
+    nav[aria-label="Breadcrumb"],
+    .service-catalog-service-breadcrumbs,
+    .service-breadcrumbs {
+      display: none !important;
+    }
+  </style>
+{% endif %}
+
+<section
+  id="qimmah-portfolio-item-{{ section_id }}"
+  class="gl-section service-catalog-section service-catalog-portfolio-item qm-portfolio-item"
+  data-service-catalog-surface="service-portfolio-item"
+  data-portfolio-item-id="{{ item.id }}"
+  data-portfolio-item-slug="{{ item.slug | escape }}"
+  data-portfolio-item-url="{{ item.url | escape }}"
+  data-grayscale="{% if grayscale_images != false %}true{% else %}false{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  style="
+    {% if use_custom_colors == true %}
+      --qm-pi-bg: {{ section.settings.background_color | default: 'var(--color-background)' }};
+      --qm-pi-card-bg: {{ section.settings.card_background_color | default: 'var(--color-background-card)' }};
+      --qm-pi-text: {{ section.settings.text_color | default: 'var(--text-color)' }};
+      --qm-pi-accent: {{ section.settings.accent_color | default: 'var(--color-primary)' }};
+      --qm-pi-highlight: {{ section.settings.highlight_color | default: 'var(--color-discrimination)' }};
+    {% else %}
+      --qm-pi-bg: var(--color-background);
+      --qm-pi-card-bg: var(--color-background-card);
+      --qm-pi-text: var(--text-color);
+      --qm-pi-accent: var(--color-primary);
+      --qm-pi-highlight: var(--color-discrimination);
+    {% endif %}
+    --qm-pi-cols-desktop: {{ columns_desktop }};
+    --qm-pi-cols-mobile: {{ columns_mobile }};
+  "
+>
+  <div class="gl-container qm-pi-top">
+    {% if section.settings.show_image != false and hero_banner_image != blank %}
+      <div class="qm-pi-featured-media">
+        <img
+          src="{{ hero_banner_image }}"
+          alt="{{ item.title | escape }}"
+          width="1280"
+          height="640"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          tabindex="0"
+          role="button"
+          data-service-catalog-gallery-image
+        >
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="gl-container qm-pi-body">
+    <div class="qm-pi-topbar">
+      <a class="service-catalog-link qm-pi-back" href="{{ portfolio_back_url }}">
+        <span aria-hidden="true">{% if is_rtl %}&rarr;{% else %}&larr;{% endif %}</span>
+        <span>{{ 'service_catalog.portfolio.back' | t }}</span>
+      </a>
+    </div>
+
+    {% if section.settings.show_challenge != false %}
+      <div class="qm-pi-challenge{% if showcase_img_1 == blank and showcase_img_2 == blank %} qm-pi-challenge--no-media{% endif %}">
+        <div class="qm-pi-challenge__content">
+          {% if badge_text != blank %}
+            <span class="qm-pi-badge">{{ badge_text }}</span>
+          {% endif %}
+
+          <h1 class="qm-pi-challenge__title">{{ resolved_heading }}</h1>
+
+          {% if section.settings.show_description != false %}
+            {% if item.description != blank %}
+              <div class="service-catalog-richtext qm-pi-challenge__desc">{{ item.description }}</div>
+            {% elsif item.description_text != blank %}
+              <div class="service-catalog-richtext qm-pi-challenge__desc"><p>{{ item.description_text }}</p></div>
+            {% elsif section.settings.show_excerpt != false and item.excerpt != blank %}
+              <div class="service-catalog-richtext qm-pi-challenge__desc"><p>{{ item.excerpt }}</p></div>
+            {% endif %}
+          {% endif %}
+
+          {% if section.settings.show_services != false and item.services.size > 0 %}
+            <ul class="qm-pi-services-pills" aria-label="{{ 'service_catalog.portfolio.services' | t }}">
+              {% for service in item.services %}
+                <li>
+                  <a
+                    href="{{ service.url }}"
+                    class="qm-pi-service-pill"
+                    data-service-id="{{ service.id }}"
+                    data-service-slug="{{ service.slug | escape }}"
+                  >
+                    <span class="qm-pi-service-pill__icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="10" cy="10" r="9" fill="currentColor" stroke="var(--qm-pi-text)" stroke-width="1.5"/>
+                        <path d="M6.2 10.2L8.7 12.7L13.8 7.6" stroke="var(--qm-pi-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span>{{ service.name }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        {% if showcase_img_1 != blank or showcase_img_2 != blank %}
+          <div class="qm-pi-collage">
+            <span class="qm-pi-collage__star" aria-hidden="true">
+              <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M40 3L46.4 26.2L67.6 12.4L53.8 33.6L77 40L53.8 46.4L67.6 67.6L46.4 53.8L40 77L33.6 53.8L12.4 67.6L26.2 46.4L3 40L26.2 33.6L12.4 12.4L33.6 26.2L40 3Z"
+                  fill="currentColor"
+                  stroke="var(--qm-pi-text)"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
+            {% if showcase_img_2 != blank %}
+              <figure class="qm-pi-collage__card qm-pi-collage__card--back">
+                <img
+                  src="{{ showcase_img_2 }}"
+                  alt="{{ item.title | escape }} - 2"
+                  width="420"
+                  height="420"
+                  loading="lazy"
+                  decoding="async"
+                  tabindex="0"
+                  role="button"
+                  data-service-catalog-gallery-image
+                >
+              </figure>
+            {% endif %}
+
+            {% if showcase_img_1 != blank %}
+              <figure class="qm-pi-collage__card qm-pi-collage__card--front">
+                <img
+                  src="{{ showcase_img_1 }}"
+                  alt="{{ item.title | escape }} - 1"
+                  width="440"
+                  height="520"
+                  loading="lazy"
+                  decoding="async"
+                  tabindex="0"
+                  role="button"
+                  data-service-catalog-gallery-image
+                >
+              </figure>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% assign gallery_offset = 3 %}
+    {% if section.settings.show_challenge == false %}
+      {% assign gallery_offset = 1 %}
+    {% endif %}
+
+    {% if section.settings.show_gallery != false and item.gallery.size > gallery_offset %}
+      <section class="qm-pi-gallery-wrap" aria-label="{{ 'service_catalog.portfolio.gallery' | t }}">
+        <h2 class="qm-pi-gallery__heading">{{ 'service_catalog.portfolio.gallery' | t }}</h2>
+        <div class="qm-pi-gallery" data-service-catalog-gallery>
+          {% for gallery_image in item.gallery offset: gallery_offset limit: section.settings.max_gallery_images %}
+            <figure class="qm-pi-gallery__item">
+              <img
+                src="{{ gallery_image }}"
+                alt="{{ item.title | escape }} - {{ forloop.index | plus: gallery_offset }}"
+                width="640"
+                height="420"
+                loading="lazy"
+                decoding="async"
+                tabindex="0"
+                role="button"
+                data-service-catalog-gallery-image
+              >
+            </figure>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <dialog class="service-catalog-lightbox qm-pi-lightbox" data-portfolio-lightbox aria-label="{{ item.title | escape }}">
+      <button type="button" class="service-catalog-lightbox__close" data-portfolio-lightbox-close aria-label="{{ 'general.close' | t }}">&times;</button>
+      <img src="" alt="{{ item.title | escape }}" data-portfolio-lightbox-img>
+    </dialog>
+  </div>
+
+  {% if section.settings.show_next_work != false %}
+    <div
+      id="qimmah-portfolio-next-{{ section_id }}"
+      class="qm-pi-next-work"
+      data-next-work
+      data-portfolio-url="{{ portfolio_back_url | escape }}"
+      data-current-id="{{ item.id }}"
+      data-current-slug="{{ item.slug | escape }}"
+      data-current-url="{{ item.url | escape }}"
+      data-current-title="{{ item.title | escape }}"
+      data-grayscale="{% if grayscale_images != false %}true{% else %}false{% endif %}"
+      dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+      hidden
+      style="
+        {% if use_custom_colors == true %}
+          --qm-pi-bg: {{ section.settings.background_color | default: 'var(--color-background)' }};
+          --qm-pi-card-bg: {{ section.settings.card_background_color | default: 'var(--color-background-card)' }};
+          --qm-pi-text: {{ section.settings.text_color | default: 'var(--text-color)' }};
+          --qm-pi-accent: {{ section.settings.accent_color | default: 'var(--color-primary)' }};
+          --qm-pi-highlight: {{ section.settings.highlight_color | default: 'var(--color-discrimination)' }};
+        {% else %}
+          --qm-pi-bg: var(--color-background);
+          --qm-pi-card-bg: var(--color-background-card);
+          --qm-pi-text: var(--text-color);
+          --qm-pi-accent: var(--color-primary);
+          --qm-pi-highlight: var(--color-discrimination);
+        {% endif %}
+      "
+    >
+      <div class="gl-container">
+        <header class="qm-pi-next__header">
+          {% if next_badge != blank %}
+            <span class="qm-pi-badge qm-pi-next__badge">{{ next_badge }}</span>
+          {% endif %}
+          {% if next_heading != blank %}
+            <h2 class="qm-pi-next__heading">{{ next_heading }}</h2>
+          {% endif %}
+          {% if next_subtitle != blank %}
+            <p class="qm-pi-next__subtitle">{{ next_subtitle }}</p>
+          {% endif %}
+        </header>
+
+        <article class="qm-pi-next__card">
+          <a href="#" class="qm-pi-next__media" data-next-work-link aria-hidden="true" tabindex="-1">
+            <img src="" alt="" width="360" height="200" loading="lazy" decoding="async" data-next-work-img>
+          </a>
+          <div class="qm-pi-next__content">
+            <h3 class="qm-pi-next__title">
+              <a href="#" data-next-work-link data-next-work-title></a>
+            </h3>
+            <p class="qm-pi-next__excerpt" data-next-work-excerpt></p>
+          </div>
+          <div class="qm-pi-next__actions">
+            <a
+              href="#"
+              class="qm-pi-next__btn"
+              data-next-work-link
+              aria-label="{{ next_heading | escape }}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                {% if is_rtl %}
+                  <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                {% else %}
+                  <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                {% endif %}
+              </svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  {% endif %}
+
+  <script type="application/json" data-portfolio-item>{
+    "id": {{ item.id | json }},
+    "title": {{ item.title | json }},
+    "slug": {{ item.slug | json }},
+    "url": {{ item.url | json }},
+    "excerpt": {{ item.excerpt | json }},
+    "description": {{ item.description | json }},
+    "description_text": {{ item.description_text | json }},
+    "image": {{ item.image | json }},
+    "gallery": [{% for img in item.gallery %}{{ img | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+    "services": [{% for srv in item.services %}{"id": {{ srv.id | json }}, "name": {{ srv.name | json }}, "slug": {{ srv.slug | json }}, "url": {{ srv.url | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}],
+    "meta_title": {{ item.meta_title | json }},
+    "meta_description": {{ item.meta_description | json }}
+  }</script>
+</section>
+{% else %}
+<section
+  id="qimmah-portfolio-item-{{ section_id }}"
+  class="gl-section service-catalog-section service-catalog-portfolio-item qm-portfolio-item"
+  data-service-catalog-surface="service-portfolio-item"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+>
+  <div class="gl-container">
+    <p class="service-catalog-empty">{{ 'service_catalog.portfolio.unavailable' | t }}</p>
+  </div>
+</section>
+{% endif %}
+
+<style>
+  #qimmah-portfolio-item-{{ section_id }}.qm-portfolio-item {
+    background-color: var(--qm-pi-bg);
+    color: var(--qm-pi-text);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-featured-media {
+    overflow: hidden;
+    border-radius: var(--gl-radius-lg, 1.5rem);
+    border: 1px solid var(--gl-border);
+    margin-block-end: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-featured-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34rem;
+    object-fit: cover;
+    cursor: zoom-in;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-body {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--qm-pi-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-back:hover,
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-back:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge--no-media {
+    grid-template-columns: 1fr;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-highlight);
+    color: var(--qm-pi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--qm-pi-text);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge__title {
+    margin: 0;
+    color: var(--qm-pi-text);
+    font-family: var(--font-heading, var(--gl-font-heading, inherit));
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge__desc {
+    color: color-mix(in srgb, var(--qm-pi-text) 82%, transparent);
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-services-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    width: 100%;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-card-bg);
+    color: var(--qm-pi-text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow: 0 3px 0 var(--qm-pi-text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill:hover,
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--qm-pi-text);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill__icon {
+    display: inline-flex;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--qm-pi-highlight);
+    flex-shrink: 0;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill__icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Overlapping two-image collage (matches thdy-desktop.svg & thdy mobile.svg) */
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__star {
+    position: absolute;
+    inset-block-start: 2.5%;
+    inset-inline-end: 0;
+    z-index: 3;
+    width: 21%;
+    max-width: 8.75rem;
+    min-width: 3.75rem;
+    aspect-ratio: 1 / 1;
+    color: var(--qm-pi-highlight);
+    pointer-events: none;
+    transform: translate(8%, -4%);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__star svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__card {
+    margin: 0;
+    overflow: hidden;
+    border-radius: clamp(1rem, 2.2vw, 2rem);
+    border: 2px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-card-bg);
+    box-shadow: 0 4px 0 var(--qm-pi-text);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: clamp(0.72rem, 1.6vw, 1.5rem);
+    cursor: zoom-in;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__card--front {
+    grid-column: 1 / 8;
+    grid-row: 1;
+    z-index: 2;
+    padding: clamp(0.45rem, 1vw, 0.875rem);
+    background-color: var(--qm-pi-accent);
+    aspect-ratio: 340 / 422;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__card--back {
+    grid-column: 6 / 13;
+    grid-row: 1;
+    z-index: 1;
+    margin-block-start: 28%;
+    padding: clamp(0.45rem, 1vw, 0.875rem);
+    background-color: var(--qm-pi-card-bg);
+    aspect-ratio: 374 / 349;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery__heading {
+    margin: 0 0 1.25rem;
+    color: var(--qm-pi-text);
+    font-family: var(--font-heading, var(--gl-font-heading, inherit));
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    font-weight: 700;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery {
+    display: grid;
+    grid-template-columns: repeat(var(--qm-pi-cols-desktop, 3), minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery__item {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--gl-radius-md, 0.875rem);
+    border: 1px solid var(--gl-border);
+    background-color: var(--qm-pi-card-bg);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery__item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: transform 0.3s ease;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery__item img:hover,
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery__item img:focus-visible {
+    transform: scale(1.03);
+    outline: 2px solid var(--qm-pi-accent);
+    outline-offset: -2px;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-featured-media img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-collage__card img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-gallery__item img {
+    filter: grayscale(100%);
+    transition: filter 0.35s ease, transform 0.3s ease;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-featured-media:hover img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-featured-media:focus-within img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-collage__card:hover img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-collage__card:focus-within img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-gallery__item:hover img,
+  #qimmah-portfolio-item-{{ section_id }}[data-grayscale="true"] .qm-pi-gallery__item:focus-within img {
+    filter: grayscale(0%);
+  }
+
+  /* Centered & large lightbox modal */
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(92vw, 1100px);
+    max-width: 92vw;
+    max-height: 90vh;
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+    border: 2px solid var(--qm-pi-text);
+    border-radius: 1.25rem;
+    background: var(--qm-pi-card-bg);
+    box-shadow: 0 24px 64px color-mix(in srgb, var(--qm-pi-text) 35%, transparent);
+    overflow: visible;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-lightbox::backdrop {
+    background: color-mix(in srgb, var(--qm-pi-text) 78%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-lightbox img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 0.75rem;
+  }
+
+  #qimmah-portfolio-item-{{ section_id }} .qm-pi-lightbox .service-catalog-lightbox__close {
+    position: absolute;
+    inset-block-start: -0.9rem;
+    inset-inline-end: -0.9rem;
+    z-index: 2;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1.5px solid var(--qm-pi-text);
+    border-radius: 999px;
+    background: var(--qm-pi-highlight);
+    color: var(--qm-pi-text);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--qm-pi-text);
+  }
+
+  @media (max-width: 991px) {
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-challenge {
+      grid-template-columns: 1fr;
+    }
+
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage {
+      max-width: 32rem;
+      margin-inline: auto;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-services-pills {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-services-pills li,
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-service-pill {
+      width: 100%;
+    }
+
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage {
+      max-width: 22rem;
+    }
+
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-collage__card {
+      border-width: 1.5px;
+      box-shadow: 0 3px 0 var(--qm-pi-text);
+    }
+
+    #qimmah-portfolio-item-{{ section_id }} .qm-pi-gallery {
+      grid-template-columns: repeat(var(--qm-pi-cols-mobile, 2), minmax(0, 1fr));
+    }
+  }
+
+  /* Next Work section (pinned before footer) */
+  #qimmah-portfolio-next-{{ section_id }}.qm-pi-next-work {
+    background-color: var(--qm-pi-bg);
+    color: var(--qm-pi-text);
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__header {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    max-width: 44rem;
+    margin-inline: auto;
+    margin-block-end: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 1.15rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-highlight);
+    color: var(--qm-pi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--qm-pi-text);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__heading {
+    margin: 0;
+    color: var(--qm-pi-text);
+    font-family: var(--font-heading, var(--gl-font-heading, inherit));
+    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__subtitle {
+    margin: 0;
+    color: color-mix(in srgb, var(--qm-pi-text) 75%, transparent);
+    font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+    line-height: 1.65;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__card {
+    display: grid;
+    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr) auto;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    border: 1.5px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-card-bg);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--qm-pi-text) 8%, transparent);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__card--no-media {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__media {
+    display: block;
+    height: 100%;
+    min-height: 10.5rem;
+    max-height: 12.5rem;
+    overflow: hidden;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }}[data-grayscale="true"] .qm-pi-next__media img {
+    filter: grayscale(100%);
+    transition: filter 0.35s ease, transform 0.3s ease;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }}[data-grayscale="true"] .qm-pi-next__card:hover .qm-pi-next__media img,
+  #qimmah-portfolio-next-{{ section_id }}[data-grayscale="true"] .qm-pi-next__card:focus-within .qm-pi-next__media img {
+    filter: grayscale(0%);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__content {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.35rem 2rem;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__title {
+    margin: 0;
+    color: var(--qm-pi-text);
+    font-family: var(--font-heading, var(--gl-font-heading, inherit));
+    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__title a:hover,
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__title a:focus-visible {
+    color: var(--qm-pi-accent);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__excerpt {
+    margin: 0;
+    color: color-mix(in srgb, var(--qm-pi-text) 75%, transparent);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__actions {
+    padding-inline-end: 2rem;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--qm-pi-text);
+    background-color: var(--qm-pi-accent);
+    color: var(--qm-pi-text);
+    box-shadow: 0 3px 0 var(--qm-pi-text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__btn:hover,
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__btn:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--qm-pi-text);
+  }
+
+  #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__btn svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__card {
+      grid-template-columns: 1fr;
+      border-radius: 1rem;
+    }
+
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__media {
+      min-height: 0;
+      max-height: 12.5rem;
+      aspect-ratio: 325 / 170;
+    }
+
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__content {
+      padding: 1.15rem 1.25rem 0.85rem;
+    }
+
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__excerpt {
+      -webkit-line-clamp: 4;
+    }
+
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__actions {
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    #qimmah-portfolio-next-{{ section_id }} .qm-pi-next__btn {
+      width: auto;
+      height: auto;
+      padding: 0.5rem 1.35rem;
+      box-shadow: 0 2px 0 var(--qm-pi-text);
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('qimmah-portfolio-item-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var dialog = root.querySelector('[data-portfolio-lightbox]');
+    var dialogImg = root.querySelector('[data-portfolio-lightbox-img]');
+    var closeBtn = root.querySelector('[data-portfolio-lightbox-close]');
+    var triggers = root.querySelectorAll('[data-service-catalog-gallery-image]');
+    if (dialog && dialogImg && triggers.length) {
+      function openLightbox(imgEl) {
+        dialogImg.src = imgEl.currentSrc || imgEl.src;
+        dialogImg.alt = imgEl.alt || '';
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        }
+      }
+
+      function closeLightbox() {
+        if (dialog.open && typeof dialog.close === 'function') {
+          dialog.close();
+        }
+      }
+
+      triggers.forEach(function (imgEl) {
+        imgEl.addEventListener('click', function () {
+          openLightbox(imgEl);
+        });
+        imgEl.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openLightbox(imgEl);
+          }
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeLightbox);
+      }
+
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) {
+          closeLightbox();
+        }
+      });
+    }
+
+    /* Next Work: keep pinned at end of <main> before footer & load next item dynamically */
+    var nextEl = document.getElementById('qimmah-portfolio-next-{{ section_id }}');
+    if (!nextEl) return;
+
+    var mainEl = root.closest('main') || document.querySelector('main');
+    function pinNextBeforeFooter() {
+      if (!mainEl || !nextEl) return;
+      if (mainEl.lastElementChild !== nextEl) {
+        mainEl.appendChild(nextEl);
+      }
+    }
+
+    pinNextBeforeFooter();
+    if (mainEl && 'MutationObserver' in window) {
+      var pinObserver = new MutationObserver(function () {
+        if (mainEl.lastElementChild !== nextEl) {
+          pinNextBeforeFooter();
+        }
+      });
+      pinObserver.observe(mainEl, { childList: true });
+    }
+
+    function toSameOriginUrl(url) {
+      if (!url) return '/portfolio';
+      try {
+        var u = new URL(url, window.location.origin);
+        return u.pathname + u.search + u.hash;
+      } catch (e) {
+        return url;
+      }
+    }
+
+    function normalizePath(url) {
+      if (!url) return '';
+      try {
+        var u = new URL(url, window.location.origin);
+        return decodeURIComponent(u.pathname).replace(/\/+$/, '').toLowerCase();
+      } catch (e) {
+        return decodeURIComponent(String(url)).replace(/\/+$/, '').toLowerCase();
+      }
+    }
+
+    function stripHtml(html) {
+      if (!html) return '';
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
+    var portfolioUrl = toSameOriginUrl(nextEl.dataset.portfolioUrl || '/portfolio');
+    var currentId = String(nextEl.dataset.currentId || '').trim();
+    var currentSlug = decodeURIComponent(nextEl.dataset.currentSlug || '').trim().toLowerCase();
+    var currentPath = normalizePath(nextEl.dataset.currentUrl || window.location.pathname);
+    var currentTitle = String(nextEl.dataset.currentTitle || '').trim().toLowerCase();
+
+    function extractSlug(url) {
+      if (!url) return '';
+      try {
+        var u = new URL(url, window.location.origin);
+        var segs = decodeURIComponent(u.pathname).split('/').filter(Boolean);
+        return segs.length ? segs[segs.length - 1].toLowerCase() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function extractIdFromHref(url) {
+      if (!url) return '';
+      var m = String(url).match(/#portfolio-([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    function renderNextItem(items) {
+      if (!Array.isArray(items) || items.length < 2) return;
+      var idx = -1;
+      for (var i = 0; i < items.length; i++) {
+        var p = items[i];
+        if (!p) continue;
+        var pId = (p.id != null && String(p.id).trim() !== '') ? String(p.id).trim() : extractIdFromHref(p.url);
+        var pSlug = p.slug ? decodeURIComponent(String(p.slug)).trim().toLowerCase() : extractSlug(p.url);
+        var pPath = p.url ? normalizePath(p.url) : '';
+        var pTitle = p.title ? String(p.title).trim().toLowerCase() : '';
+
+        if (currentId && pId && pId === currentId) { idx = i; break; }
+        if (currentSlug && pSlug && pSlug === currentSlug) { idx = i; break; }
+        if (currentPath && pPath && pPath === currentPath) { idx = i; break; }
+        if (currentTitle && pTitle && pTitle === currentTitle) { idx = i; break; }
+      }
+      var nextIndex = idx >= 0 ? (idx + 1) % items.length : 0;
+      var nextItem = items[nextIndex];
+      if (!nextItem) return;
+
+      var link = nextItem.url
+        ? toSameOriginUrl(nextItem.url)
+        : (nextItem.id ? (portfolioUrl + '#portfolio-' + nextItem.id) : portfolioUrl);
+      var imgSrc = nextItem.image || (Array.isArray(nextItem.gallery) && nextItem.gallery[0]) || '';
+      var excerpt = nextItem.excerpt || nextItem.description_text || stripHtml(nextItem.description) || '';
+
+      var titleEl = nextEl.querySelector('[data-next-work-title]');
+      var excerptEl = nextEl.querySelector('[data-next-work-excerpt]');
+      var imgEl = nextEl.querySelector('[data-next-work-img]');
+      var mediaWrap = nextEl.querySelector('.qm-pi-next__media');
+      var cardEl = nextEl.querySelector('.qm-pi-next__card');
+
+      if (titleEl) titleEl.textContent = nextItem.title || '';
+      if (excerptEl) {
+        excerptEl.textContent = excerpt;
+        excerptEl.hidden = !excerpt;
+      }
+      if (imgEl && imgSrc) {
+        imgEl.src = imgSrc;
+        imgEl.alt = nextItem.title || '';
+      } else if (mediaWrap && cardEl) {
+        mediaWrap.hidden = true;
+        cardEl.classList.add('qm-pi-next__card--no-media');
+      }
+
+      nextEl.querySelectorAll('[data-next-work-link]').forEach(function (a) {
+        a.setAttribute('href', link);
+      });
+
+      nextEl.hidden = false;
+      nextEl.removeAttribute('hidden');
+      pinNextBeforeFooter();
+    }
+
+    var CACHE_KEY = 'qm_portfolio_items_v2';
+    try {
+      var cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        var parsed = JSON.parse(cachedRaw);
+        if (parsed && parsed.ts && Date.now() - parsed.ts < 300000 && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          renderNextItem(parsed.items);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    fetch(portfolioUrl, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var items = [];
+        var jsonEl = doc.querySelector('[data-portfolio-items]');
+        if (jsonEl) {
+          try {
+            items = JSON.parse(jsonEl.textContent || '[]');
+          } catch (e) {
+            items = [];
+          }
+        }
+        if (!Array.isArray(items) || !items.length) {
+          doc.querySelectorAll('.sc-portfolio-item, .service-catalog-portfolio__item').forEach(function (el) {
+            var titleLink = el.querySelector('.sc-portfolio-title a, h2 a');
+            var h2 = el.querySelector('.sc-portfolio-title, h2');
+            var descEl = el.querySelector('.sc-portfolio-copy, .service-catalog-richtext');
+            var img = el.querySelector('.sc-portfolio-gallery img, .service-catalog-portfolio__gallery img');
+            items.push({
+              id: (el.id || '').replace('portfolio-', ''),
+              title: (titleLink ? titleLink.textContent : (h2 ? h2.textContent : '')).trim(),
+              url: titleLink ? titleLink.getAttribute('href') : '',
+              description_text: descEl ? descEl.textContent.trim() : '',
+              image: img ? img.getAttribute('src') : ''
+            });
+          });
+        }
+        if (!Array.isArray(items) || !items.length) {
+          doc.querySelectorAll('.qm-work__row').forEach(function (el) {
+            var titleEl = el.querySelector('.qm-work__item-title');
+            var descEl = el.querySelector('.qm-work__item-desc');
+            var img = el.querySelector('.qm-work__thumb img');
+            var btn = el.querySelector('a.qm-work__btn, a[href*="/portfolio/"]');
+            var href = btn ? btn.getAttribute('href') : '';
+            var itemId = extractIdFromHref(href);
+            var slug = extractSlug(href);
+            if (titleEl || href) {
+              items.push({
+                id: itemId,
+                slug: slug,
+                title: titleEl ? titleEl.textContent.trim() : '',
+                url: href,
+                description_text: descEl ? descEl.textContent.trim() : '',
+                image: img ? img.getAttribute('src') : ''
+              });
+            }
+          });
+        }
+        if (Array.isArray(items) && items.length > 0) {
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: items }));
+          } catch (e) {}
+          renderNextItem(items);
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": {
+    "en": "Portfolio Item",
+    "ar": "تفاصيل العمل"
+  },
+  "category": "service-catalog",
+  "reusable": false,
+  "page_types": [
+    "service-portfolio-item"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "label": "Colors",
+      "label_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "label_ar": "لون الخلفية",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Card Background Color",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "label_ar": "لون النص",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "label_ar": "اللون المميز",
+      "default": "#FF6B55",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون التمييز",
+      "default": "#F7D84B",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "label": "Challenge Section",
+      "label_ar": "قسم التحدي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_challenge",
+      "label": "Show Challenge Section",
+      "label_ar": "إظهار قسم التحدي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "challenge_badge_en",
+      "label": "Badge Text (EN)",
+      "label_ar": "نص الشارة (إنجليزي)",
+      "default": "The Challenge",
+      "visible_if": "{{ section.settings.show_challenge == true }}"
+    },
+    {
+      "type": "text",
+      "id": "challenge_badge_ar",
+      "label": "Badge Text (AR)",
+      "label_ar": "نص الشارة (عربي)",
+      "default": "التحدي",
+      "visible_if": "{{ section.settings.show_challenge == true }}"
+    },
+    {
+      "type": "text",
+      "id": "challenge_title_en",
+      "label": "Heading Template (EN)",
+      "label_ar": "عنوان القسم (إنجليزي)",
+      "default": "How do we make {title} stand out among competitors?",
+      "info": "Use {title} to automatically insert the dynamic portfolio item name.",
+      "visible_if": "{{ section.settings.show_challenge == true }}"
+    },
+    {
+      "type": "text",
+      "id": "challenge_title_ar",
+      "label": "Heading Template (AR)",
+      "label_ar": "عنوان القسم (عربي)",
+      "default": "كيف نخلّي {title} مختلف وسط كل المنافسين؟",
+      "info": "استخدم {title} لإدراج اسم العمل تلقائياً داخل العنوان.",
+      "visible_if": "{{ section.settings.show_challenge == true }}"
+    },
+    {
+      "type": "header",
+      "label": "Layout & Content",
+      "label_ar": "التخطيط والمحتوى"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show Breadcrumb",
+      "label_ar": "إظهار مسار التنقل (Breadcrumb)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show project excerpt",
+      "label_ar": "إظهار ملخص المشروع",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show featured image",
+      "label_ar": "إظهار الصورة الرئيسية",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "grayscale_images",
+      "label": "Grayscale Images (Color on Hover)",
+      "label_ar": "صور أبيض وأسود (تتلون عند التمرير)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show project description",
+      "label_ar": "إظهار وصف المشروع",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_services",
+      "label": "Show linked services",
+      "label_ar": "إظهار الخدمات المرتبطة",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gallery",
+      "label": "Show project gallery",
+      "label_ar": "إظهار معرض صور المشروع",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_gallery_images",
+      "label": "Maximum gallery images",
+      "label_ar": "الحد الأقصى لصور المعرض",
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "default": 12,
+      "visible_if": "{{ section.settings.show_gallery == true }}"
+    },
+    {
+      "type": "select",
+      "id": "gallery_columns_desktop",
+      "label": "Gallery columns (Desktop)",
+      "label_ar": "أعمدة المعرض (سطح المكتب)",
+      "default": "3",
+      "options": [
+        { "value": "2", "label": "2 Columns", "label_ar": "عمودان" },
+        { "value": "3", "label": "3 Columns", "label_ar": "3 أعمدة" },
+        { "value": "4", "label": "4 Columns", "label_ar": "4 أعمدة" }
+      ],
+      "visible_if": "{{ section.settings.show_gallery == true }}"
+    },
+    {
+      "type": "select",
+      "id": "gallery_columns_mobile",
+      "label": "Gallery columns (Mobile)",
+      "label_ar": "أعمدة المعرض (الجوال)",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1 Column", "label_ar": "عمود واحد" },
+        { "value": "2", "label": "2 Columns", "label_ar": "عمودان" }
+      ],
+      "visible_if": "{{ section.settings.show_gallery == true }}"
+    },
+    {
+      "type": "header",
+      "label": "Next Work",
+      "label_ar": "العمل التالي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_next_work",
+      "label": "Show Next Work Section",
+      "label_ar": "إظهار قسم العمل التالي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "next_work_badge_en",
+      "label": "Next Work Badge (EN)",
+      "label_ar": "شارة العمل التالي (إنجليزي)",
+      "default": "Next",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    },
+    {
+      "type": "text",
+      "id": "next_work_badge_ar",
+      "label": "Next Work Badge (AR)",
+      "label_ar": "شارة العمل التالي (عربي)",
+      "default": "التالي",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    },
+    {
+      "type": "text",
+      "id": "next_work_heading_en",
+      "label": "Next Work Heading (EN)",
+      "label_ar": "عنوان العمل التالي (إنجليزي)",
+      "default": "Next Project",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    },
+    {
+      "type": "text",
+      "id": "next_work_heading_ar",
+      "label": "Next Work Heading (AR)",
+      "label_ar": "عنوان العمل التالي (عربي)",
+      "default": "مشاريعنا القادمة؟",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    },
+    {
+      "type": "text",
+      "id": "next_work_subtitle_en",
+      "label": "Next Work Subtitle (EN)",
+      "label_ar": "وصف العمل التالي (إنجليزي)",
+      "default": "Explore the next project in our portfolio",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    },
+    {
+      "type": "text",
+      "id": "next_work_subtitle_ar",
+      "label": "Next Work Subtitle (AR)",
+      "label_ar": "وصف العمل التالي (عربي)",
+      "default": "استكشف العمل التالي في معرض أعمالنا",
+      "visible_if": "{{ section.settings.show_next_work == true }}"
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "background_color": "#F8F6F0",
+    "card_background_color": "#FFFFFF",
+    "text_color": "#171717",
+    "accent_color": "#FF6B55",
+    "highlight_color": "#F7D84B",
+    "show_challenge": true,
+    "challenge_badge_en": "The Challenge",
+    "challenge_badge_ar": "التحدي",
+    "challenge_title_en": "How do we make {title} stand out among competitors?",
+    "challenge_title_ar": "كيف نخلّي {title} مختلف وسط كل المنافسين؟",
+    "show_breadcrumb": true,
+    "show_excerpt": true,
+    "show_image": true,
+    "grayscale_images": true,
+    "show_description": true,
+    "show_services": true,
+    "show_gallery": true,
+    "max_gallery_images": 12,
+    "gallery_columns_desktop": "3",
+    "gallery_columns_mobile": "2",
+    "show_next_work": true,
+    "next_work_badge_en": "Next",
+    "next_work_badge_ar": "التالي",
+    "next_work_heading_en": "Next Project",
+    "next_work_heading_ar": "مشاريعنا القادمة؟",
+    "next_work_subtitle_en": "Explore the next project in our portfolio",
+    "next_work_subtitle_ar": "استكشف العمل التالي في معرض أعمالنا"
+  }
+}
+{% endschema %}

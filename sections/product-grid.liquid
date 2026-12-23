@@ -1,0 +1,602 @@
+{% comment %} 
+    Product Grid Section — Glamour Theme v2.5 
+    Category and Search pages with API-driven filtering, sorting and Load More. 
+    All products, filters and pagination are loaded client-side via product-grid.js.
+{% endcomment %}
+
+{% assign is_rtl = request.is_rtl %}
+{% assign cols = section.settings.columns | default: 4 %}
+{% assign show_price = section.settings.show_price %}
+{% if show_price == nil %}{% assign show_price = true %}{% endif %}
+{% assign show_rating = section.settings.show_rating %}
+{% if show_rating == nil %}{% assign show_rating = true %}{% endif %}
+{% assign show_quick_add = theme.show_quick_add %}
+{% if show_quick_add == nil %}{% assign show_quick_add = true %}{% endif %}
+{% assign show_wishlist = theme.show_wishlist %}
+{% if show_wishlist == nil %}{% assign show_wishlist = true %}{% endif %}
+{% assign show_quick_view = theme.show_quick_view %}
+{% if show_quick_view == nil %}{% assign show_quick_view = true %}{% endif %}
+{% assign show_compare = theme.show_compare %}
+{% if show_compare == nil %}{% assign show_compare = true %}{% endif %}
+{% assign show_subcategories = section.settings.show_subcategories %}
+{% if show_subcategories == nil %}{% assign show_subcategories = true %}{% endif %}
+{% assign product_card_orientation = section.settings.product_card_orientation | default: 'vertical' %}
+{% if product_card_orientation != 'horizontal' %}
+  {% assign product_card_orientation = 'vertical' %}
+{% endif %}
+{% assign product_image_fit = section.settings.product_image_fit | default: theme.product_image_fit | default: 'cover' %}
+{% assign product_card_bg_style = section.settings.product_card_bg_style | default: theme.product_card_bg_style | default: 'partial' %}
+
+{% assign product_card_actions = '' %}
+{% if show_quick_view %}
+  {% assign product_card_actions = product_card_actions | append: 'view' %}
+{% endif %}
+{% if show_quick_add %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'addToCart' %}
+{% endif %}
+{% if show_wishlist %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'wishlist' %}
+{% endif %}
+{% if show_compare %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'compare' %}
+{% endif %}
+
+{% assign banner_img = section.settings.index_banner %}
+{% if banner_img == blank and category.banner_url != blank %}
+  {% assign banner_img = category.banner_url %}
+{% elsif banner_img == blank and category.banner != blank %}
+  {% assign banner_img = category.banner %}
+{% elsif banner_img == blank and section.settings.image != blank %}
+  {% assign banner_img = section.settings.image %}
+{% endif %}
+
+{% assign show_index_banner = false %}
+{% if section.settings.add_index_banner == true or section.settings.add_banner == true %}
+  {% if banner_img != blank and banner_img != '' %}
+    {% assign show_index_banner = true %}
+  {% endif %}
+{% endif %}
+
+{% assign banner_link = section.settings.btn_url | default: section.settings.link %}
+{% if banner_link == '#' %}
+  {% assign banner_link = blank %}
+{% endif %}
+
+{% comment %} Decorative Floating Heart (same as RT-categories) {% endcomment %}
+{% assign show_decorative_heart = section.settings.show_decorative_heart %}
+{% if show_decorative_heart == nil %}{% assign show_decorative_heart = true %}{% endif %}
+{% assign heart_type = section.settings.heart_source_type | default: 'svg' %}
+{% assign heart_w_desk = section.settings.heart_width_desktop | default: 130 %}
+{% assign heart_w_mob = section.settings.heart_width_mobile | default: 85 %}
+{% assign heart_x_desk = section.settings.heart_pos_x_desktop | default: 8 %}
+{% assign heart_y_desk = section.settings.heart_pos_y_desktop | default: 82 %}
+{% assign heart_x_mob = section.settings.heart_pos_x_mobile | default: 8 %}
+{% assign heart_y_mob = section.settings.heart_pos_y_mobile | default: 88 %}
+{% assign heart_desk_show = section.settings.heart_show_on_desktop %}
+{% if heart_desk_show == nil %}{% assign heart_desk_show = true %}{% endif %}
+{% assign heart_mob_show = section.settings.heart_show_on_mobile %}
+{% if heart_mob_show == nil %}{% assign heart_mob_show = true %}{% endif %}
+{% assign heart_fill = section.settings.heart_fill_color | default: '#D23934' %}
+{% assign heart_shadow = section.settings.heart_shadow_color | default: '#160803' %}
+{% assign heart_patch = section.settings.heart_patch_color | default: '#F4E4C6' %}
+{% assign heart_stroke = section.settings.heart_stroke_color | default: '#0F0F0F' %}
+{% assign animate_heart_patch = section.settings.animate_heart_patch %}
+{% if animate_heart_patch == nil %}{% assign animate_heart_patch = true %}{% endif %}
+
+{{- '<!-- product-grid.liquid v2.5 -->' -}}
+
+<script type="application/json" id="gl-pg-i18n">
+  {
+    "filters": "{{ translations.category.filters             | default: 'Filters' }}",
+    "no_filters": "{{ translations.category.no_filters          | default: 'No filters available.' }}",
+    "clear_filters": "{{ translations.category.clear_filters       | default: 'Clear All' }}",
+    "load_more": "{{ translations.category.load_more           | default: 'Load More' }}",
+    "no_products": "{{ translations.category.no_products         | default: 'No products found.' }}",
+    "price_range": "{{ translations.category.price_range | default: '' }}",
+    "price_range_fallback": "{% if is_rtl %}حدود التكلفة{% else %}Price Range{% endif %}",
+    "currency": "{% if is_rtl %}{{ shop.currency_symbol | default: 'ر.س' }}{% else %}{{ shop.currency | default: 'SAR' }}{% endif %}",
+    "min_price": "{{ translations.category.min_price           | default: 'Min' }}",
+    "max_price": "{{ translations.category.max_price           | default: 'Max' }}",
+    "from": "{% if is_rtl %}من{% else %}From{% endif %}",
+    "to": "{% if is_rtl %}إلى{% else %}To{% endif %}",
+    "show_more_options": "{{ translations.category.show_more_options   | default: 'Show more' }}",
+    "sort_by": "{{ translations.category.sort_by             | default: 'Sort' }}",
+    "sort_newest": "{{ translations.category.sort_newest         | default: 'Newest' }}",
+    "sort_price_low": "{{ translations.category.sort_price_low      | default: 'Price: Low to High' }}",
+    "sort_price_high": "{{ translations.category.sort_price_high     | default: 'Price: High to Low' }}",
+    "sort_popular": "{{ translations.category.sort_popular        | default: 'Best Selling' }}",
+    "sort_name_az": "{{ translations.category.sort_name_az        | default: 'Name A-Z' }}",
+    "search_products": "{{ translations.category.search_products     | default: 'Search products' }}",
+    "showing": "{{ translations.category.showing             | default: 'Showing' }}",
+    "of": "{{ translations.category.of                  | default: 'of' }}",
+    "products": "{{ translations.category.products            | default: 'Products' }}",
+    "new": "{{ translations.product.new                  | default: 'New' }}",
+    "sale": "{{ translations.product.sale                 | default: 'Sale' }}",
+    "add_to_cart": "{{ translations.product.add_to_cart          | default: 'Add to Cart' }}",
+    "quick_view": "{{ translations.product.quick_view           | default: 'Quick View' }}",
+    "add_to_wishlist": "{{ translations.product.add_to_wishlist      | default: 'Add to Wishlist' }}",
+    "remove_from_wishlist": "{{ translations.product.remove_from_wishlist | default: 'Remove from Wishlist' }}",
+    "add_to_compare": "{{ translations.product.add_to_compare       | default: 'Add to Compare' }}",
+    "remove_from_compare": "{{ translations.product.remove_from_compare  | default: 'Remove from Compare' }}",
+    "compare_added": "{{ translations.product.compare_added        | default: 'Product added to compare.' }}",
+    "compare_removed": "{{ translations.product.compare_removed      | default: 'Product removed from compare.' }}",
+    "already_in_compare": "{{ translations.product.already_in_compare   | default: 'Product is already in compare.' }}",
+    "wishlist": "{{ translations.general.wishlist             | default: 'Wishlist' }}"
+  }
+</script>
+
+<section
+  class="gl-section gl-product-grid-section {% if show_index_banner %} has-banner {% endif %}"
+  data-gl-product-grid="1"
+  data-surface="{{ page.type }}"
+  data-category-id="{{ category.id }}"
+  data-search-query="{{ search.query | default: request.query.query | default: request.query.search | escape }}"
+  data-api-products="{{ api_routes.products_index | default: '/api/products' }}"
+  data-api-product-card-html="{{ api_routes.product_card_html | default: '' }}"
+  data-api-attributes="{{ api_routes.categories_attributes | default: '/api/categories/attributes' }}"
+  data-api-max-price="{{ api_routes.categories_max_price | default: '/api/categories/max-price' }}"
+  data-api-cart="{{ api_routes.cart_store | default: '/api/checkout/cart' }}"
+  data-api-wishlist-store="{{ api_routes.wishlist_store | default: '/api/customers/account/wishlist' }}"
+  data-api-wishlist-index="{{ api_routes.wishlist_index | default: '/api/customers/account/wishlist' }}"
+  data-api-compare-store="{{ api_routes.compare_store | default: '/api/compare' }}"
+  data-api-compare-index="{{ api_routes.compare_index | default: '/api/compare' }}"
+  data-api-compare-destroy="{{ api_routes.compare_destroy | default: '/api/compare' }}"
+  data-is-rtl="{{ is_rtl }}"
+  data-cols="{{ cols }}"
+  data-show-price="{{ show_price }}"
+  data-show-rating="{{ show_rating }}"
+  data-show-quick-add="{{ show_quick_add }}"
+  data-show-wishlist="{{ show_wishlist }}"
+  data-show-quick-view="{{ show_quick_view }}"
+  data-show-compare="{{ show_compare }}"
+  data-product-card-orientation="{{ product_card_orientation }}"
+  data-image-fit="{{ product_image_fit }}"
+  data-bg-style="{{ product_card_bg_style }}"
+  data-product-card-actions="{{ product_card_actions }}"
+  data-no-products-image="{{ section.settings.no_products_image }}"
+  style="
+    position: relative;
+    --rt-heart-w-desk: {{ heart_w_desk }}px;
+    --rt-heart-w-mob: {{ heart_w_mob }}px;
+    --rt-heart-x-desk: {{ heart_x_desk }}%;
+    --rt-heart-y-desk: {{ heart_y_desk }}%;
+    --rt-heart-x-mob: {{ heart_x_mob }}%;
+    --rt-heart-y-mob: {{ heart_y_mob }}%;
+    --rt-heart-fill: {{ heart_fill }};
+    --rt-heart-shadow: {{ heart_shadow }};
+    --rt-heart-patch: {{ heart_patch }};
+    --rt-heart-border: {{ heart_stroke }};
+  ">
+
+  <style>
+    [data-gl-product-grid="1"][data-show-price="false"] .gl-product-card-price {
+      display: none !important;
+    }
+    [data-gl-product-grid="1"][data-show-rating="false"] .gl-product-card-rating,
+    [data-gl-product-grid="1"][data-show-rating="false"] .gl-product-card-stars {
+      display: none !important;
+    }
+    [data-gl-product-grid="1"][data-show-quick-add="false"] .gl-add-to-cart-btn,
+    [data-gl-product-grid="1"][data-show-quick-add="false"] .rt-btn-tactile-cart {
+      display: none !important;
+    }
+    [data-gl-product-grid="1"][data-show-wishlist="false"] .wishlist-btn-tactile,
+    [data-gl-product-grid="1"][data-show-wishlist="false"] .rt-btn-tactile-wishlist,
+    [data-gl-product-grid="1"][data-show-wishlist="false"] [data-gl-action="wishlist-toggle"] {
+      display: none !important;
+    }
+    [data-gl-product-grid="1"][data-show-quick-view="false"] .rt-card-quick-view,
+    [data-gl-product-grid="1"][data-show-quick-view="false"] [data-gl-action="quick-view"] {
+      display: none !important;
+    }
+    [data-gl-product-grid="1"][data-show-compare="false"] .rt-btn-tactile-compare,
+    [data-gl-product-grid="1"][data-show-compare="false"] [data-gl-action="compare-toggle"] {
+      display: none !important;
+    }
+  </style>
+
+  {% if show_decorative_heart %}
+    <div class="gl-pg-decorative-heart" aria-hidden="true">
+      {% if heart_type == 'image' and section.settings.heart_custom_image != blank %}
+        <img
+          src="{{ section.settings.heart_custom_image }}"
+          alt="Retro Heart Decorative Icon"
+          class="rt-heart-img"
+          loading="lazy"
+        >
+      {% elsif heart_type == 'custom_svg' and section.settings.heart_custom_svg != blank %}
+        {{ section.settings.heart_custom_svg }}
+      {% else %}
+        <svg class="rt-heart-svg" viewBox="0 -15 195 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M141.414 145.528C139.266 150.358 133.609 152.533 128.78 150.384L63.8267 121.5C8.14501 96.7394 40.9179 23.0412 96.5996 47.8023C120.837 -6.70179 194.535 26.0711 170.298 80.5752L141.414 145.528Z" fill="var(--rt-heart-shadow)"/>
+          <path d="M135.937 138.776C133.789 143.606 128.132 145.78 123.302 143.632L58.3495 114.748C2.66785 89.9871 35.4407 16.2889 91.1224 41.05C115.36 -13.4541 189.058 19.3188 164.821 73.8229L135.937 138.776Z" fill="var(--rt-heart-fill)" stroke="var(--rt-heart-border)" stroke-width="2" stroke-miterlimit="10"/>
+          <g class="rt-heart-patch-group">
+            <path d="M91.9671 77.4629C96.4817 89.2079 94.5689 100.926 87.7021 103.565C85.0748 104.575 82.1024 104.124 79.2052 102.524L79.3064 87.3251L71.01 94.6486C69.472 92.4398 68.1337 89.854 67.0519 87.0398C62.5229 75.257 64.4133 63.5912 71.3169 60.9376C78.1837 58.2981 87.4381 65.6801 91.9671 77.4629Z" fill="var(--rt-heart-patch)" stroke="var(--rt-heart-border)" stroke-width="2" stroke-miterlimit="10"/>
+            <path d="M139.321 59.261C143.836 71.006 141.923 82.7237 135.056 85.3632C132.429 86.3731 129.456 85.9222 126.559 84.3224L126.66 69.1232L118.364 76.4467C116.826 74.2379 115.488 71.6521 114.406 68.8379C109.877 57.0551 111.767 45.3893 118.671 42.7357C125.538 40.0962 134.792 47.4782 139.321 59.261Z" fill="var(--rt-heart-patch)" stroke="var(--rt-heart-border)" stroke-width="2" stroke-miterlimit="10"/>
+          </g>
+        </svg>
+      {% endif %}
+    </div>
+    <style>
+      .gl-pg-decorative-heart {
+        position: absolute;
+        left: var(--rt-heart-x-desk, 8%);
+        right: auto;
+        top: var(--rt-heart-y-desk, 82%);
+        z-index: 10;
+        width: var(--rt-heart-w-desk, 130px);
+        height: auto;
+        pointer-events: none;
+        transition: transform 0.4s ease;
+        animation: glPgHeartBob 4s ease-in-out infinite alternate;
+      }
+      [dir="rtl"] .gl-pg-decorative-heart {
+        left: auto;
+        right: var(--rt-heart-x-desk, 8%);
+      }
+      .gl-pg-decorative-heart svg,
+      .gl-pg-decorative-heart img { display: block; width: 100%; height: auto; }
+      @keyframes glPgHeartBob {
+        0% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-8px) rotate(-3deg); }
+        100% { transform: translateY(2px) rotate(2deg); }
+      }
+      .gl-pg-decorative-heart .rt-heart-patch-group {
+        transform-box: fill-box;
+        transform-origin: center center;
+        {% if animate_heart_patch %}
+        animation: glPgPatchRotate 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        {% endif %}
+      }
+      @keyframes glPgPatchRotate {
+        0%, 15% { transform: rotate(0deg); }
+        28%, 58% { transform: rotate(180deg); }
+        70%, 100% { transform: rotate(0deg); }
+      }
+      @media (min-width: 992px) {
+        {% unless heart_desk_show %}
+        .gl-pg-decorative-heart { display: none !important; }
+        {% endunless %}
+      }
+      @media (max-width: 991px) {
+        .gl-pg-decorative-heart {
+          left: var(--rt-heart-x-mob, 8%);
+          right: auto;
+          top: var(--rt-heart-y-mob, 88%);
+          width: var(--rt-heart-w-mob, 85px);
+        }
+        [dir="rtl"] .gl-pg-decorative-heart {
+          left: auto;
+          right: var(--rt-heart-x-mob, 8%);
+        }
+        {% unless heart_mob_show %}
+        .gl-pg-decorative-heart { display: none !important; }
+        {% endunless %}
+      }
+    </style>
+  {% endif %}
+
+  {% assign category_title = category.name | default: category.title | default: section.settings.title | default: section.settings.heading %}
+  {% if category_title == blank and page.type == 'search' %}
+    {% assign category_title = translations.category.search_results | default: translations.category.search_products | default: 'Search' %}
+  {% elsif category_title == blank %}
+    {% assign category_title = translations.category.all_products | default: 'All Products' %}
+  {% endif %}
+  {% assign category_desc = category.description | default: section.settings.description %}
+
+  <div class="gl-container">
+    <header class="gl-category-header ta-category-header items-center text-center">
+      <h1 class="gl-category-header__title ta-category-header__title">{{ category_title }}</h1>
+      {% if category_desc != blank %}
+        <div class="gl-category-header__description ta-category-header__description">{{ category_desc | raw }}</div>
+        <script>
+          (function() {
+            document.querySelectorAll('.gl-category-header__description, .ta-category-header__description').forEach(function(d) {
+              if (d && d.innerHTML.indexOf('&lt;') !== -1) {
+                d.innerHTML = d.textContent;
+              }
+            });
+          })();
+        </script>
+      {% endif %}
+    </header>
+  </div>
+
+  {% if show_index_banner %}
+    <div class="category-banner text-center mb-8 md:mb-20">
+      {% if banner_link != blank %}
+        <a href="{{ banner_link }}" aria-label="{{ category.name | default: section.settings.title | default: 'Category Banner' | escape }}">
+      {% endif %}
+      <picture>
+        {% if section.settings.index_banner_mobile != blank %}
+          <source media="(max-width:767px)" srcset="{{ section.settings.index_banner_mobile }}">
+        {% endif %}
+        <source media="(min-width:768px)" srcset="{{ banner_img }}">
+        <img
+          src="{{ banner_img }}"
+          alt="{{ category.name | default: section.settings.title | default: 'Category Banner' | escape }}"
+          class="w-full h-auto object-cover rounded-xl"
+          loading="eager"
+          decoding="async"
+          onerror="this.onerror=null;var p=this.closest('.category-banner');if(p){p.remove();}">
+      </picture>
+      {% if banner_link != blank %}
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if page.type == 'category' and show_subcategories and category.subcategories.size > 0 %}
+    <div class="gl-container">
+      <div class="banner-slider md:my-7 my-6 w-full min-w-0 overflow-hidden">
+        <div class="swiper subcategories-swiper w-full min-w-0 overflow-hidden">
+          <div class="swiper-wrapper">
+            {% for sub in category.subcategories %}
+              <div class="swiper-slide w-full">
+                <a href="{{ sub.url }}" class="subcat-pill">
+                  {% if sub.image != blank %}
+                    <div class="subcat-pill-img-wrap">
+                      <img
+                        loading="lazy"
+                        class="subcat-pill-img"
+                        src="{{ sub.image }}"
+                        alt="{{ sub.name | escape }}">
+                    </div>
+                  {% endif %}
+                  <span class="subcat-pill-text">{{ sub.name }}</span>
+                  <span class="subcat-pill-arrow" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        function initSubcategoriesSlider() {
+          var el = document.querySelector('.subcategories-swiper');
+          if (!el) return;
+      
+          if (typeof Swiper === 'undefined') {
+            console.warn('Swiper is not loaded');
+            return;
+          }
+      
+          new Swiper(el, {
+            slidesPerView: 2.3,
+            spaceBetween: 8,
+            observer: true,
+            observeParents: true,
+            watchOverflow: true,
+            breakpoints: {
+              480: {
+                slidesPerView: 3,
+                spaceBetween: 8,
+              },
+              640: {
+                slidesPerView: 4,
+                spaceBetween: 10,
+              },
+              768: {
+                slidesPerView: 5,
+                spaceBetween: 12,
+              },
+              1024: {
+                slidesPerView: 6,
+                spaceBetween: 14,
+              },
+              1280: {
+                slidesPerView: 8,
+                spaceBetween: 16,
+              },
+            },
+          });
+        }
+      
+        function run() {
+          if (window.Swiper) {
+            initSubcategoriesSlider();
+          } else {
+            document.addEventListener('swiper:ready', initSubcategoriesSlider);
+          }
+        }
+      
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', run);
+        } else {
+          run();
+        }
+      })();
+    </script>
+  {% endif %}
+
+  <div class="gl-container">
+    <div class="gl-category-layout">
+      <!-- ══════════════════════════════════════════════════         Filter Sidebar — populated by product-grid.js         ══════════════════════════════════════════════════ -->
+      <div>
+        <aside
+          class="gl-filter-sidebar"
+          id="gl-filter-sidebar"
+          aria-label="{{ translations.category.filters | default: 'Filters' }}">
+          <div class="gl-filter-sidebar-header flex items-center justify-between pb-3 mb-2 border-b border-[color-mix(in_srgb,var(--text-color-secondary)_20%,transparent)]">
+            <h2 class="text-base font-bold m-0">{{ translations.category.filter_by | default: 'Filter by' }}</h2>
+            <div class="gl-filter-header-actions">
+              <!-- Mobile close button -->
+              <button
+                type="button"
+                class="gl-mobile-close"
+                id="gl-mobile-close"
+                aria-label="Close filters">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <line
+                    x1="18"
+                    y1="6"
+                    x2="6"
+                    y2="18"></line>
+                  <line
+                    x1="6"
+                    y1="6"
+                    x2="18"
+                    y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+
+          <!-- JS renders filter groups here -->
+          <div id="gl-filter-groups">
+            <!-- Skeleton while loading -->
+            <div class="gl-filter-skeleton-group" aria-hidden="true">
+              <div class="gl-filter-skeleton-title gl-skeleton"></div>
+              <div class="gl-filter-skeleton-option gl-skeleton"></div>
+              <div class="gl-filter-skeleton-option gl-skeleton" style="width:65%"></div>
+              <div class="gl-filter-skeleton-option gl-skeleton" style="width:50%"></div>
+            </div>
+            <div class="gl-filter-skeleton-group" aria-hidden="true">
+              <div class="gl-filter-skeleton-title gl-skeleton" style="width:50%"></div>
+              <div class="gl-filter-skeleton-option gl-skeleton"></div>
+              <div class="gl-filter-skeleton-option gl-skeleton" style="width:70%"></div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="gl-clear-filters-bottom"
+            class="gl-clear-filters-btn-bottom"
+            aria-label="{% if is_rtl %}إعادة تعيين{% else %}Reset{% endif %}">
+            <span class="gl-reset-shadow" aria-hidden="true"></span>
+            <span class="gl-reset-face">{% if is_rtl %}إعادة تعيين{% else %}Reset{% endif %}</span>
+          </button>
+        </aside>
+
+        <!-- Mobile filter overlay -->
+        <div
+          class="gl-filter-overlay"
+          id="gl-filter-overlay"
+          aria-hidden="true"></div>
+
+      </div>
+
+      <!-- ══════════════════════════════════════════════════         Products Area         ══════════════════════════════════════════════════ -->
+      <div class="gl-products-area">
+        <!-- Toolbar -->
+        <div class="gl-toolbar">
+          <!-- Mobile Filter Toggle Button -->
+          <button
+            type="button"
+            class="gl-mobile-filter-toggle"
+            id="gl-mobile-filter-toggle">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+              <line
+                x1="3"
+                y1="12"
+                x2="21"
+                y2="12"></line>
+              <line
+                x1="3"
+                y1="6"
+                x2="21"
+                y2="6"></line>
+              <line
+                x1="3"
+                y1="18"
+                x2="21"
+                y2="18"></line>
+            </svg>
+          </button>
+
+
+          <form
+            class="gl-toolbar-search"
+            id="gl-catalog-search-form"
+            role="search">
+            <input
+              type="search"
+              id="gl-catalog-search"
+              class="gl-product-search-input"
+              value="{{ search.query | default: request.query.query | default: request.query.search | escape }}"
+              placeholder="{{ translations.category.search_products | default: 'Search products' }}"
+              autocomplete="off">
+          </form>
+
+          <div class="gl-toolbar-sort">
+
+            <span
+              class="gl-toolbar-count"
+              id="gl-toolbar-count"
+              style="visibility:hidden"></span>
+            <select id="gl-sort-select" class="gl-select"></select>
+          </div>
+        </div>
+
+
+        <!-- Product Grid — JS replaces skeleton cards on first fetch -->
+        <div
+          id="gl-products-grid"
+          class="gl-products-grid {{ cols_class }}"
+          data-loading="true"
+          data-orientation="vertical"
+          aria-live="polite"
+          aria-busy="true">
+          {% for i in (1..8) %}
+            {% render 'product-card'
+              ,
+ product_card_loading: true
+              ,
+ product_card_orientation: product_card_orientation
+              ,
+ product_card_image_fit: product_image_fit
+              ,
+ product_card_bg_style: product_card_bg_style
+              ,
+ product_card_actions: product_card_actions
+              ,
+ translations: translations
+              ,
+ theme: theme
+              ,
+ shop: shop
+            %}
+          {% endfor %}
+        </div>
+
+        <!-- Load More -->
+        <div class="gl-load-more-wrap">
+          <button
+            type="button"
+            id="gl-load-more"
+            class="gl-load-more-btn"
+            style="display:none">
+            {{ translations.category.load_more | default: 'Load More' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

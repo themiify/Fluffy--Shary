@@ -1,0 +1,111 @@
+{% comment %} Glamour Theme — Cart Cross-Sell Section (API-driven) {% endcomment %}
+
+{% assign is_rtl = request.is_rtl %}
+{% assign product_card_orientation = section.settings.product_card_orientation | default: 'vertical' %}
+{% if product_card_orientation != 'horizontal' %}
+  {% assign product_card_orientation = 'vertical' %}
+{% endif %}
+{% assign show_quick_view = section.settings.show_quick_view %}
+{% if show_quick_view == nil %}{% assign show_quick_view = true %}{% endif %}
+{% if theme.show_quick_view == false %}{% assign show_quick_view = false %}{% endif %}
+{% assign show_quick_add = section.settings.show_quick_add %}
+{% if show_quick_add == nil %}{% assign show_quick_add = true %}{% endif %}
+{% assign show_wishlist = section.settings.show_wishlist %}
+{% if show_wishlist == nil %}{% assign show_wishlist = true %}{% endif %}
+{% if theme.show_wishlist == false %}{% assign show_wishlist = false %}{% endif %}
+{% assign show_compare = section.settings.show_compare %}
+{% if show_compare == nil %}{% assign show_compare = true %}{% endif %}
+{% if theme.show_compare == false %}{% assign show_compare = false %}{% endif %}
+
+{% assign product_card_actions = '' %}
+{% if show_quick_view %}
+  {% assign product_card_actions = product_card_actions | append: 'view' %}
+{% endif %}
+{% if show_quick_add %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'addToCart' %}
+{% endif %}
+{% if show_wishlist %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'wishlist' %}
+{% endif %}
+{% if show_compare %}
+  {% unless product_card_actions == '' %}{% assign product_card_actions = product_card_actions | append: ',' %}{% endunless %}
+  {% assign product_card_actions = product_card_actions | append: 'compare' %}
+{% endif %}
+
+<style>
+  #gl-cross-sell[data-show-quick-view="false"] .rt-card-quick-view,
+  #gl-cross-sell[data-show-quick-view="false"] [data-gl-action="quick-view"] {
+    display: none !important;
+  }
+  #gl-cross-sell[data-show-quick-add="false"] .rt-btn-tactile-cart,
+  #gl-cross-sell[data-show-quick-add="false"] .gl-add-to-cart-btn {
+    display: none !important;
+  }
+  #gl-cross-sell[data-show-wishlist="false"] .rt-btn-tactile-wishlist,
+  #gl-cross-sell[data-show-wishlist="false"] .wishlist-btn-tactile,
+  #gl-cross-sell[data-show-wishlist="false"] [data-gl-action="wishlist-toggle"] {
+    display: none !important;
+  }
+  #gl-cross-sell[data-show-compare="false"] .rt-btn-tactile-compare,
+  #gl-cross-sell[data-show-compare="false"] [data-gl-action="compare-toggle"] {
+    display: none !important;
+  }
+</style>
+
+<section class="s-block TA-Products products-slider" id="gl-cross-sell"
+  data-api-cross-sell="{{ api_routes.cart_cross_sell }}"
+  data-api-product-card-html="{{ api_routes.product_card_html }}"
+  data-api-cart-store="{{ api_routes.cart_store }}"
+  data-product-card-orientation="{{ product_card_orientation }}"
+  data-show-quick-view="{{ show_quick_view }}"
+  data-show-quick-add="{{ show_quick_add }}"
+  data-show-wishlist="{{ show_wishlist }}"
+  data-show-compare="{{ show_compare }}"
+  data-product-card-actions="{{ product_card_actions }}"
+  style="display:none; position: relative;"
+>
+  <div class="md:py-10 py-5 gl-container relative">
+    <div class="relative">
+      <div class="flex items-center justify-between gap-4 pb-6">
+        <h2 class="TA-sec-heading-title font-bold leading-tight block-title text-font-light">
+          {% if is_rtl %}
+            {{ section.settings.heading_ar | default: 'قد يعجبكِ أيضاً' }}
+          {% else %}
+            {{ section.settings.heading | default: 'You May Also Like' }}
+          {% endif %}
+        </h2>
+        <div class="flex gap-2 items-center relative z-20">
+          <button aria-label="Previous" class="swiper-button-prev-cross-sell gl-swiper-btn">
+            <i class="fa-solid fa-arrow-right text-lg ltr:rotate-180" aria-hidden="true"></i>
+          </button>
+          <button aria-label="Next" class="swiper-button-next-cross-sell gl-swiper-btn">
+            <i class="fa-solid fa-arrow-left text-lg ltr:rotate-180" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="gl-cross-sell-loading" style="text-align:center;padding:2rem;">
+        <div class="gl-spinner"></div>
+      </div>
+
+      <!-- Products Swiper Slider (populated by JS) -->
+      <div id="gl-cross-sell-slider" class="swiper TA-Products-swiper" style="display:none;">
+        <div id="gl-cross-sell-wrapper" class="swiper-wrapper"></div>
+        <div class="swiper-pagination swiper-pagination-cross-sell"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cross-sell i18n strings for JS -->
+<script type="application/json" id="gl-cross-sell-i18n">
+{
+  "add_to_cart": "{% if request.is_rtl %}أضف للسلة{% else %}Add to Cart{% endif %}",
+  "added": "{% if request.is_rtl %}تمت الإضافة{% else %}Added!{% endif %}",
+  "error": "{% if request.is_rtl %}تعذرت الإضافة{% else %}Could not add{% endif %}",
+  "sale": "{% if request.is_rtl %}تخفيض{% else %}Sale{% endif %}"
+}
+</script>

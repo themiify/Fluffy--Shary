@@ -1,0 +1,113 @@
+/* Lightbox Component - Taste Theme */
+.gl-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: color-mix(in srgb, var(--text-color, #0f172a) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 40px;
+}
+
+.gl-lightbox.active,
+.gl-lightbox.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gl-lightbox__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: color-mix(in srgb, var(--color-background-subtle, #ffffff) 15%, transparent);
+  color: var(--color-background-subtle, #ffffff);
+  border: none;
+  font-size: 2rem;
+  line-height: 1;width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s ease, transform 0.2s ease;
+  z-index: 100001;
+}
+
+[dir="rtl"] .gl-lightbox__close {
+  right: auto;
+  left: 20px;
+}
+
+.gl-lightbox__close:hover {
+  background: color-mix(in srgb, var(--color-background-subtle, #ffffff) 35%, transparent);
+  transform: scale(1.1);
+}
+
+.gl-lightbox__img {
+  max-width: 90vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--text-color, #000000) 50%, transparent);
+  transform: scale(0.95);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.gl-lightbox.active .gl-lightbox__img {
+  transform: scale(1);
+}
+
+.gl-lightbox__prev,
+.gl-lightbox__next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--color-background-subtle, #ffffff) 15%, transparent);
+  color: var(--color-background-subtle, #ffffff);
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;transition: all 0.2s ease;
+  z-index: 100001;
+}
+
+.gl-lightbox__prev {
+  left: 24px;
+}
+
+.gl-lightbox__next {
+  right: 24px;
+}
+
+[dir="rtl"] .gl-lightbox__prev {
+  left: auto;
+  right: 24px;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+[dir="rtl"] .gl-lightbox__next {
+  right: auto;
+  left: 24px;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.gl-lightbox__prev:hover,
+.gl-lightbox__next:hover {
+  background: color-mix(in srgb, var(--color-background-subtle, #ffffff) 35%, transparent);
+  transform: translateY(-50%) scale(1.1);
+}
+
+[dir="rtl"] .gl-lightbox__prev:hover,
+[dir="rtl"] .gl-lightbox__next:hover {
+  transform: translateY(-50%) rotate(180deg) scale(1.1);
+}

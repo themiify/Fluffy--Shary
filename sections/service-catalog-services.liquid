@@ -1,0 +1,998 @@
+{% if service_catalog.profile.name != blank or service_catalog.services.size > 0 %}
+{% assign is_rtl = request.is_rtl %}
+{% if shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% if section.settings.show_breadcrumb == false %}
+  <style>
+    nav[aria-label="Breadcrumb"],
+    .service-catalog-services-breadcrumbs,
+    .services-breadcrumbs {
+      display: none !important;
+    }
+  </style>
+{% endif %}
+
+<section class="gl-section service-catalog-section service-catalog-services" data-service-catalog-surface="services">
+  {% if section.settings.show_profile != false and service_catalog.profile.name != blank %}
+    {% assign raw_title = service_catalog.profile.services_title | default: service_catalog.profile.name | strip %}
+    {% assign title_words = raw_title | split: ' ' %}
+    {% assign word_count = title_words.size %}
+    {% assign prefix_limit = word_count | minus: 2 %}
+
+    <header class="sc-hero-pages{% if section.settings.show_marquee != false %} sc-hero-pages--with-marquee{% endif %}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+      <div class="sc-hero-pages__container">
+        <div class="sc-hero-pages__decorations" aria-hidden="true">
+          <span class="sc-hero-pages__deco sc-hero-pages__deco--arrow">
+            <svg viewBox="0 0 104 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M9.022 6.71L64.984 31.488L71.798 16.099L98.781 55.936L51.149 62.734L57.963 47.344L2.002 22.566L9.022 6.71Z"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+
+          <span class="sc-hero-pages__deco sc-hero-pages__deco--star">
+            <svg viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M68 2.66L78 43.853L114.2 21.797L92.15 57.997L133.34 67.999L92.15 78L114.2 114.2L78 92.145L68 133.337L58 92.145L21.8 114.2L43.86 78L2.66 67.999L43.86 57.997L21.8 21.797L58 43.853L68 2.66Z"
+                fill="currentColor"
+                stroke="var(--text-color)"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+
+        <div class="sc-hero-pages__content">
+          <p class="sc-hero-pages__eyebrow">{{ 'service_catalog.services.eyebrow' | t }}</p>
+          <h1 class="sc-hero-pages__title">
+            {%- if word_count > 2 -%}
+              {%- for word in title_words -%}
+                {%- if forloop.index <= prefix_limit -%}
+                  {{ word }}{{ ' ' }}
+                {%- endif -%}
+              {%- endfor -%}
+              <span class="sc-hero-pages__highlight">
+                {%- for word in title_words -%}
+                  {%- if forloop.index > prefix_limit -%}
+                    {{ word }}{%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </span>
+            {%- else -%}
+              <span class="sc-hero-pages__highlight">{{ raw_title }}</span>
+            {%- endif -%}
+          </h1>
+          {% if service_catalog.profile.services_intro != blank %}
+            <p class="sc-hero-pages__subtitle">{{ service_catalog.profile.services_intro }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+  {% endif %}
+
+  {% if section.settings.show_marquee != false %}
+    <div class="sc-hero-marquee">
+      {% render 'QM-marquee-strip', is_rtl: is_rtl %}
+    </div>
+  {% endif %}
+
+  {% if section.settings.show_story != false %}
+    {% assign story_title = service_catalog.profile.services_story_title | default: service_catalog.services_story_title %}
+    {% assign story_body = service_catalog.profile.services_story_body | default: service_catalog.services_story_body %}
+    {% assign story_raw_img = service_catalog.profile.services_story_image | default: service_catalog.services_story_image %}
+    {% assign story_img = story_raw_img %}
+    {% if story_raw_img.url != blank %}
+      {% assign story_img = story_raw_img.url %}
+    {% elsif story_raw_img.src != blank %}
+      {% assign story_img = story_raw_img.src %}
+    {% endif %}
+    {% if story_title != blank or story_body != blank or story_img != blank %}
+      {% if is_rtl %}
+        {% assign story_eyebrow = section.settings.story_eyebrow_ar | default: 'الخدمات' %}
+      {% else %}
+        {% assign story_eyebrow = section.settings.story_eyebrow | default: 'Services' %}
+      {% endif %}
+      <div class="sc-story-section" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+        <div class="gl-container">
+          <div class="service-catalog-story">
+            <div class="service-catalog-story__content">
+              {% if story_eyebrow != blank %}
+                <span class="service-catalog-story__eyebrow">{{ story_eyebrow }}</span>
+              {% endif %}
+              {% if story_title != blank %}<h2 class="service-catalog-story__title">{{ story_title }}</h2>{% endif %}
+              {% if story_body != blank %}<div class="service-catalog-story__body">{{ story_body | newline_to_br }}</div>{% endif %}
+            </div>
+            {% if story_img != blank %}
+              <div class="service-catalog-story__media">
+                <img src="{{ story_img }}" alt="{{ story_title | default: service_catalog.profile.services_title | escape }}" loading="lazy">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if service_catalog.services.size > 0 %}
+    {% assign grayscale_images = section.settings.grayscale_images %}
+    {% if grayscale_images == nil %}{% assign grayscale_images = true %}{% endif %}
+
+    {% if section.settings.use_custom_colors == true %}
+      {% assign sc_srv_bg = section.settings.section_bg | default: 'var(--text-color)' %}
+      {% assign sc_srv_card_bg = section.settings.card_bg | default: 'var(--text-color)' %}
+      {% assign sc_srv_title = section.settings.title_color | default: 'var(--text-color-secondary)' %}
+      {% assign sc_srv_text = section.settings.text_color | default: 'var(--text-color-secondary)' %}
+      {% assign sc_srv_num_bg = section.settings.num_badge_bg | default: 'var(--color-secondary)' %}
+      {% assign sc_srv_num_text = section.settings.num_badge_text_color | default: 'var(--text-color)' %}
+      {% assign sc_srv_accent = section.settings.hover_accent_color | default: 'var(--color-primary)' %}
+    {% else %}
+      {% assign sc_srv_bg = 'var(--text-color)' %}
+      {% assign sc_srv_card_bg = 'var(--text-color)' %}
+      {% assign sc_srv_title = 'var(--text-color-secondary)' %}
+      {% assign sc_srv_text = 'var(--text-color-secondary)' %}
+      {% assign sc_srv_num_bg = 'var(--color-secondary)' %}
+      {% assign sc_srv_num_text = 'var(--text-color)' %}
+      {% assign sc_srv_accent = 'var(--color-primary)' %}
+    {% endif %}
+
+    {% assign sc_bg_type = section.settings.bg_type | default: 'color' %}
+    {% if sc_bg_type == 'color' and section.settings.bg_color != blank %}
+      {% assign sc_srv_bg = section.settings.bg_color %}
+    {% endif %}
+    {% assign sc_bg_raw_img = section.settings.bg_image %}
+    {% assign sc_bg_image = sc_bg_raw_img %}
+    {% if sc_bg_raw_img.url != blank %}
+      {% assign sc_bg_image = sc_bg_raw_img.url %}
+    {% elsif sc_bg_raw_img.src != blank %}
+      {% assign sc_bg_image = sc_bg_raw_img.src %}
+    {% endif %}
+    {% assign sc_raw_overlay = section.settings.bg_overlay_opacity | default: 55 %}
+    {% assign sc_overlay_alpha = sc_raw_overlay | times: 1.0 | divided_by: 100.0 %}
+
+    <div
+      class="sc-services-band{% if sc_bg_type == 'image' and sc_bg_image != blank %} has-bg-image{% endif %}"
+      dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+      data-bg-type="{{ sc_bg_type }}"
+      data-grayscale="{{ grayscale_images }}"
+      style="
+        --sc-srv-bg: {{ sc_srv_bg }};
+        --sc-srv-card-bg: {{ sc_srv_card_bg }};
+        --sc-srv-title: {{ sc_srv_title }};
+        --sc-srv-text: {{ sc_srv_text }};
+        --sc-srv-num-bg: {{ sc_srv_num_bg }};
+        --sc-srv-num-text: {{ sc_srv_num_text }};
+        --sc-srv-accent: {{ sc_srv_accent }};
+        {% if sc_bg_type == 'image' and sc_bg_image != blank %}
+          --sc-srv-bg-image: url('{{ sc_bg_image }}');
+          --sc-srv-overlay: {{ sc_overlay_alpha }};
+        {% endif %}
+      "
+    >
+      <div class="gl-container">
+        <div class="sc-services-grid sc-services-grid--{{ section.settings.columns | default: '3' }}">
+          {% for service in service_catalog.services %}
+            {% liquid
+              assign num_str = forloop.index
+              if forloop.index < 10
+                assign num_str = '0' | append: forloop.index
+              endif
+              assign srv_desc = service.excerpt | default: '' | strip_html | truncate: 150
+              assign srv_img = service.image
+              if service.image.url != blank
+                assign srv_img = service.image.url
+              elsif service.image.src != blank
+                assign srv_img = service.image.src
+              endif
+            %}
+            <article class="sc-services-card">
+              {% if section.settings.show_images != false and srv_img != blank %}
+                <div class="sc-services-card__hover-media" aria-hidden="true">
+                  <img src="{{ srv_img }}" alt="{{ service.name | escape }}" loading="lazy">
+                </div>
+              {% endif %}
+
+              <div class="sc-services-card__top">
+                <span class="sc-services-card__num-badge">{{ num_str }}</span>
+              </div>
+
+              <div class="sc-services-card__body">
+                <h2 class="sc-services-card__title">{{ service.name }}</h2>
+                {% if srv_desc != blank %}
+                  <p class="sc-services-card__desc">{{ srv_desc }}</p>
+                {% endif %}
+              </div>
+
+              <div class="sc-services-card__footer">
+                <a href="{{ service.url | default: '#' }}" class="sc-services-card__link">
+                  <span>{{ 'service_catalog.services.view' | t }}</span>
+                  <span class="sc-services-card__link-arrows" aria-hidden="true">
+                    <svg width="18" height="12" viewBox="0 0 18 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M8.5 1L2 6L8.5 11V1Z" fill="currentColor" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round"/>
+                      <path d="M16.5 1L10 6L16.5 11V1Z" fill="currentColor" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="gl-container">
+      <p class="service-catalog-empty">{{ 'service_catalog.services.empty' | t }}</p>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<style>
+  .sc-hero-pages {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-background);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text-color) 12%, transparent) 2px,
+      transparent 2px
+    );
+    background-size: 48px 48px;
+    background-position: center top;
+    color: var(--text-color);
+    padding: 168px 24px 88px;
+    margin-bottom: 48px;
+    font-family: var(--font-body);
+  }
+
+  .sc-hero-pages.sc-hero-pages--with-marquee {
+    margin-bottom: 0;
+  }
+
+  .sc-hero-marquee {
+    margin-bottom: 48px;
+  }
+
+  .sc-hero-pages__container {
+    position: relative;
+    max-width: var(--container, 1320px);
+    margin: 0 auto;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sc-hero-pages__content {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sc-hero-pages__eyebrow {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background-color: var(--color-discrimination);
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+    box-shadow: 0 3px 0 var(--text-color);
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .sc-hero-pages__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 4.2vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.32;
+    color: var(--text-color);
+    letter-spacing: -0.01em;
+  }
+
+  .sc-hero-pages__highlight {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+    padding-inline: 4px;
+  }
+
+  .sc-hero-pages__highlight::after {
+    content: "";
+    position: absolute;
+    inset-inline: -4px;
+    bottom: 0.08em;
+    height: 16px;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    z-index: -1;
+  }
+
+  .sc-hero-pages__subtitle {
+    margin: 0;
+    max-width: 620px;
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    line-height: 1.7;
+    color: var(--text-color);
+    opacity: 0.82;
+  }
+
+  .sc-hero-pages__decorations {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sc-hero-pages__deco {
+    position: absolute;
+    display: block;
+  }
+
+  .sc-hero-pages__deco svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sc-hero-pages__deco--arrow {
+    inset-inline-start: clamp(12px, 5vw, 72px);
+    top: 22%;
+    width: 98px;
+    height: 60px;
+    color: var(--color-primary);
+  }
+
+  .sc-hero-pages[dir="rtl"] .sc-hero-pages__deco--arrow {
+    transform: scaleX(-1);
+  }
+
+  .sc-hero-pages__deco--star {
+    inset-inline-end: clamp(8px, 4vw, 56px);
+    bottom: 6%;
+    width: 124px;
+    height: 124px;
+    color: var(--color-discrimination);
+  }
+
+  @media (max-width: 1023px) {
+    .sc-hero-pages__deco--arrow {
+      width: 72px;
+      height: 44px;
+      top: 12%;
+    }
+
+    .sc-hero-pages__deco--star {
+      width: 88px;
+      height: 88px;
+      bottom: 4%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .sc-hero-pages {
+      padding: 124px 16px 48px;
+      margin-bottom: 32px;
+      background-size: 38px 38px;
+    }
+
+    .sc-hero-pages.sc-hero-pages--with-marquee {
+      margin-bottom: 0;
+    }
+
+    .sc-hero-marquee {
+      margin-bottom: 32px;
+    }
+
+    .sc-hero-pages__container {
+      min-height: 180px;
+    }
+
+    .sc-hero-pages__content {
+      gap: 14px;
+    }
+
+    .sc-hero-pages__title {
+      font-size: 1.75rem;
+      line-height: 1.35;
+    }
+
+    .sc-hero-pages__highlight::after {
+      height: 10px;
+      bottom: 0.06em;
+    }
+
+    .sc-hero-pages__subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+
+    .sc-hero-pages__decorations {
+      display: none;
+    }
+  }
+
+  /* Services Story Block (Centered Editorial Header Before Services) */
+  .sc-story-section {
+    padding: 48px 0 56px;
+    background-color: var(--color-background);
+    font-family: var(--font-body);
+  }
+
+  .service-catalog-story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+  }
+
+  .service-catalog-story__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .service-catalog-story__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 22px;
+    border-radius: 999px;
+    background-color: var(--color-discrimination);
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+    box-shadow: 0 3px 0 var(--text-color);
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .service-catalog-story__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text-color);
+  }
+
+  .service-catalog-story__body {
+    color: var(--text-color);
+    opacity: 0.85;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    max-width: 700px;
+  }
+
+  .service-catalog-story__media {
+    width: 100%;
+    max-width: 820px;
+    border-radius: 20px;
+    border: 1.5px solid var(--text-color);
+    box-shadow: 4px 4px 0 var(--text-color);
+    overflow: hidden;
+    aspect-ratio: 817 / 383;
+    background-color: var(--color-background-card, #ffffff);
+  }
+
+  .service-catalog-story__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.04);
+    transition: transform 0.4s ease, filter 0.35s ease;
+  }
+
+  .service-catalog-story__media:hover img {
+    transform: scale(1.03);
+    filter: grayscale(0%) contrast(1);
+  }
+
+  @media (max-width: 991px) {
+    .sc-story-section {
+      padding: 32px 0 40px;
+    }
+
+    .service-catalog-story {
+      gap: 20px;
+    }
+  }
+
+  /* QM-services Card Design & Background for Service Catalog Grid */
+  .sc-services-band {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sc-srv-bg, var(--text-color));
+    padding: 72px 0;
+    font-family: var(--font-body);
+  }
+
+  .sc-services-band.has-bg-image {
+    background-image: var(--sc-srv-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .sc-services-band.has-bg-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, var(--sc-srv-overlay, 0.55));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .sc-services-band > .gl-container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sc-services-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .sc-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sc-services-grid--2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sc-services-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sc-services-grid--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .sc-services-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sc-srv-card-bg, var(--text-color));
+    border: 1px solid color-mix(in srgb, var(--sc-srv-text, var(--text-color-secondary)) 35%, transparent);
+    border-radius: 24px;
+    padding: 28px;
+    {% comment %} min-height: 338px; {% endcomment %}
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    box-sizing: border-box;
+    transition: border-color 0.28s ease, background-color 0.28s ease;
+  }
+
+  .sc-services-card:hover,
+  .sc-services-card:focus-within {
+    border-color: var(--sc-srv-text, var(--text-color-secondary));
+    background-color: var(--sc-srv-text, var(--text-color-secondary));
+  }
+
+  .sc-services-card:hover .sc-services-card__title,
+  .sc-services-card:focus-within .sc-services-card__title,
+  .sc-services-card:hover .sc-services-card__desc,
+  .sc-services-card:focus-within .sc-services-card__desc {
+    color: var(--sc-srv-card-bg, var(--text-color));
+    opacity: 1;
+  }
+
+  .sc-services-card:hover .sc-services-card__num-badge,
+  .sc-services-card:focus-within .sc-services-card__num-badge {
+    box-shadow: 2px 2px 0 var(--sc-srv-card-bg, var(--text-color));
+  }
+
+  .sc-services-card__title,
+  .sc-services-card__desc {
+    transition: color 0.25s ease;
+  }
+
+  .sc-services-card__hover-media {
+    position: absolute;
+    top: 22px;
+    inset-inline-end: 22px;
+    width: 245px;
+    height: 155px;
+    border-radius: 14px;
+    border: 1.5px solid var(--text-color);
+    box-shadow: 3px 3px 0 #000000;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 3;
+    transform: translateX(-48px) rotate(-10deg) scale(0.92);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [dir="ltr"] .sc-services-card__hover-media {
+    transform: translateX(48px) rotate(10deg) scale(0.92);
+  }
+
+  .sc-services-card:hover .sc-services-card__hover-media,
+  .sc-services-card:focus-within .sc-services-card__hover-media {
+    opacity: 1;
+    transform: translateX(0) rotate(-4deg) scale(1);
+  }
+
+  [dir="ltr"] .sc-services-card:hover .sc-services-card__hover-media,
+  [dir="ltr"] .sc-services-card:focus-within .sc-services-card__hover-media {
+    transform: translateX(0) rotate(4deg) scale(1);
+  }
+
+  .sc-services-card__hover-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 0.35s ease;
+  }
+
+  .sc-services-band[data-grayscale="true"] .sc-services-card__hover-media img {
+    filter: grayscale(100%) contrast(1.05);
+  }
+
+  .sc-services-card:hover .sc-services-card__hover-media img,
+  .sc-services-card:focus-within .sc-services-card__hover-media img {
+    filter: grayscale(0%) contrast(1);
+  }
+
+  .sc-services-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 2;
+  }
+
+  .sc-services-card__num-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--sc-srv-num-bg, var(--color-secondary));
+    color: var(--sc-srv-num-text, var(--text-color));
+    border: 1.5px solid var(--text-color);
+    box-shadow: 2px 2px 0 var(--sc-srv-text, var(--text-color-secondary));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+
+  .sc-services-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .sc-services-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--sc-srv-title, var(--text-color-secondary));
+  }
+
+  .sc-services-card__desc {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--sc-srv-text, var(--text-color-secondary));
+    opacity: 0.85;
+  }
+
+  .sc-services-card__footer {
+    position: relative;
+    z-index: 2;
+  }
+
+  .sc-services-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--sc-srv-title, var(--text-color-secondary));
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: color 0.2s ease;
+  }
+
+  .sc-services-card:hover .sc-services-card__link,
+  .sc-services-card:focus-within .sc-services-card__link {
+    color: var(--sc-srv-accent, var(--color-primary));
+  }
+
+  [dir="ltr"] .sc-services-card__link-arrows svg {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 767px) {
+    .sc-services-band {
+      padding: 48px 0;
+    }
+
+    .sc-services-card__hover-media {
+      width: 190px;
+      height: 122px;
+      top: 16px;
+      inset-inline-end: 16px;
+    }
+
+    .sc-services-card {
+      min-height: 300px;
+      padding: 24px 20px;
+      border-radius: 20px;
+    }
+
+    .sc-services-card__num-badge {
+      width: 48px;
+      height: 48px;
+      font-size: 1rem;
+    }
+  }
+</style>
+
+{% schema %}
+{
+    "name": {
+        "en": "Services Listing",
+        "ar": "قائمة الخدمات"
+    },
+    "category": "service-catalog",
+    "reusable": true,
+    "settings": [
+        {
+            "type": "checkbox",
+            "id": "show_profile",
+            "label": "Show provider intro",
+            "label_ar": "إظهار مقدمة مقدم الخدمة",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_breadcrumb",
+            "label": "Show Breadcrumb",
+            "label_ar": "إظهار مسار التنقل (Breadcrumb)",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_marquee",
+            "label": "Show Marquee Strip",
+            "label_ar": "إظهار شريط النص المتحرك",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_story",
+            "label": "Show services story",
+            "label_ar": "إظهار قصة الخدمات",
+            "default": true
+        },
+        {
+            "type": "text",
+            "id": "story_eyebrow",
+            "label": "Story Eyebrow Badge (English)",
+            "label_ar": "شارة العنوان (إنجليزي)",
+            "default": "Services",
+            "visible_if": "{{ section.settings.show_story == true }}"
+        },
+        {
+            "type": "text",
+            "id": "story_eyebrow_ar",
+            "label": "Story Eyebrow Badge (Arabic)",
+            "label_ar": "شارة العنوان (عربي)",
+            "default": "الخدمات",
+            "visible_if": "{{ section.settings.show_story == true }}"
+        },
+        {
+            "type": "checkbox",
+            "id": "show_images",
+            "label": "Show service images",
+            "label_ar": "إظهار صور الخدمات",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "grayscale_images",
+            "label": "Grayscale Images (Color on Hover)",
+            "label_ar": "صور بالأبيض والأسود (تتلون عند التمرير)",
+            "default": true
+        },
+        {
+            "type": "select",
+            "id": "columns",
+            "label": "Columns",
+            "label_ar": "الأعمدة",
+            "default": "3",
+            "options": [
+                {
+                    "value": "2",
+                    "label": "Two",
+                    "label_ar": "اثنان"
+                },
+                {
+                    "value": "3",
+                    "label": "Three",
+                    "label_ar": "ثلاثة"
+                },
+                {
+                    "value": "4",
+                    "label": "Four",
+                    "label_ar": "أربعة"
+                }
+            ]
+        },
+        {
+            "type": "header",
+            "content": "Services Section Background",
+            "content_ar": "خلفية قسم الخدمات"
+        },
+        {
+            "id": "bg_type",
+            "type": "select",
+            "label": "Background Type",
+            "label_ar": "نوع الخلفية",
+            "default": "color",
+            "options": [
+                { "value": "color", "label": "Color", "label_ar": "لون" },
+                { "value": "image", "label": "Image", "label_ar": "صورة" }
+            ]
+        },
+        {
+            "id": "bg_color",
+            "type": "color",
+            "label": "Background Color",
+            "label_ar": "لون الخلفية",
+            "default": "#171717",
+            "visible_if": "{{ section.settings.bg_type == 'color' }}"
+        },
+        {
+            "id": "bg_image",
+            "type": "image",
+            "label": "Background Image",
+            "label_ar": "صورة الخلفية",
+            "visible_if": "{{ section.settings.bg_type == 'image' }}"
+        },
+        {
+            "id": "bg_overlay_opacity",
+            "type": "range",
+            "label": "Image Overlay Opacity",
+            "label_ar": "شفافية التعتيم فوق الصورة",
+            "min": 0,
+            "max": 90,
+            "step": 5,
+            "unit": "%",
+            "default": 55,
+            "visible_if": "{{ section.settings.bg_type == 'image' }}"
+        },
+        {
+            "type": "header",
+            "content": "Services Cards Colors",
+            "content_ar": "ألوان بطاقات الخدمات"
+        },
+        {
+            "id": "use_custom_colors",
+            "type": "checkbox",
+            "label": "Use Custom Colors",
+            "label_ar": "تخصيص الألوان",
+            "default": false
+        },
+        {
+            "id": "section_bg",
+            "type": "color",
+            "label": "Section Background",
+            "label_ar": "لون خلفية القسم",
+            "default": "#171717",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "card_bg",
+            "type": "color",
+            "label": "Card Background",
+            "label_ar": "لون خلفية البطاقة",
+            "default": "#171717",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "title_color",
+            "type": "color",
+            "label": "Title Color",
+            "label_ar": "لون العناوين",
+            "default": "#FFFFFF",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "text_color",
+            "type": "color",
+            "label": "Text Color",
+            "label_ar": "لون النص",
+            "default": "#F8F6F0",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "num_badge_bg",
+            "type": "color",
+            "label": "Number Badge Background",
+            "label_ar": "خلفية دائرة الرقم",
+            "default": "#A58BFA",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "num_badge_text_color",
+            "type": "color",
+            "label": "Number Badge Text Color",
+            "label_ar": "لون الرقم داخل الدائرة",
+            "default": "#171717",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+            "id": "hover_accent_color",
+            "type": "color",
+            "label": "Hover Accent Color",
+            "label_ar": "لون التمييز عند التمرير",
+            "default": "#FF6B55",
+            "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+    ],
+    "defaults": {
+        "show_profile": true,
+        "show_breadcrumb": true,
+        "show_marquee": true,
+        "show_story": true,
+        "story_eyebrow": "Services",
+        "story_eyebrow_ar": "الخدمات",
+        "show_images": true,
+        "grayscale_images": true,
+        "columns": "3",
+        "bg_type": "color",
+        "bg_color": "#171717",
+        "bg_image": "",
+        "bg_overlay_opacity": 55,
+        "use_custom_colors": false,
+        "section_bg": "#171717",
+        "card_bg": "#171717",
+        "title_color": "#FFFFFF",
+        "text_color": "#F8F6F0",
+        "num_badge_bg": "#A58BFA",
+        "num_badge_text_color": "#171717",
+        "hover_accent_color": "#FF6B55"
+    }
+}
+{% endschema %}

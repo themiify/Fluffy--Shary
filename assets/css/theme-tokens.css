@@ -1,0 +1,70 @@
+/*
+ * Semantic theme tokens - Qimmah Theme
+ * Primary: #FF6B55, Secondary: #A58BFA, Text: #171717, BG: #F8F6F0, Discrimination: #F7D84B
+ */
+:root {
+  --color-primary: #FF6B55;
+  --color-secondary: #A58BFA;
+  --color-discrimination: #F7D84B;
+  --color-accent: #F7D84B;
+  --discrimination: #F7D84B;
+  --text-color: #171717;
+  --text-color-secondary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-color-gray: #FFFFFF;
+  --color-background: #F8F6F0;
+  --color-background-subtle: #FFFFFF;
+  --color-background-card: #FFFFFF;
+
+  --subtle-bg: var(--color-background-subtle, #FFFFFF);
+
+  /* Legacy fallbacks mapped to standard tokens */
+  --text-color-light: var(--text-color);
+  --color-background-light: var(--color-background);
+
+  --gl-primary: var(--color-primary, #FF6B55);
+  --gl-secondary: var(--color-secondary, #A58BFA);
+  --gl-surface: var(--color-background, #F8F6F0);
+  --gl-surface-subtle: var(--color-background-subtle, #FFFFFF);
+  --gl-bg-alt: var(--color-background-subtle, #FFFFFF);
+  --gl-text: var(--text-color, #171717);
+  --gl-text-secondary: var(--text-color-secondary, #FFFFFF);
+  --gl-text-muted: color-mix(in srgb, var(--text-color, #171717) 60%, transparent);
+  --gl-border: color-mix(in srgb, var(--text-color, #171717) 12%, transparent);
+  --gl-border-subtle: color-mix(in srgb, var(--text-color, #171717) 20%, transparent);
+  --gl-overlay-bg: color-mix(in srgb, var(--text-color, #171717) 60%, transparent);
+  --gl-overlay-backdrop: blur(8px);
+  color-scheme: light;
+}
+
+body,
+body main,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  color: var(--text-color);
+}
+
+body {
+  background-color: var(--gl-surface);
+  color: var(--gl-text);
+}
+
+body main {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: var(--gl-text);
+}
+.gl-surface-card {
+  background-color: var(--color-background-card);
+  color: var(--text-color);
+}

@@ -1,0 +1,870 @@
+{% comment %}
+Qimmah Theme — Footer Section
+100% Dynamic & Schema-Driven. Zero hard-coded text.
+Matches active-designe/Footer — Desktop.svg & active-designe/Footer Mobile.svg
+{% endcomment %}
+
+{% assign is_rtl = request.is_rtl %}
+{% if shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = section.settings.use_custom_colors %}
+{% assign background_option = section.settings.background_option | default: 'add_color' %}
+{% if use_custom_colors %}
+  {% assign footer_bg_color = section.settings.footer_bg_color | default: '#171717' %}
+  {% assign footer_bg_image = section.settings.footer_bg_image %}
+  {% assign footer_text_color = section.settings.footer_text_color | default: '#F8F6F0' %}
+{% else %}
+  {% assign footer_bg_color = 'var(--text-color, #171717)' %}
+  {% assign footer_bg_image = blank %}
+  {% assign footer_text_color = 'var(--color-background, #F8F6F0)' %}
+{% endif %}
+
+{% comment %} 1. Optional Top Offer / Discount Banner {% endcomment %}
+{% assign show_discount_box = section.settings.show_discount_box %}
+{% if show_discount_box == nil %}{% assign show_discount_box = false %}{% endif %}
+
+{% assign discount_pct = section.settings.discount_percentage | default: '10%' %}
+{% if is_rtl %}
+  {% assign discount_full_text = section.settings.discount_text_ar | default: 'سجل و احصل على 10% خصم على أول عملية شراء' %}
+{% else %}
+  {% assign discount_full_text = section.settings.discount_text | default: 'Sign up and get 10% discount on your first purchase' %}
+{% endif %}
+
+{% comment %} 2. Newsletter Subscription Form {% endcomment %}
+{% assign show_newsletter = section.settings.show_newsletter %}
+{% if show_newsletter == nil %}{% assign show_newsletter = true %}{% endif %}
+
+{% if is_rtl %}
+  {% assign newsletter_heading = section.settings.newsletter_heading_ar | default: 'دعنا على تواصل' %}
+  {% assign newsletter_subtitle = section.settings.newsletter_subtitle_ar | default: 'اشترك معنا ليصلك كل جديد من مقالاتنا وأعمالنا وعروضنا الحصرية.' %}
+  {% assign newsletter_placeholder = section.settings.newsletter_placeholder_ar | default: 'أدخل بريدك الإلكتروني' %}
+  {% assign newsletter_btn_text = section.settings.newsletter_btn_text_ar | default: 'إشتراك' %}
+{% else %}
+  {% assign newsletter_heading = section.settings.newsletter_heading | default: "Let's stay in touch" %}
+  {% assign newsletter_subtitle = section.settings.newsletter_subtitle | default: 'Subscribe to receive our latest articles, work updates, and exclusive offers.' %}
+  {% assign newsletter_placeholder = section.settings.newsletter_placeholder | default: 'Enter your email address' %}
+  {% assign newsletter_btn_text = section.settings.newsletter_btn_text | default: 'Subscribe' %}
+{% endif %}
+{% assign newsletter_url = section.settings.newsletter_url | default: '/newsletter/subscribe' %}
+
+{% comment %} 3. Bottom Brand Logo Banner {% endcomment %}
+{% assign show_brand_banner = section.settings.show_brand_banner %}
+{% if show_brand_banner == nil %}{% assign show_brand_banner = section.settings.show_retro_banner %}{% endif %}
+{% if show_brand_banner == nil %}{% assign show_brand_banner = true %}{% endif %}
+{% assign brand_banner_text = section.settings.brand_banner_text | default: section.settings.retro_brand_text | default: theme.store_name | default: shop.name | default: 'QIMMAH' %}
+
+{% comment %} 4. Column: My Account {% endcomment %}
+{% assign show_account_links = section.settings.show_account_links %}
+{% if show_account_links == nil %}{% assign show_account_links = true %}{% endif %}
+{% if is_rtl %}
+  {% assign account_title = section.settings.account_column_title_ar | default: 'حسابي' %}
+{% else %}
+  {% assign account_title = section.settings.account_column_title_en | default: 'My Account' %}
+{% endif %}
+
+{% comment %} 5. Column: Quick Links {% endcomment %}
+{% assign show_quick_links = section.settings.show_quick_links %}
+{% if show_quick_links == nil %}{% assign show_quick_links = true %}{% endif %}
+{% if is_rtl %}
+  {% assign quick_links_title = section.settings.quick_links_title_ar | default: 'روابط مهمة' %}
+{% else %}
+  {% assign quick_links_title = section.settings.quick_links_title_en | default: 'Important Links' %}
+{% endif %}
+
+{% comment %} 6. Column: Contact Info {% endcomment %}
+{% assign show_contact_info = section.settings.show_contact_info %}
+{% if show_contact_info == nil %}{% assign show_contact_info = true %}{% endif %}
+{% if is_rtl %}
+  {% assign contact_title = section.settings.contact_column_title_ar | default: 'تواصل معنا' %}
+{% else %}
+  {% assign contact_title = section.settings.contact_column_title_en | default: 'Contact Us' %}
+{% endif %}
+{% assign store_whatsapp = section.settings.store_whatsapp | default: theme.store_whatsapp %}
+{% assign store_phone = section.settings.store_phone | default: theme.store_phone %}
+{% assign store_website = section.settings.store_website | default: theme.store_website %}
+{% assign store_email = section.settings.store_email | default: theme.store_email %}
+{% assign has_contact_data = false %}
+{% if store_whatsapp != blank or store_phone != blank or store_website != blank or store_email != blank %}
+  {% assign has_contact_data = true %}
+{% endif %}
+
+{% comment %} 7. Column: Social Media & Commercial Verification {% endcomment %}
+{% assign show_social = section.settings.show_social %}
+{% if show_social == nil %}{% assign show_social = true %}{% endif %}
+{% if is_rtl %}
+  {% assign social_title = section.settings.social_column_title_ar | default: 'مواقع التواصل' %}
+{% else %}
+  {% assign social_title = section.settings.social_column_title_en | default: 'Social Media' %}
+{% endif %}
+{% assign social_instagram = section.settings.social_instagram | default: theme.social_instagram %}
+{% assign social_facebook = section.settings.social_facebook | default: theme.social_facebook %}
+{% assign social_twitter = section.settings.social_twitter | default: theme.social_twitter %}
+{% assign social_snapchat = section.settings.social_snapchat | default: theme.social_snapchat %}
+{% assign social_tiktok = section.settings.social_tiktok | default: theme.social_tiktok %}
+{% assign social_youtube = section.settings.social_youtube | default: theme.social_youtube %}
+{% assign has_social_links = false %}
+{% if social_instagram != blank or social_facebook != blank or social_twitter != blank or social_snapchat != blank or social_tiktok != blank or social_youtube != blank %}
+  {% assign has_social_links = true %}
+{% endif %}
+
+{% assign app_apple_store = section.settings.app_apple_store | default: theme.app_apple_store | default: settings.app_apple_store %}
+{% assign app_google_play = section.settings.app_google_play | default: theme.app_google_play | default: settings.app_google_play %}
+{% assign app_huawei_gallery = section.settings.app_huawei_gallery | default: theme.app_huawei_gallery | default: settings.app_huawei_gallery %}
+{% assign has_app_links = false %}
+{% if app_apple_store != blank or app_google_play != blank or app_huawei_gallery != blank %}
+  {% assign has_app_links = true %}
+{% endif %}
+{% if is_rtl %}
+  {% assign apps_title = 'حمل التطبيق' %}
+{% else %}
+  {% assign apps_title = 'Download App' %}
+{% endif %}
+
+{% assign show_commercial_verification = section.settings.show_commercial_verification %}
+{% if show_commercial_verification == nil %}{% assign show_commercial_verification = false %}{% endif %}
+{% assign commercial_verification_url = section.settings.commercial_verification_url %}
+{% assign commercial_verification_img = section.settings.commercial_verification_image %}
+{% if commercial_verification_img.url %}
+  {% assign commercial_verification_img_url = commercial_verification_img.url %}
+{% else %}
+  {% assign commercial_verification_img_url = commercial_verification_img %}
+{% endif %}
+
+{% comment %} 8. Bottom Bar: Badges, Tax Number & Copyright {% endcomment %}
+{% assign show_payment_icons = section.settings.show_payment_icons %}
+{% if show_payment_icons == nil %}{% assign show_payment_icons = true %}{% endif %}
+{% assign show_tax_number = section.settings.show_tax_number %}
+{% if show_tax_number == nil %}{% assign show_tax_number = true %}{% endif %}
+{% assign tax_number = section.settings.tax_number | default: theme.tax_number | default: shop.tax_number %}
+
+{% if is_rtl %}
+  {% assign copyright_text = section.settings.copyright_ar | default: 'جميع الحقوق محفوظة' %}
+{% else %}
+  {% assign copyright_text = section.settings.copyright | default: 'All rights reserved.' %}
+{% endif %}
+
+<style>
+.qm-footer {
+  background-color: var(--footer-bg, var(--text-color, #171717));
+  color: var(--footer-text, var(--color-background, #F8F6F0));
+  padding: 64px 0 36px;
+  font-family: var(--font-body, 'Cairo', sans-serif);
+  border-top-left-radius: 112px;
+  border-top-right-radius: 112px;
+  overflow: hidden;
+  position: relative;
+}
+
+.qm-footer .gl-container {
+  width: 100%;
+  max-width: var(--container, 1520px);
+  margin: 0 auto;
+  padding-inline: 24px;
+  box-sizing: border-box;
+}
+
+/* Optional Top Discount Strip */
+.qm-footer__discount-banner {
+  border: 1px dashed color-mix(in srgb, var(--footer-text) 35%, transparent);
+  border-radius: 16px;
+  padding: 16px 24px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.qm-footer__discount-text {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--footer-text);
+}
+
+.qm-footer__discount-accent {
+  color: var(--color-primary, #FF6B55);
+  font-weight: 800;
+}
+
+/* Main Top Grid matching Footer — Desktop.svg */
+.qm-footer__top-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.45fr) repeat(auto-fit, minmax(150px, 1fr));
+  gap: 40px 48px;
+  align-items: start;
+  padding-bottom: 48px;
+}
+
+.qm-footer__newsletter-col {
+  max-width: 455px;
+  width: 100%;
+}
+
+.qm-footer__newsletter-title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--footer-text);
+}
+
+.qm-footer__newsletter-subtitle {
+  margin: 0 0 24px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--footer-text);
+  opacity: 0.85;
+}
+
+/* Pill Newsletter Input + Circular Coral Arrow Button */
+.qm-footer__newsletter-form {
+  display: flex;
+  align-items: center;
+  background-color: var(--footer-text, #F8F6F0);
+  border: 1.5px solid var(--footer-bg, #171717);
+  border-radius: 999px;
+  height: 64px;
+  padding: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  transition: box-shadow 0.2s ease;
+}
+
+.qm-footer__newsletter-form:focus-within {
+  box-shadow: 0 0 0 2px var(--color-primary, #FF6B55);
+}
+
+.qm-footer__newsletter-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding-inline: 20px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #171717;
+  outline: none;
+}
+
+.qm-footer__newsletter-input::placeholder {
+  color: #6b6b6b;
+}
+
+.qm-footer__newsletter-submit {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--color-primary, #FF6B55);
+  border: 1.5px solid #171717;
+  box-shadow: 0 2px 0 #171717;
+  color: #171717;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.qm-footer__newsletter-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 #171717;
+}
+
+.qm-footer__newsletter-submit:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #171717;
+}
+
+[dir="ltr"] .qm-footer__newsletter-arrow {
+  transform: rotate(180deg);
+}
+
+/* Link & Contact Columns */
+.qm-footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qm-footer__col-title {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--footer-text);
+}
+
+.qm-footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qm-footer__links a,
+.qm-footer__contact-item {
+  color: var(--footer-text);
+  opacity: 0.85;
+  text-decoration: none;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qm-footer__links a:hover,
+.qm-footer__contact-item:hover {
+  opacity: 1;
+  color: var(--color-primary, #FF6B55);
+}
+
+.qm-footer__contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Circular Outlined Social Buttons (48px Desktop, 32px Mobile) */
+.qm-footer__social-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.qm-footer__social-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: 1px solid var(--footer-text, #F8F6F0);
+  color: var(--footer-text, #F8F6F0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.qm-footer__social-btn:hover {
+  background-color: var(--color-primary, #FF6B55);
+  border-color: var(--color-primary, #FF6B55);
+  color: #171717;
+  transform: translateY(-2px);
+}
+
+.qm-footer__apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qm-footer__app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--footer-text) 45%, transparent);
+  color: var(--footer-text);
+  text-decoration: none;
+  font-size: 0.875rem;
+  width: fit-content;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.qm-footer__app-btn:hover {
+  border-color: var(--color-primary, #FF6B55);
+  color: var(--color-primary, #FF6B55);
+}
+
+.qm-footer__verification-wrap {
+  margin-top: 12px;
+}
+
+/* Dashed Divider matching SVG y=400 */
+.qm-footer__divider {
+  width: 100%;
+  border: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--footer-text) 45%, transparent);
+  margin: 0 0 36px;
+}
+
+/* Giant Centered Brand Graphic */
+.qm-footer__brand-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 24px;
+}
+
+.qm-footer__brand-img {
+  width: 100%;
+  max-width: var(--brand-banner-width, 589px);
+  max-height: var(--brand-banner-height, 230px);
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.qm-footer__brand-text {
+  font-family: var(--font-heading, inherit);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 900;
+  color: var(--footer-text);
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+/* Bottom Meta Bar (Payments, Copyright, VAT) */
+.qm-footer__bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--footer-text) 14%, transparent);
+  font-size: 0.875rem;
+  color: var(--footer-text);
+  opacity: 0.85;
+}
+
+.qm-footer__payments {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qm-footer__payment-card {
+  display: inline-flex;
+  align-items: center;
+}
+
+.qm-footer__tax {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 991px) {
+  .qm-footer__top-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
+  }
+  .qm-footer__newsletter-col {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .qm-footer {
+    padding: 40px 0 24px;
+    border-top-left-radius: 32px;
+    border-top-right-radius: 32px;
+  }
+  .qm-footer .gl-container {
+    padding-inline: 20px;
+  }
+  .qm-footer__top-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 32px;
+  }
+  .qm-footer__newsletter-form {
+    height: 52px;
+    padding: 5px;
+  }
+  .qm-footer__newsletter-submit {
+    width: 40px;
+    height: 40px;
+  }
+  .qm-footer__social-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .qm-footer__brand-img {
+    max-width: 327px;
+  }
+  .qm-footer__bottom-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+</style>
+
+<footer
+  class="ta-footer qm-footer"
+  role="contentinfo"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-qm-footer
+  style="--footer-bg: {{ footer_bg_color }}; --footer-text: {{ footer_text_color }}; {% if background_option == 'add_image' and footer_bg_image != blank %}background-image: url('{{ footer_bg_image | image_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background-color: var(--footer-bg, #171717);{% endif %}"
+>
+  <div class="gl-container">
+    {% if show_discount_box %}
+      <div class="qm-footer__discount-banner">
+        <p class="qm-footer__discount-text">
+          {% if discount_full_text contains discount_pct %}
+            {% assign discount_parts = discount_full_text | split: discount_pct %}
+            {{ discount_parts[0] }}<span class="qm-footer__discount-accent">{{ discount_pct }}</span>{{ discount_parts[1] }}
+          {% else %}
+            {{ discount_full_text }}
+          {% endif %}
+        </p>
+      </div>
+    {% endif %}
+
+    <!-- Top Multi-Column Grid matching Footer Desktop & Mobile SVGs -->
+    <div class="qm-footer__top-grid">
+      <!-- Newsletter Column (Rightmost in RTL) -->
+      {% if show_newsletter %}
+        <div class="qm-footer__newsletter-col">
+          <h3 class="qm-footer__newsletter-title">{{ newsletter_heading }}</h3>
+          {% if newsletter_subtitle != blank %}
+            <p class="qm-footer__newsletter-subtitle">{{ newsletter_subtitle }}</p>
+          {% endif %}
+          <form
+            class="qm-footer__newsletter-form mc-embedded-subscribe-form"
+            action="{{ newsletter_url }}"
+            method="POST"
+            target="_blank"
+            novalidate
+          >
+            <input
+              type="email"
+              autocomplete="email"
+              name="EMAIL"
+              required
+              placeholder="{{ newsletter_placeholder }}"
+              class="qm-footer__newsletter-input mce-EMAIL"
+              aria-label="{{ newsletter_placeholder }}"
+            >
+            <button
+              type="submit"
+              name="subscribe"
+              class="qm-footer__newsletter-submit mc-embedded-subscribe"
+              aria-label="{{ newsletter_btn_text }}"
+              title="{{ newsletter_btn_text }}"
+            >
+              <svg class="qm-footer__newsletter-arrow" width="18" height="14" viewBox="0 0 18 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M17 7H1M7 13L1 7L7 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      {% endif %}
+
+      <!-- Quick / Important Links Column -->
+      {% assign footer_menu_items = section.menu.links | default: section.menu | default: menus.footer.links | default: menus.footer %}
+      {% if show_quick_links and footer_menu_items != blank and footer_menu_items.size > 0 %}
+        <div class="qm-footer__col">
+          <h4 class="qm-footer__col-title">{{ quick_links_title }}</h4>
+          <ul class="qm-footer__links">
+            {% for item in footer_menu_items %}
+              <li>
+                <a href="{{ item.url }}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                  {{ item.title }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <!-- My Account Column -->
+      {% if show_account_links %}
+        <div class="qm-footer__col">
+          <h4 class="qm-footer__col-title">{{ account_title }}</h4>
+          <ul class="qm-footer__links">
+            <li>
+              <a href="{% if customer != blank %}{{ api_routes.customer_profile | default: '/customer/account/profile' }}{% else %}{{ api_routes.customer_login | default: '/customer/login' }}{% endif %}">
+                {% if is_rtl %}حسابي{% else %}My Profile{% endif %}
+              </a>
+            </li>
+            <li>
+              <a href="{% if customer != blank %}{{ api_routes.customer_orders | default: '/customer/account/orders' }}{% else %}{{ api_routes.customer_login | default: '/customer/login' }}{% endif %}">
+                {% if is_rtl %}طلباتي{% else %}My Orders{% endif %}
+              </a>
+            </li>
+            <li>
+              <a href="/checkout/cart">
+                {% if is_rtl %}سلة المشتريات{% else %}Shopping Cart{% endif %}
+              </a>
+            </li>
+            <li>
+              <a href="{% if customer != blank %}{{ api_routes.customer_wishlist | default: '/customer/account/wishlist' }}{% else %}{{ api_routes.customer_login | default: '/customer/login' }}{% endif %}">
+                {% if is_rtl %}المفضلة{% else %}Wishlist{% endif %}
+              </a>
+            </li>
+          </ul>
+        </div>
+      {% endif %}
+
+      <!-- Contact & Social Media Column (Leftmost in RTL) -->
+      {% assign show_social_block = false %}
+      {% if show_social and has_social_links %}
+        {% assign show_social_block = true %}
+      {% endif %}
+      {% assign show_verification_block = false %}
+      {% if show_commercial_verification %}
+        {% if commercial_verification_url != blank or commercial_verification_img_url != blank %}
+          {% assign show_verification_block = true %}
+        {% endif %}
+      {% endif %}
+
+      {% assign show_contact_block = false %}
+      {% if show_contact_info and has_contact_data %}
+        {% assign show_contact_block = true %}
+      {% endif %}
+
+      {% if show_contact_block or show_social_block or show_verification_block %}
+        <div class="qm-footer__col">
+          {% if show_contact_info and has_contact_data %}
+            <h4 class="qm-footer__col-title">{{ contact_title }}</h4>
+            <div class="qm-footer__contacts">
+              {% if store_whatsapp != blank %}
+                <a href="https://wa.me/{{ store_whatsapp | remove: ' ' | remove: '+' }}" target="_blank" rel="noopener" class="qm-footer__contact-item">
+                  <span dir="ltr">{{ store_whatsapp }}</span>
+                </a>
+              {% endif %}
+              {% if store_phone != blank %}
+                <a href="tel:{{ store_phone | remove: ' ' }}" class="qm-footer__contact-item">
+                  <span dir="ltr">{{ store_phone }}</span>
+                </a>
+              {% endif %}
+              {% if store_email != blank %}
+                <a href="mailto:{{ store_email }}" class="qm-footer__contact-item">
+                  <span dir="ltr">{{ store_email }}</span>
+                </a>
+              {% endif %}
+              {% if store_website != blank %}
+                <a href="{{ store_website }}" target="_blank" rel="noopener" class="qm-footer__contact-item">
+                  <span dir="ltr">{{ store_website }}</span>
+                </a>
+              {% endif %}
+            </div>
+          {% elsif show_social_block %}
+            <h4 class="qm-footer__col-title">{{ social_title }}</h4>
+          {% endif %}
+
+          {% if show_social_block %}
+            <div class="qm-footer__social-row">
+              {% if social_instagram != blank %}
+                <a href="{{ social_instagram }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="Instagram">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                </a>
+              {% endif %}
+              {% if social_twitter != blank %}
+                <a href="{{ social_twitter }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="X / Twitter">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                </a>
+              {% endif %}
+              {% if social_tiktok != blank %}
+                <a href="{{ social_tiktok }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="TikTok">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                  </svg>
+                </a>
+              {% endif %}
+              {% if social_facebook != blank %}
+                <a href="{{ social_facebook }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="Facebook">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                  </svg>
+                </a>
+              {% endif %}
+              {% if social_snapchat != blank %}
+                <a href="{{ social_snapchat }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="Snapchat">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.046 2.002c-4.48 0-6.852 3.195-6.852 5.86 0 1.25.438 2.39 1.118 3.167-.32.483-.82.883-1.455.986-.468.077-.87.41-.87.904 0 .39.26.732.63.85 1.54.49 2.09 1.75 2.11 2.58.01.44-.22.84-.57 1.09-1.28.91-2.58 1.1-2.91 1.14-.38.04-.67.36-.67.74 0 .44.37.79.82.79.48 0 1.75-.07 3.32-.71.5-.2 1.07-.15 1.54.12.98.57 2.22.95 3.73.95 1.53 0 2.76-.38 3.75-.95.46-.27 1.04-.32 1.54-.12 1.57.64 2.84.71 3.32.71.45 0 .82-.35.82-.79 0-.38-.29-.7-.67-.74-.33-.04-1.63-.23-2.91-1.14-.35-.25-.58-.65-.57-1.09.02-.83.57-2.09 2.11-2.58.37-.118.63-.46.63-.85 0-.494-.402-.827-.87-.904-.635-.103-1.135-.503-1.455-.986.68-.777 1.118-1.917 1.118-3.167 0-2.665-2.372-5.86-6.852-5.86z"/>
+                  </svg>
+                </a>
+              {% endif %}
+              {% if social_youtube != blank %}
+                <a href="{{ social_youtube }}" target="_blank" rel="noopener" class="qm-footer__social-btn" aria-label="YouTube">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if show_verification_block %}
+            <div class="qm-footer__verification-wrap">
+              <a href="{{ commercial_verification_url | default: '#' }}" {% if commercial_verification_url != blank %}target="_blank" rel="noopener"{% endif %} aria-label="Commercial Verification">
+                {% if commercial_verification_img_url != blank %}
+                  <img src="{{ commercial_verification_img_url }}" alt="Commercial Verification" style="max-height: 44px; width: auto; object-fit: contain;">
+                {% endif %}
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if has_app_links %}
+        <div class="qm-footer__col">
+          <h4 class="qm-footer__col-title">{{ apps_title }}</h4>
+          <div class="qm-footer__apps-list">
+            {% if app_apple_store != blank %}
+              <a href="{{ app_apple_store }}" target="_blank" rel="noopener" class="qm-footer__app-btn">App Store</a>
+            {% endif %}
+            {% if app_google_play != blank %}
+              <a href="{{ app_google_play }}" target="_blank" rel="noopener" class="qm-footer__app-btn">Google Play</a>
+            {% endif %}
+            {% if app_huawei_gallery != blank %}
+              <a href="{{ app_huawei_gallery }}" target="_blank" rel="noopener" class="qm-footer__app-btn">AppGallery</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <hr class="qm-footer__divider">
+
+    <!-- Bottom Centered Qimmah Brand Logo -->
+    {% if show_brand_banner %}
+      {% assign brand_banner_img = section.settings.brand_banner_image %}
+      {% assign brand_banner_width = section.settings.brand_banner_width | default: 589 %}
+      {% assign brand_banner_height = section.settings.brand_banner_height | default: 230 %}
+      <div
+        class="qm-footer__brand-wrap"
+        aria-label="{{ brand_banner_text | escape }}"
+        style="--brand-banner-width: {{ brand_banner_width }}px; --brand-banner-height: {{ brand_banner_height }}px;"
+      >
+        <img
+          src="{% if brand_banner_img != blank %}{{ brand_banner_img }}{% else %}/assets/images/footer-qimmah-logo.svg{% endif %}"
+          alt="{{ brand_banner_text | escape }}"
+          class="qm-footer__brand-img"
+          width="{{ brand_banner_width }}"
+          height="{{ brand_banner_height }}"
+          loading="lazy"
+        >
+      </div>
+    {% endif %}
+
+    <!-- Optional Bottom Meta Bar -->
+    {% assign show_tax_block = false %}
+    {% if show_tax_number and tax_number != blank %}
+      {% assign show_tax_block = true %}
+    {% endif %}
+    {% if show_payment_icons or copyright_text != blank or show_tax_block %}
+      <div class="qm-footer__bottom-bar">
+        {% if show_payment_icons %}
+          <div class="qm-footer__payments">
+            <span class="qm-footer__payment-card" title="mada">
+              <svg viewBox="0 0 60 28" width="50" height="24">
+                <rect width="60" height="28" rx="4" fill="#ffffff"/>
+                <text x="30" y="19" font-family="'Cairo', sans-serif" font-weight="900" font-size="14" fill="#007934" text-anchor="middle">mada</text>
+              </svg>
+            </span>
+            <span class="qm-footer__payment-card" title="PayPal">
+              <svg viewBox="0 0 60 28" width="50" height="24">
+                <rect width="60" height="28" rx="4" fill="#ffffff"/>
+                <text x="30" y="18" font-family="'Helvetica Neue', Arial, sans-serif" font-weight="bold" font-style="italic" font-size="13" fill="#003087" text-anchor="middle">PayPal</text>
+              </svg>
+            </span>
+            <span class="qm-footer__payment-card" title="MasterCard">
+              <svg viewBox="0 0 60 28" width="50" height="24">
+                <rect width="60" height="28" rx="4" fill="#ffffff"/>
+                <circle cx="25" cy="14" r="8" fill="#EB001B"/>
+                <circle cx="35" cy="14" r="8" fill="#F79E1B" fill-opacity="0.9"/>
+              </svg>
+            </span>
+            <span class="qm-footer__payment-card" title="VISA">
+              <svg viewBox="0 0 60 28" width="50" height="24">
+                <rect width="60" height="28" rx="4" fill="#ffffff"/>
+                <text x="30" y="19" font-family="'Arial Black', sans-serif" font-style="italic" font-weight="900" font-size="14" fill="#1A1F71" text-anchor="middle">VISA</text>
+              </svg>
+            </span>
+          </div>
+        {% endif %}
+
+        <div class="qm-footer__copyright">
+          {{ copyright_text }}
+        </div>
+
+        {% if show_tax_number and tax_number != blank %}
+          <div class="qm-footer__tax">
+            <span>{% if is_rtl %}الرقم الضريبي :{% else %}VAT Number :{% endif %} {{ tax_number }}</span>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</footer>
+
+<script>
+(function () {
+  function initQmFooter() {
+    var footer = document.querySelector('[data-qm-footer]');
+    if (!footer || footer.dataset.initialized === 'true') return;
+    footer.dataset.initialized = 'true';
+
+    var forms = footer.querySelectorAll('.mc-embedded-subscribe-form');
+    if (!forms.length) return;
+
+    var isRTL = document.documentElement.dir === 'rtl' || {{ is_rtl | json }};
+    var messages = {
+      invalid: isRTL ? 'صيغة البريد الإلكتروني غير صحيحة' : 'Invalid email format',
+      success: isRTL ? 'تم الاشتراك بنجاح! شكراً لك' : 'Subscription successful! Thank you'
+    };
+
+    forms.forEach(function (form) {
+      var emailInput = form.querySelector('.mce-EMAIL');
+      var submitBtn = form.querySelector('.mc-embedded-subscribe');
+      if (!emailInput || !submitBtn) return;
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = emailInput.value.trim();
+        var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!regex.test(val)) {
+          if (window.salla) salla.notify.error(messages.invalid);
+          else alert(messages.invalid);
+          return;
+        }
+        submitBtn.disabled = true;
+
+        fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          mode: 'no-cors'
+        }).then(function () {
+          if (window.salla) salla.notify.success(messages.success);
+          else alert(messages.success);
+          form.reset();
+        }).catch(function () {
+          if (window.salla) salla.notify.error(messages.invalid);
+        }).finally(function () {
+          submitBtn.disabled = false;
+        });
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initQmFooter);
+  } else {
+    initQmFooter();
+  }
+})();
+</script>

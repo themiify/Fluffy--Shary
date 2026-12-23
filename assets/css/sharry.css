@@ -1,0 +1,2334 @@
+/* Button Loading Spinner */
+.gl-spinnerr {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(128, 128, 128, 0.25);
+  border-radius: 50%;
+  border-top-color: currentColor;
+  animation: gl-spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+.rt-btn-tactile.gl-loading .rt-btn-face,
+.rt-btn-tactile.is-loading .rt-btn-face {
+  opacity: 0.9;
+}
+
+.rt-card-quick-view.gl-loading,
+.rt-card-quick-view.is-loading {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+
+@keyframes gl-pulse {
+
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.gl-loading-text {
+  vertical-align: middle;
+}
+
+.gl-add-to-cart-btn.gl-loading {
+  position: relative;
+  pointer-events: none;
+}
+
+
+[dir="rtl"] .gl-page-spinner {
+  animation: gl-spin-reverse 1s linear infinite;
+}
+
+@keyframes gl-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes gl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===================================================================
+   Glamour Theme → Bagisto Bridge CSS
+   
+   This file is specifically designed for Bagisto's Blade + Tailwind
+   storefront. It maps Glamour's --gl-* CSS variables to Bagisto's 
+   existing class structure.
+   
+   DO NOT include CSS resets or base element styles that conflict 
+   with Bagisto's compiled Tailwind classes.
+   
+   Source of truth: theme.json → ThemeConfigReader → :root variables
+   This file ONLY uses var(--gl-*) — no hardcoded colors.
+   =================================================================== */
+
+/* ── ICON FONT PROTECTION ─────────────────────────────────────────── 
+   Bagisto uses a custom icon font called "bagisto-shop".
+   These rules ensure our theme NEVER breaks the icon font.         */
+
+[class^="icon-"],
+[class*=" icon-"],
+[class^="icon-"]::before,
+[class*=" icon-"]::before {
+  font-family: "bagisto-shop";
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── TYPOGRAPHY ────────────────────────────────────────────────────── */
+#app {
+  color: var(--text-color-light);
+}
+
+body {
+  font-family: var(--font-body), sans-serif;
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.2;
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-body), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading, var(--font-body, sans-serif));
+  line-height: 1.2;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6 {
+  font-family: var(--font-heading, var(--font-body, sans-serif));
+}
+
+p,
+li,
+td,
+th,
+button,
+input,
+select,
+textarea,
+span:not([class*="icon-"]):not([class*="rounded-full"]) {
+  font-family: inherit;
+}
+
+
+/* ── PRIMARY BUTTONS ───────────────────────────────────────────────── */
+
+.primary-button,
+button.primary-button,
+a.primary-button {
+  background: linear-gradient(135deg,
+      var(--color-primary),
+      var(--color-primary));
+  border-color: var(--color-primary);
+  color: #fff;
+  border-radius: var(--gl-radius-full);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all var(--gl-transition);
+  box-shadow: none;
+  padding: 12px 28px;
+}
+
+.primary-button:hover,
+button.primary-button:hover,
+a.primary-button:hover {
+  transform: none;
+  box-shadow: none;
+  filter: brightness(1.05);
+}
+
+/* ── SECONDARY BUTTONS ─────────────────────────────────────────────── */
+
+.secondary-button,
+button.secondary-button {
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+  border-radius: var(--gl-radius-full);
+  font-weight: 600;
+  transition: all var(--gl-transition);
+  padding: 10px 26px;
+}
+
+.secondary-button:hover,
+button.secondary-button:hover {
+  background: linear-gradient(135deg,
+      var(--color-primary),
+      var(--color-primary));
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ── BAGISTO "navyBlue" → THEME PRIMARY ────────────────────────────── */
+
+.bg-navyBlue {
+  background: linear-gradient(135deg,
+      var(--color-primary),
+      var(--color-primary));
+}
+
+.text-navyBlue,
+.hover\:text-navyBlue:hover {
+  color: var(--color-primary);
+}
+
+.border-navyBlue,
+.hover\:border-navyBlue:hover {
+  border-color: var(--color-primary);
+}
+
+/* Bagisto uses bg-[#F1EADF] for some sections */
+.bg-\[\#F1EADF\] {
+  background-color: var(--text-color-secondary);
+}
+
+/* ── LINKS ─────────────────────────────────────────────────────────── */
+/* 
+a:not([class*="icon-"]):not([class*="text-white"]):not(.primary-button):not(.secondary-button) {
+    transition: color var(--gl-transition-fast);
+} */
+
+/* a:not([class*="icon-"]):not([class*="text-white"]):not(.primary-button):not(.secondary-button):hover {
+    color: var(--color-primary);
+} */
+
+
+
+/* ── SEARCH ────────────────────────────────────────────────────────── */
+
+/* ── STAR RATINGS ──────────────────────────────────────────────────── */
+
+[class*="text-amber"],
+[class*="text-yellow"] {
+  color: var(--color-primary);
+}
+
+/* ── CART / BADGE ──────────────────────────────────────────────────── */
+
+span.absolute.rounded-full {
+  background-color: var(--color-primary);
+  font-size: 0.65rem;
+}
+
+/* ── PAGINATION ────────────────────────────────────────────────────── */
+
+nav [aria-current="page"],
+.pagination .active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+/* ── BREADCRUMBS ───────────────────────────────────────────────────── */
+
+nav[aria-label="breadcrumb"] a:hover,
+.breadcrumbs a:hover {
+  color: var(--color-primary);
+}
+
+/* ── ACCORDIONS / DROPDOWNS ────────────────────────────────────────── */
+
+details[open] summary,
+.accordion-open {
+  color: var(--color-primary);
+}
+
+/* ── SCROLLBAR ─────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* ── SELECTION ─────────────────────────────────────────────────────── */
+
+
+
+/* ── SMOOTH SCROLL ─────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── WISHLIST ──────────────────────────────────────────────────────── */
+
+.icon-heart-fill {
+  color: var(--color-primary);
+}
+
+/* ── CATEGORY SIDEBAR ──────────────────────────────────────────────── */
+
+.sidebar .active,
+.sidebar a.active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ── TABS ──────────────────────────────────────────────────────────── */
+
+[role="tab"][aria-selected="true"],
+.tab-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* ── NOTIFICATION / FLASH MESSAGES ─────────────────────────────────── */
+
+.alert-success,
+[class*="bg-green"] {
+  background-color: var(--gl-success);
+}
+
+/* ===================================================================
+   SECTION REDESIGNS — Premium Styles
+   =================================================================== */
+
+/* ── COMMON SECTION UTILITIES ── */
+
+.gl-container {
+  max-width: var(--container);
+  margin-inline: auto;
+  width: 100%;
+}
+
+
+
+/* ── GLOBAL UI COMPONENTS ── */
+
+.gl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.gl-btn-lg {
+  padding: 16px 42px;
+  font-size: 1.15rem;
+  border-radius: 50px;
+}
+
+.gl-btn-md {
+  padding: 12px 32px;
+  font-size: 1rem;
+  border-radius: 40px;
+}
+
+.gl-btn-primary {
+  background: linear-gradient(135deg,
+      var(--color-primary, #e91e63),
+      var(--color-primary, #c2185b));
+  color: #ffffff;
+  box-shadow: none;
+  letter-spacing: 0.5px;
+}
+
+.gl-btn-primary:hover {
+  transform: none;
+  box-shadow: none;
+  background: linear-gradient(135deg,
+      var(--color-primary, #f06292),
+      var(--color-primary, #e91e63));
+}
+
+.gl-btn-outline {
+  background: transparent;
+  border: 2px solid var(--color-primary, #e91e63);
+  color: var(--color-primary, #e91e63);
+}
+
+.gl-btn-outline:hover {
+  background: var(--color-primary, #e91e63);
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.gl-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  border-radius: var(--gl-radius, 8px);
+  transition: all 0.3s ease;
+  border: 1px solid var(--gl-border, #e5e7eb);
+  padding: 14px 20px;
+  background: #ffffff;
+  color: var(--text-color-light, #1f2937);
+}
+
+.gl-input:focus {
+  outline: none;
+  border-color: var(--color-primary, #e91e63);
+  box-shadow: 0 0 0 4px rgba(233, 30, 99, 0.1);
+}
+
+
+
+/* ── TRUST BADGES (.gl-trust-badges-section) ── */
+.gl-trust-badges-section {
+  background-color: var(--color-background-light);
+  padding: 60px 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.4);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.4);
+}
+
+.gl-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .gl-trust-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gl-trust-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+.gl-trust-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: var(--gl-radius);
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.gl-trust-badge:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+.gl-trust-icon {
+  font-size: 2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.gl-trust-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gl-trust-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-color-light);
+  margin: 0 0 4px 0;
+}
+
+.gl-trust-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-color-light);
+  margin: 0;
+  line-height: 1.4;
+}
+
+
+
+
+.gl-newsletter-section {
+  position: relative;
+  padding: 120px 0;
+  text-align: center;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.gl-newsletter-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+      rgba(26, 26, 46, 0.98),
+      rgba(233, 30, 99, 0.85));
+  z-index: 1;
+}
+
+.gl-newsletter-content {
+  max-width: 650px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  padding: 48px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--gl-radius, 16px);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+}
+
+.gl-newsletter-title {
+  color: #fff;
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  font-family: var(--text-color-light);
+  font-weight: 800;
+  margin-bottom: 20px;
+  line-height: 1.2;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gl-newsletter-subtitle {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.15rem;
+  margin-bottom: 40px;
+  line-height: 1.2;
+}
+
+.gl-newsletter-form {
+  width: 100%;
+}
+
+.gl-newsletter-input-group {
+  display: flex;
+  gap: 12px;
+  position: relative;
+}
+
+@media (max-width: 576px) {
+  .gl-newsletter-input-group {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.gl-newsletter-input-group .gl-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  padding: 18px 28px;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.gl-newsletter-input-group .gl-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.gl-newsletter-input-group .gl-input:focus {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.gl-newsletter-input-group .gl-btn {
+  padding: 18px 40px;
+  font-size: 1.1rem;
+  border-radius: 50px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+
+
+
+.gl-logo__text {
+  font-family: var(--text-color-light);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+[dir="rtl"] .gl-logo__text {
+  font-family: var(--font-body);
+}
+
+.gl-nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .gl-nav {
+    display: block;
+  }
+}
+
+.gl-nav__list {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gl-nav__link {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-color-light);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: color 0.3s ease;
+}
+
+[dir="rtl"] .gl-nav__link {
+  font-family: var(--font-body);
+}
+
+.gl-nav__link:hover,
+.gl-nav__link--active {
+  color: var(--color-primary);
+}
+
+
+
+.gl-lang-link {
+  color: var(--text-color-light);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.gl-lang-link--active {
+  color: var(--color-primary);
+}
+
+.gl-lang-separator {
+  color: rgba(0, 0, 0, 0.2);
+}
+
+.gl-cart-btn {
+  position: relative;
+}
+
+.gl-cart-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[dir="rtl"] .gl-cart-count {
+  right: auto;
+  left: -6px;
+}
+
+.gl-menu-toggle span {
+  display: block;
+  height: 2.5px;
+  background-color: var(--header-text-color, var(--color-background-subtle, #ffffff));
+  transition: all 0.3s ease;
+  margin: 0;
+  border-radius: 9999px;
+}
+
+.gl-menu-toggle span:nth-child(1) {
+  width: 22px;
+}
+
+.gl-menu-toggle span:nth-child(2) {
+  width: 14px;
+}
+
+.gl-menu-toggle span:nth-child(3) {
+  width: 22px;
+}
+
+.gl-menu-toggle:hover span:nth-child(2) {
+  width: 22px;
+}
+
+/* ── NESTED DROPDOWN MENUS ──────────────────────────────────────── */
+.gl-nav-has-children {
+  position: relative;
+}
+
+.gl-nav-has-children>.gl-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.gl-nav-chevron {
+  transition: transform 0.2s;
+}
+
+.gl-nav-has-children:hover>.gl-nav-link .gl-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.top-header {
+  background: var(--color-secondary, #FD9D3E);
+  padding: 8px 0px;
+}
+
+
+.top-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+
+
+/* ── BREADCRUMB (.gl-breadcrumb-wrapper) ── */
+.gl-breadcrumb-wrapper {
+  background-color: var(--color-background-light);
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.gl-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.gl-breadcrumb__item {
+  display: flex;
+  align-items: center;
+}
+
+.gl-breadcrumb__link {
+  color: var(--text-color-light);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.3s ease;
+}
+
+.gl-breadcrumb__link:hover {
+  color: var(--color-primary);
+}
+
+.gl-breadcrumb__icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+
+.gl-breadcrumb__separator {
+  color: rgba(0, 0, 0, 0.3);
+  margin: 0 10px;
+  display: flex;
+  align-items: center;
+}
+
+.gl-breadcrumb__text--active {
+  color: var(--text-color-light);
+  font-weight: 600;
+}
+
+[dir="rtl"] .gl-breadcrumb {
+  font-family: var(--font-body);
+}
+
+/* ── PRODUCT GRID PAGE (.gl-category-layout) ── */
+.gl-product-grid-section {
+  padding: 0 0 60px 0;
+}
+
+.gl-category-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .gl-category-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.gl-filter-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.gl-filter-group__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  color: var(--text-color-light);
+}
+
+.gl-filter-group__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.gl-filter-group__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.gl-filter-group__list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+.gl-filter-option {
+  margin-bottom: clamp(0.5rem, 0.4235rem + 0.3265vw, 0.75rem);
+}
+
+.gl-filter-option:last-child {
+  margin-bottom: 0;
+}
+
+.gl-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;font-size: clamp(1.125rem, 1.0485rem + 0.3265vw, 1.375rem);
+  color: var(--text-color-light);
+  transition: color 0.2s ease;
+}
+
+.gl-filter-label:hover {
+  color: var(--color-primary);
+}
+
+.gl-filter-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);border-radius: 10px;
+}
+
+.gl-filter-count {
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+[dir="rtl"] .gl-filter-count {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+
+/* ── PAGINATION ── */
+.gl-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 60px;
+}
+
+.gl-pagination__list {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+}
+
+.gl-pagination__btn,
+.gl-pagination__number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-color-light);
+  text-decoration: none;
+  font-weight: 500;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.gl-pagination__btn:hover,
+.gl-pagination__number:hover {
+  background: var(--color-primary);
+  color: var(--color-primary);
+  border-color: transparent;
+}
+
+.gl-pagination__number--active {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: transparent;
+}
+
+.gl-no-products {
+  text-align: center;
+  padding: 0px;
+  background: transparent;
+  border-radius: var(--gl-radius);
+  color: currentColor;
+  font-size: 1.1rem;
+  grid-column: span 3 / span 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.gl-no-products {
+  min-height: clamp(20.5rem, 14.2908rem + 18.9592vw, 32.25rem);
+}
+
+.gl-no-products svg {
+  height: auto;
+  width: clamp(17.5rem, 13.2908rem + 17.9592vw, 31.25rem);
+}
+
+
+
+.gl-product-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 80px;
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .gl-product-hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* ── PRODUCT GALLERY ── */
+.gl-product-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gl-product-gallery__main {
+  position: relative;
+  border-radius: var(--gl-radius);
+  overflow: hidden;
+  background: #f8f9fa;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gl-product-gallery__main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gl-product-gallery__placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-background-light), #f0f0f0);
+}
+
+.gl-product-gallery__badge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 2;
+}
+
+[dir="rtl"] .gl-product-gallery__badge {
+  left: auto;
+  right: 20px;
+}
+
+.gl-product-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 12px;
+}
+
+.gl-product-gallery__thumb {
+  appearance: none;
+  border: 2px solid transparent;
+  background: none;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;aspect-ratio: 1;
+  transition: all 0.2s ease;
+}
+
+.gl-product-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gl-product-gallery__thumb:hover,
+.gl-product-gallery__thumb--active {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ── PRODUCT INFO ── */
+.gl-product-info__title {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+  margin: 0 0 16px 0;
+  color: var(--text-color-light);
+  line-height: 1.2;
+}
+
+.gl-product-info__price-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.gl-price-current--lg {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.gl-price-original--lg {
+  font-size: 1.25rem;
+  color: rgba(0, 0, 0, 0.4);
+  text-decoration: line-through;
+}
+
+.gl-product-info__rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.gl-rating-link {
+  color: var(--text-color-light);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.gl-rating-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.gl-product-info__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--color-background-light);
+  border-radius: 8px;
+}
+
+.gl-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.gl-meta-label {
+  color: var(--text-color-light);
+}
+
+.gl-meta-value {
+  color: var(--text-color-light);
+  font-weight: 600;
+}
+
+.gl-product-stock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.gl-product-stock--in {
+  color: #10b981;
+}
+
+.gl-product-stock--out {
+  color: #ef4444;
+}
+
+.gl-product-info__excerpt {
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--text-color-light);
+  margin-bottom: 32px;
+}
+
+.gl-product-info__divider {
+  border: none;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 32px 0;
+}
+
+/* ── PRODUCT FORM (QTY & ADD TO CART) ── */
+.gl-product-form__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.gl-qty-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  height: 50px;
+  background: #fff;
+  width: fit-content;
+}
+
+.gl-qty-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-color-light);
+  width: 40px;
+  height: 100%;font-size: 1.25rem;
+  transition: color 0.2s ease;
+}
+
+.gl-qty-btn:hover {
+  color: var(--color-primary);
+}
+
+.gl-qty-input {
+  border: none;
+  background: transparent;
+  text-align: center;
+  width: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-color-light);
+  -moz-appearance: textfield;
+}
+
+.gl-qty-input::-webkit-outer-spin-button,
+.gl-qty-input::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.gl-product-add-btn {
+  flex: 1;
+  min-width: 200px;
+  font-size: 1.05rem;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.gl-product-wishlist-btn {
+  width: 50px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* ── SOCIAL SHARE ── */
+.gl-product-share {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gl-product-share__label {
+  font-weight: 600;
+  color: var(--text-color-light);
+}
+
+.gl-product-share__links {
+  display: flex;
+  gap: 12px;
+}
+
+.gl-product-share__links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-background-light);
+  color: var(--text-color-light);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.gl-product-share__links a:hover {
+  background: var(--color-primary);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ── PRODUCT TABS ── */
+.gl-product-tabs-section {
+  margin-top: 60px;
+}
+
+.gl-tabs-nav {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.gl-tabs-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.gl-tab-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 16px 24px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-color-light);transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.gl-tab-btn:hover {
+  color: var(--color-primary);
+}
+
+.gl-tab-btn--active {
+  color: var(--text-color-light);
+  border-bottom-color: var(--color-primary);
+}
+
+.gl-tab-panel {
+  padding: 40px 0;
+}
+
+.gl-prose {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-color-light);
+}
+
+.gl-prose h3 {
+  font-size: 1.25rem;
+  color: var(--text-color-light);
+  margin: 32px 0 16px;
+}
+
+/* ── SPECS TABLE ── */
+.gl-product-specs {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gl-product-specs tr {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.gl-product-specs th {
+  text-align: left;
+  padding: 16px 0;
+  width: 35%;
+  color: var(--text-color-light);
+  font-weight: 600;
+}
+
+[dir="rtl"] .gl-product-specs th {
+  text-align: right;
+}
+
+.gl-product-specs td {
+  padding: 16px 0;
+  color: var(--text-color-light);
+}
+
+/* ── REVIEWS ── */
+.gl-review-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 24px 0;
+}
+
+.gl-review-item:last-child {
+  border-bottom: none;
+}
+
+.gl-review-item__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.gl-review-item__author {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-color-light);
+  margin: 0;
+}
+
+.gl-review-item__text {
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--text-color-light);
+  margin: 0;
+}
+
+.gl-no-reviews {
+  color: var(--text-color-light);
+  font-style: italic;
+}
+
+
+
+/* ===================================================================
+   ANIMATIONS & PERFORMANCE
+   =================================================================== */
+
+.gl-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+.gl-animate-fade-up {
+  animation: gl-fade-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+@keyframes gl-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+.gl-page-loader,
+.gl-loader-bg-theme {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-background, #F8F6F0);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  z-index: 999999;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gl-loader-bg-transparent {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 999999;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gl-loader-bg-transparent .gl-food-loader {
+  color: #FFFFFF;
+}
+
+.gl-loader-bg-transparent .gl-spinner {
+  border-color: rgba(255, 255, 255, 0.2);
+  border-top-color: var(--color-primary, #00833E);
+}
+
+.gl-page-loader.gl-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gl-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 10px;
+}
+
+.gl-logo-wrap {
+  width: clamp(180px, 28vw, 360px);
+  max-width: 88vw;
+  height: clamp(90px, 16vw, 200px);
+  max-height: 40vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: gl-logo-pulse 1.8s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+.gl-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 24px color-mix(in srgb, var(--text-color, #1B1B1B) 12%, transparent));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Food & Table Reservation Loaders (Modern Taste Theme Style)
+   ═══════════════════════════════════════════════════════════ */
+.gl-food-loader {
+  position: relative;
+  width: clamp(88px, 11vw, 120px);
+  height: clamp(88px, 11vw, 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-color, #1B1B1B);
+  filter: drop-shadow(0 8px 22px color-mix(in srgb, var(--color-primary, #00833E) 22%, transparent));
+  position: relative;
+  z-index: 1;
+}
+
+.gl-food-loader svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 1. Cloche Loader (Modern Taste Theme) */
+.gl-cloche-loader {
+  flex-direction: column;
+}
+
+.gl-taste-dome {
+  transform-origin: 32px 42.5px;
+  animation: gl-taste-dome-reveal 1.4s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
+}
+
+@keyframes gl-taste-dome-reveal {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  28% {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.2deg);
+  }
+  72% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* Aroma Steam Motion */
+.gl-taste-steam-1 {
+  animation: gl-taste-steam-float 1.3s ease-in-out infinite;
+  transform-origin: 25px 8.5px;
+}
+
+.gl-taste-steam-2 {
+  animation: gl-taste-steam-float 1.3s ease-in-out infinite 0.22s;
+  transform-origin: 32px 6.5px;
+}
+
+.gl-taste-steam-3 {
+  animation: gl-taste-steam-float 1.3s ease-in-out infinite 0.44s;
+  transform-origin: 39px 8.5px;
+}
+
+@keyframes gl-taste-steam-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.85);
+  }
+  38% {
+    opacity: 0.95;
+  }
+  80%, 100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(1.12);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   Retro Theme Loaders: Vinyl Record & Cassette Tape
+   100% Theme Dynamic Colors (Primary, Secondary, Accent, Text)
+   ═══════════════════════════════════════════════════════════ */
+
+/* Loader Size Variations */
+.rt-loader-size-small .gl-loader-inner {
+  transform: scale(0.8);
+}
+
+.rt-loader-size-medium .gl-loader-inner {
+  transform: scale(1);
+}
+
+.rt-loader-size-large .gl-loader-inner {
+  transform: scale(1.25);
+}
+
+.rt-loader-size-special .gl-loader-inner {
+  transform: scale(1.38);
+}
+
+/* Loader Speed Variations */
+.rt-loader-speed-relaxed {
+  --rt-loader-spin-dur: 3.8s;
+  --rt-loader-pulse-dur: 1.5s;
+}
+
+.rt-loader-speed-normal {
+  --rt-loader-spin-dur: 2.2s;
+  --rt-loader-pulse-dur: 1s;
+}
+
+.rt-loader-speed-fast {
+  --rt-loader-spin-dur: 1.2s;
+  --rt-loader-pulse-dur: 0.65s;
+}
+
+/* 1. Retro Vinyl Record Player Loader */
+.rt-vinyl-loader {
+  position: relative;
+  width: clamp(120px, 15vw, 160px);
+  height: clamp(120px, 15vw, 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 28px color-mix(in srgb, var(--color-primary, #D54612) 24%, transparent));
+}
+
+.rt-vinyl-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rt-vinyl-disc {
+  transform-origin: 65px 75px;
+  animation: rt-vinyl-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+}
+
+@keyframes rt-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rt-vinyl-arm {
+  transform-origin: 106px 24px;
+  animation: rt-vinyl-arm-track 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes rt-vinyl-arm-track {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+/* Floating Musical Notes & Sparkles */
+.rt-note-1 {
+  animation: rt-music-float 2.2s ease-in-out infinite;
+  transform-origin: 22px 36px;
+}
+
+.rt-sparkle-1 {
+  animation: rt-sparkle-pulse 1.8s ease-in-out infinite 0.4s;
+  transform-origin: 118px 70px;
+}
+
+.rt-note-2 {
+  animation: rt-music-float 2.5s ease-in-out infinite 0.9s;
+  transform-origin: 20px 98px;
+}
+
+@keyframes rt-music-float {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  40% {
+    opacity: 1;
+  }
+  80%, 100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.15) rotate(12deg);
+  }
+}
+
+@keyframes rt-sparkle-pulse {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(45deg);
+  }
+}
+
+/* 2. Retro Cassette Tape Loader */
+.rt-cassette-loader {
+  position: relative;
+  width: clamp(140px, 17vw, 185px);
+  height: clamp(105px, 13vw, 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 14px 32px color-mix(in srgb, var(--color-primary, #D54612) 20%, transparent));
+}
+
+.rt-cassette-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rt-spool-left {
+  transform-origin: 53px 52px;
+  animation: rt-spool-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+}
+
+.rt-spool-right {
+  transform-origin: 97px 52px;
+  animation: rt-spool-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+}
+
+@keyframes rt-spool-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Cassette Equalizer Bouncing Bars */
+.rt-eq-bar {
+  transform-origin: bottom;
+  animation: rt-eq-bounce var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
+}
+
+.rt-eq-1 {
+  animation-delay: 0.1s;
+}
+
+.rt-eq-2 {
+  animation-delay: 0.35s;
+}
+
+.rt-eq-3 {
+  animation-delay: 0.2s;
+}
+
+.rt-eq-4 {
+  animation-delay: 0.45s;
+}
+
+.rt-eq-5 {
+  animation-delay: 0.15s;
+}
+
+@keyframes rt-eq-bounce {
+  0% {
+    transform: scaleY(0.4);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scaleY(1.35);
+    opacity: 1;
+  }
+}
+
+/* 3. Vintage Classic Retro Radio Loader (Flagship Theme Aesthetic) */
+.rt-radio-loader {
+  position: relative;
+  width: clamp(135px, 16vw, 180px);
+  height: clamp(105px, 13vw, 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 14px 32px color-mix(in srgb, var(--color-primary, #D54612) 22%, transparent));
+}
+
+.rt-radio-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Speaker Cone Bass Thumping Animation */
+.rt-radio-speaker-cone {
+  transform-origin: 51px 65px;
+  animation: rt-speaker-thump var(--rt-loader-pulse-dur, 1.1s) ease-in-out infinite;
+}
+
+@keyframes rt-speaker-thump {
+  0%, 100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.1);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+}
+
+/* Frequency Tuning Dial Needle Sweeping Back and Forth */
+.rt-radio-needle-group {
+  animation: rt-needle-sweep var(--rt-loader-spin-dur, 2.4s) ease-in-out infinite alternate;
+}
+
+@keyframes rt-needle-sweep {
+  0% {
+    transform: translateX(-8px);
+  }
+  30% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(18px);
+  }
+}
+
+/* Dial Needle Pip Glow */
+.rt-radio-needle-pip {
+  animation: rt-pip-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes rt-pip-pulse {
+  from {
+    filter: drop-shadow(0 0 1px var(--color-primary, #D54612));
+  }
+  to {
+    filter: drop-shadow(0 0 5px var(--color-primary, #D54612));
+  }
+}
+
+/* Radio Station Tuning Knobs Subtle Rotating */
+.rt-radio-knob-group.rt-knob-left {
+  transform-origin: 98px 83px;
+  animation: rt-knob-wiggle 3s ease-in-out infinite alternate;
+}
+
+.rt-radio-knob-group.rt-knob-right {
+  transform-origin: 120px 83px;
+  animation: rt-knob-tune var(--rt-loader-spin-dur, 2.4s) ease-in-out infinite alternate;
+}
+
+@keyframes rt-knob-wiggle {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(25deg);
+  }
+  100% {
+    transform: rotate(-15deg);
+  }
+}
+
+@keyframes rt-knob-tune {
+  0% {
+    transform: rotate(-30deg);
+  }
+  100% {
+    transform: rotate(45deg);
+  }
+}
+
+/* Antenna Broadcasting Waves */
+.rt-radio-wave {
+  transform-origin: 15.5px 6.5px;
+  animation: rt-radio-broadcast var(--rt-loader-pulse-dur, 1.4s) ease-out infinite;
+}
+
+.rt-wave-2 {
+  animation-delay: 0.45s;
+}
+
+@keyframes rt-radio-broadcast {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Qimmah Theme Loaders (Sunburst, Chevrons, Orbit, Bars, Logo)
+   ═══════════════════════════════════════════════════════════ */
+.qm-loader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qm-loader-sunburst-svg,
+.qm-loader-orbit-svg {
+  width: clamp(104px, 12vw, 132px);
+  height: clamp(104px, 12vw, 132px);
+  overflow: visible;
+}
+
+.qm-sunburst-star {
+  transform-origin: 60px 60px;
+  animation: qm-loader-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+}
+
+.qm-sunburst-ring {
+  transform-origin: 60px 60px;
+  animation: qm-loader-spin-rev calc(var(--rt-loader-spin-dur, 2.2s) * 1.8) linear infinite;
+}
+
+@keyframes qm-loader-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes qm-loader-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* 2. Launch Chevrons Loader */
+.qm-chevrons-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background-color: var(--color-background-card, #FFFFFF);
+  border: 1.5px solid var(--text-color, #171717);
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+}
+
+.qm-chevron-item {
+  opacity: 0.25;
+  transform: translateX(0) scale(0.92);
+  animation: qm-chevron-step var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
+}
+
+.qm-chevron-1 { animation-delay: 0s; }
+.qm-chevron-2 { animation-delay: 0.14s; }
+.qm-chevron-3 { animation-delay: 0.28s; }
+.qm-chevron-4 { animation-delay: 0.42s; }
+
+@keyframes qm-chevron-step {
+  0%, 100% {
+    opacity: 0.28;
+    transform: translateX(0) scale(0.92);
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(2px) scale(1.06);
+  }
+}
+
+/* 3. Creative Orbit Loader */
+.qm-orbit-track {
+  transform-origin: 60px 60px;
+  animation: qm-loader-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+}
+
+.qm-orbit-core {
+  transform-origin: 60px 60px;
+  animation: qm-core-pulse var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
+}
+
+@keyframes qm-core-pulse {
+  from { transform: scale(0.94); }
+  to { transform: scale(1.08); }
+}
+
+/* 4. Growth Pulse Bars Loader */
+.qm-bars-card {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  height: 84px;
+  padding: 16px 24px;
+  border-radius: 22px;
+  background-color: var(--color-background-card, #FFFFFF);
+  border: 1.5px solid var(--text-color, #171717);
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+}
+
+.qm-bar {
+  width: 14px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1.5px solid var(--text-color, #171717);
+  transform-origin: bottom center;
+  animation: qm-bar-wave var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
+}
+
+.qm-bar-1 { background-color: var(--color-primary, #FF6B55); animation-delay: 0s; }
+.qm-bar-2 { background-color: var(--color-discrimination, #F7D84B); animation-delay: 0.14s; }
+.qm-bar-3 { background-color: var(--color-secondary, #A58BFA); animation-delay: 0.28s; }
+.qm-bar-4 { background-color: var(--color-primary, #FF6B55); animation-delay: 0.42s; }
+
+@keyframes qm-bar-wave {
+  0%, 100% { transform: scaleY(0.38); }
+  50% { transform: scaleY(1); }
+}
+
+/* 5. Store Logo Qimmah Frame */
+.qm-loader-logo-card {
+  padding: 18px 28px;
+  border-radius: 24px;
+  background-color: var(--color-background-card, #FFFFFF);
+  border: 1.5px solid var(--text-color, #171717);
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+}
+
+/* Loading Text Badge (Qimmah Pill) */
+.rt-loader-text {
+  margin-top: 14px;
+  font-family: var(--font-heading, var(--font-body));
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 800;
+  color: var(--text-color, #171717);
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: rt-text-pulse 2s ease-in-out infinite;
+  background-color: var(--color-discrimination, #F7D84B);
+  padding: 6px 18px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--text-color, #171717);
+  box-shadow: 0 3px 0 var(--text-color, #171717);
+}
+
+.gl-loader-bg-transparent .rt-loader-text {
+  color: #ffffff;
+  background-color: rgba(15, 23, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@keyframes rt-text-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translateY(-2px);
+  }
+}
+
+.gl-spinner {
+  display: inline-block;
+  width: clamp(28px, 3.5vw, 36px);
+  height: clamp(28px, 3.5vw, 36px);
+  border: 2.5px solid color-mix(in srgb, var(--text-color, #1B1B1B) 10%, transparent);
+  border-top-color: var(--color-primary, #00833E);
+  border-radius: 50%;
+  animation: gl-spin 0.9s linear infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes gl-logo-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(0.93);
+  }
+}
+
+@keyframes gl-progress {
+  0% {
+    width: 0%;
+    opacity: 1;
+  }
+
+  70% {
+    width: 90%;
+    opacity: 1;
+  }
+
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes gl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Custom Swiper Arrow Button (Outline Style next to title) ── */
+.gl-swiper-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: transparent;
+  border: 1.5px solid var(--color-primary, #00833E);
+  color: var(--color-primary, #00833E);
+  transition: all 0.3s ease;}
+
+@media (max-width: 768px) {
+  .gl-swiper-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+}
+
+.gl-swiper-btn:hover {
+  background-color: var(--color-primary, #00833E);
+  color: var(--color-background-light, #ffffff);
+}
+
+.gl-swiper-btn.swiper-button-disabled {
+  opacity: 0.7;
+}
+
+/* Compare button active state: icon stays visible with proper stroke, cancel line is displayed */
+[data-gl-action="compare-toggle"] .compare-cancel-line {
+  display: none;
+}
+
+[data-gl-action="compare-toggle"][aria-pressed="true"] {
+  background: var(--color-background-light, #ffffff);
+  border-color: var(--color-secondary, #FD9D3E);
+  color: var(--color-secondary, #FD9D3E);
+}
+
+[data-gl-action="compare-toggle"][aria-pressed="true"] svg {
+  stroke: currentColor;
+  color: inherit;
+  fill: none;
+}
+
+[data-gl-action="compare-toggle"][aria-pressed="true"] svg path,
+[data-gl-action="compare-toggle"][aria-pressed="true"] svg line {
+  stroke: currentColor;
+}
+
+[data-gl-action="compare-toggle"][aria-pressed="true"] .compare-cancel-line {
+  display: block;
+  stroke: currentColor;
+}
+
+/* ── Toast Notifications (Theme Style) ── */
+.gl-toast-stack {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  width: calc(100% - 32px);
+  pointer-events: none;
+}
+
+[dir="rtl"] .gl-toast-stack,
+html[lang="ar"] .gl-toast-stack {
+  right: auto;
+  left: 24px;
+}
+
+.gl-toast {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px 16px 18px;
+  border-radius: 12px;
+  background-color: var(--color-background-light, #ffffff);
+  border: 1px solid var(--gl-border, rgba(27, 27, 27, 0.08));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  color: var(--text-color, #1B1B1B);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gl-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gl-toast.is-hiding {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.gl-toast-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Success - Conventional Green */
+.gl-toast-success {
+  border-color: rgba(22, 163, 74, 0.22);
+}
+.gl-toast-success .gl-toast-icon {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+.gl-toast-success .gl-toast-progress {
+  background-color: #16a34a;
+}
+
+/* Error - Conventional Red */
+.gl-toast-error {
+  border-color: rgba(220, 38, 38, 0.22);
+}
+.gl-toast-error .gl-toast-icon {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+.gl-toast-error .gl-toast-progress {
+  background-color: #dc2626;
+}
+
+/* Warning - Conventional Amber */
+.gl-toast-warning {
+  border-color: rgba(217, 119, 6, 0.25);
+}
+.gl-toast-warning .gl-toast-icon {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+.gl-toast-warning .gl-toast-progress {
+  background-color: #d97706;
+}
+
+/* Info - Conventional Blue */
+.gl-toast-info {
+  border-color: rgba(37, 99, 235, 0.22);
+}
+.gl-toast-info .gl-toast-icon {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+.gl-toast-info .gl-toast-progress {
+  background-color: #2563eb;
+}
+
+.gl-toast-content {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-color, #1B1B1B);
+  word-break: break-word;
+}
+
+.gl-toast-close {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  margin-inline-start: 4px;
+  color: #9ca3af;display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gl-toast-close:hover {
+  color: var(--text-color, #1B1B1B);
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Progress bar */
+.gl-toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform-origin: left center;
+  animation: glToastProgress 4000ms linear forwards;
+}
+
+[dir="rtl"] .gl-toast-progress,
+html[lang="ar"] .gl-toast-progress {
+  transform-origin: right center;
+}
+
+@keyframes glToastProgress {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .gl-toast-stack {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+    width: auto;
+  }
+}
+
+body :is( .gs-price, .gs-price *, .gs-pdp-price, .gs-pdp-price *, .gs-collection-card__price, .gs-category-price-range, .gs-category-price-range *, .gl-product-info-price, .gl-product-info-price *, .gl-product-card-price, .gl-product-card-price *, .gl-quick-view-price, .gl-quick-view-price *, .gl-spotlight-product-price, .gl-spotlight-product-price *, .price-cart, [class*='price'], [class*='Price'], .final-price, .regular-price, .price-label){
+  font-family: inherit !important;
+}
+
+/* Dynamic utilities for GoSharry price payloads */
+.line-through {
+  text-decoration: line-through !important;
+}
+
+.text-zinc-500 {
+  color: #71717a !important;
+}

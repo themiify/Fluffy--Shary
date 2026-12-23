@@ -1,0 +1,21 @@
+{% assign child_num = index | default: 1 %}
+{% if child_num < 10 %}
+  {% assign child_num_str = '0' | append: child_num %}
+{% else %}
+  {% assign child_num_str = child_num %}
+{% endif %}
+
+<article class="sc-detail-child">
+  <span class="sc-detail-child__num">{{ child_num_str }}</span>
+  {% if child.image != blank %}
+    <div class="sc-detail-child__media">
+      <img src="{{ child.image }}" alt="{{ child.title | escape }}" loading="lazy">
+    </div>
+  {% endif %}
+  {% if child.title != blank %}
+    <h3 class="sc-detail-child__title">{{ child.title }}</h3>
+  {% endif %}
+  {% if child.description != blank %}
+    <div class="sc-detail-child__desc service-catalog-richtext">{{ child.description }}</div>
+  {% endif %}
+</article>

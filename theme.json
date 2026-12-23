@@ -1,0 +1,2974 @@
+{
+  "name": "Fluffy",
+  "slug": "fluffy",
+  "version": "1.0.0",
+  "description": "A modern GoSharry storefront theme with smooth animations, RTL support, and bilingual Arabic/English design.",
+  "author": "GoSharry",
+  "supports_rtl": true,
+  "demo_data": true,
+  "plugin_hooks": [
+    "storefront.head.after",
+    "storefront.body.after",
+    "storefront.content.before",
+    "storefront.content.after",
+    "storefront.footer.before",
+    "storefront.product.detail.after",
+    "storefront.cart.summary.after"
+  ],
+  "page_types": [
+    "home",
+    "product",
+    "category",
+    "search",
+    "cart",
+    "services",
+    "service",
+    "service-portfolio",
+    "service-portfolio-item",
+    "team",
+    "team-member",
+    "contact-us",
+    "about-us",
+    "cms",
+    "custom",
+    "404"
+  ],
+  "layout_slots": [
+    "header",
+    "footer"
+  ],
+  "settings": [
+    {
+      "name": "Colors",
+      "settings": [
+        {
+          "type": "select",
+          "id": "background_type",
+          "label": "Background Type",
+          "label_ar": "نوع الخلفية",
+          "default": "image",
+          "options": [
+            {
+              "value": "image",
+              "label": "Image / Pattern",
+              "label_ar": "صورة / نقش (مع لون الأساس)"
+            },
+            {
+              "value": "color",
+              "label": "Solid Color",
+              "label_ar": "لون ثابت فقط (بدون نقش)"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background Color",
+          "label_ar": "لون الخلفية الأساسي",
+          "default": "#F8F6F0",
+          "info": "اللون الأساسي لخلفية المتجر (يظهر كلون موحد، أو كأساس تحت النقش كما في تصميم Figma)"
+        },
+        {
+          "type": "image",
+          "id": "background_image",
+          "label": "Background Image / Pattern",
+          "label_ar": "صورة / نقش الخلفية",
+          "default": "",
+          "info": "صورة أو نقش يظهر فوق لون الخلفية الأساسي",
+          "visible_if": "{{ section.settings.background_type == 'image' }}"
+        },
+        {
+          "type": "range",
+          "id": "background_image_opacity",
+          "label": "Pattern Opacity (%)",
+          "label_ar": "شفافية النقش (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 5,
+          "unit": "%",
+          "info": "نسبة شفافية النقش فوق لون الخلفية الأساسي (في تصميم Figma القيمة هي 5% بالظبط للوصول لنفس درجة الهوم بيدج)",
+          "visible_if": "{{ section.settings.background_type == 'image' }}"
+        },
+        {
+          "type": "select",
+          "id": "background_blend_mode",
+          "label": "Pattern Blend Mode",
+          "label_ar": "نمط دمج النقش مع لون الخلفية",
+          "default": "normal",
+          "info": "اختر نمط دمج الألوان (Normal هو النمط الأصلي في Figma)",
+          "visible_if": "{{ section.settings.background_type == 'image' }}",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal (شفافية طبيعية ناعمة - كود Figma الأصلي)"
+            },
+            {
+              "value": "multiply",
+              "label": "Multiply (مضاعفة لدمج الخطوط الملونة مع اللون الكريمي)"
+            },
+            {
+              "value": "soft-light",
+              "label": "Soft Light (إضاءة ناعمة كلاسيكية)"
+            },
+            {
+              "value": "overlay",
+              "label": "Overlay (تراكب لوني بارز)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "background_image_style",
+          "label": "Background Image Style",
+          "label_ar": "نمط تكرار صورة الخلفية",
+          "default": "repeat",
+          "visible_if": "{{ section.settings.background_type == 'image' }}",
+          "options": [
+            {
+              "value": "repeat",
+              "label": "تكرار النقش (Repeat Pattern)"
+            },
+            {
+              "value": "cover",
+              "label": "ملء الشاشة ممتد (Cover Full Screen)"
+            },
+            {
+              "value": "fixed",
+              "label": "تكرار ثابت عند التمرير (Fixed Pattern)"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "primary_color",
+          "label": "Primary Color",
+          "label_ar": "لون الثيم الأساسي",
+          "default": "#FED102"
+        },
+        {
+          "type": "color",
+          "id": "secondary_color",
+          "label": "Secondary Color",
+          "label_ar": "لون الثيم الثانوي",
+          "default": "#052846"
+        },
+        {
+          "type": "color",
+          "id": "discrimination",
+          "label": "Discrimination",
+          "label_ar": "التمييز",
+          "default": "#0E4674"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "label_ar": "لون النص",
+          "default": "#090A0C"
+        },
+        {
+          "type": "color",
+          "id": "text_secondary",
+          "label": "Secondary Text Color",
+          "label_ar": "لون النص الثانوي",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "name": "Typography",
+      "settings": [
+        {
+          "type": "select",
+          "id": "body_font",
+          "label": "Body Font",
+          "label_ar": "خط النص",
+          "default": "Tajawal",
+          "options": [
+            {
+              "value": "Baloo Bhaijaan 2",
+              "label": "Baloo Bhaijaan 2 (بالو بهيجان - دائري ومرح)"
+            },
+            {
+              "value": "Cairo",
+              "label": "Cairo (القاهرة - هندسي عصري)"
+            },
+            {
+              "value": "Tajawal",
+              "label": "Tajawal (تجوال - ناعم وحديث)"
+            },
+            {
+              "value": "Almarai",
+              "label": "Almarai (المراعي - احترافي ومميز)"
+            },
+            {
+              "value": "Alexandria",
+              "label": "Alexandria (الإسكندرية - أنيق وعصري)"
+            },
+            {
+              "value": "Readex Pro",
+              "label": "Readex Pro (ريدكس برو - تقني متطور)"
+            },
+            {
+              "value": "IBM Plex Sans Arabic",
+              "label": "IBM Plex Sans Arabic (آي بي إم بليكس)"
+            },
+            {
+              "value": "Noto Sans Arabic",
+              "label": "Noto Sans Arabic (نوتو سانس - عالمي واضح)"
+            },
+            {
+              "value": "Noto Kufi Arabic",
+              "label": "Noto Kufi Arabic (نوتو كوفي - كوفي عصري)"
+            },
+            {
+              "value": "Noto Naskh Arabic",
+              "label": "Noto Naskh Arabic (نوتو نسخ - كلاسيكي راقي)"
+            },
+            {
+              "value": "El Messiri",
+              "label": "El Messiri (المسيري - جذاب وفخم)"
+            },
+            {
+              "value": "Marhey",
+              "label": "Marhey (مرحي - حيوي ودود)"
+            },
+            {
+              "value": "Changa",
+              "label": "Changa (شانغا - بارز وقوي)"
+            },
+            {
+              "value": "Amiri",
+              "label": "Amiri (أميري - نسخ تراثي فاخر)"
+            },
+            {
+              "value": "Rubik",
+              "label": "Rubik (روبيك - هندسي انسيابي)"
+            },
+            {
+              "value": "Zain",
+              "label": "Zain (زين - انسيابي وحديث)"
+            },
+            {
+              "value": "Harmattan",
+              "label": "Harmattan (هرمطان - ناعم ومريح)"
+            },
+            {
+              "value": "Reem Kufi",
+              "label": "Reem Kufi (ريم كوفي - كوفي مميز)"
+            },
+            {
+              "value": "Aref Ruqaa",
+              "label": "Aref Ruqaa (عارف رقعة - خط رقعة فني)"
+            },
+            {
+              "value": "Lalezar",
+              "label": "Lalezar (لاليزار - عريض للعناوين)"
+            },
+            {
+              "value": "Mada",
+              "label": "Mada (مدى - مضغوط وعصري)"
+            },
+            {
+              "value": "Lateef",
+              "label": "Lateef (لطيف - رشيق وتقليدي)"
+            },
+            {
+              "value": "Kufam",
+              "label": "Kufam (كوفام - كوفي هندسي متقن)"
+            },
+            {
+              "value": "Scheherazade New",
+              "label": "Scheherazade New (شهرزاد - نسخ تقليدي)"
+            },
+            {
+              "value": "Katibeh",
+              "label": "Katibeh (كتيبة - عناوين وتراث)"
+            },
+            {
+              "value": "Plus Jakarta Sans",
+              "label": "Plus Jakarta Sans (إنجليزي - مودرن)"
+            },
+            {
+              "value": "Inter",
+              "label": "Inter (إنجليزي - واجهات نظيفة)"
+            },
+            {
+              "value": "Outfit",
+              "label": "Outfit (إنجليزي - هندسي أنيق)"
+            },
+            {
+              "value": "Poppins",
+              "label": "Poppins (إنجليزي - بوبينز دائري)"
+            },
+            {
+              "value": "Manrope",
+              "label": "Manrope (إنجليزي - مانروب عصري)"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "base_font_size",
+          "label": "Base Font Size",
+          "label_ar": "حجم الخط الأساسي",
+          "default": 16,
+          "min": 12,
+          "max": 22,
+          "step": 1,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "name": "Layout",
+      "settings": [
+        {
+          "type": "select",
+          "id": "container_width",
+          "label": "Container Width",
+          "label_ar": "عرض المحتوى (الحاوية)",
+          "default": "1280",
+          "options": [
+            {
+              "value": "1024",
+              "label": "Compact (1024px)",
+              "label_ar": "مدمج (1024 بكسل)"
+            },
+            {
+              "value": "1140",
+              "label": "Narrow (1140px)",
+              "label_ar": "ضيق (1140 بكسل)"
+            },
+            {
+              "value": "1200",
+              "label": "Medium (1200px)",
+              "label_ar": "متوسط (1200 بكسل)"
+            },
+            {
+              "value": "1280",
+              "label": "Standard (1280px)",
+              "label_ar": "قياسي (1280 بكسل)"
+            },
+            {
+              "value": "1366",
+              "label": "Laptop Wide (1366px)",
+              "label_ar": "عريض للحواسيب (1366 بكسل)"
+            },
+            {
+              "value": "1440",
+              "label": "Wide (1440px)",
+              "label_ar": "عريض (1440 بكسل)"
+            },
+            {
+              "value": "1536",
+              "label": "Extra Wide (1536px)",
+              "label_ar": "عريض جداً (1536 بكسل)"
+            },
+            {
+              "value": "1600",
+              "label": "Spacious (1600px)",
+              "label_ar": "رحب (1600 بكسل)"
+            },
+            {
+              "value": "1920",
+              "label": "Full Screen (1920px)",
+              "label_ar": "شاشة كاملة (1920 بكسل)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appearance",
+      "settings": [
+        {
+          "type": "image",
+          "id": "store_logo",
+          "label": "Store Logo (Default)",
+          "label_ar": "شعار المتجر (الافتراضي)",
+          "default": "https://azzrk.dev.gosharry.com/api/theme/media/121/serve?variant=full&token=YDEt0YCkeWin5xmQhJNXOqTsTPDDxnzF"
+        },
+        {
+          "type": "image",
+          "id": "store_logo_en",
+          "label": "Store Logo (English)",
+          "label_ar": "شعار المتجر (بالانجليزية)",
+          "default": ""
+        },
+        {
+          "type": "image",
+          "id": "store_logo_ar",
+          "label": "Store Logo (Arabic)",
+          "label_ar": "شعار المتجر (بالعربية)",
+          "default": ""
+        },
+        {
+          "type": "select",
+          "id": "loader_style",
+          "label": "Page Loader Style",
+          "label_ar": "شكل مؤشر التحميل",
+          "default": "sunburst",
+          "options": [
+            {
+              "value": "sunburst",
+              "label": "Fluffy Sunburst (نجمة فلافي الدوارة)"
+            },
+            {
+              "value": "chevrons",
+              "label": "Launch Chevrons (أسهم الانطلاق)"
+            },
+            {
+              "value": "orbit",
+              "label": "Creative Orbit (مدار الإبداع)"
+            },
+            {
+              "value": "bars",
+              "label": "Growth Pulse (أعمدة النمو)"
+            },
+            {
+              "value": "logo",
+              "label": "Store Logo (شعار المتجر)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "loader_bg_style",
+          "label": "Loader Background Style",
+          "label_ar": "خلفية مؤشر التحميل",
+          "default": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": "Theme Background (خلفية القالب)"
+            },
+            {
+              "value": "transparent",
+              "label": "Transparent Blur (خلفية شفافة مموهة)"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "loader_show_text",
+          "label": "Show Loading Text",
+          "label_ar": "إظهار نص التحميل",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "loader_text_ar",
+          "label": "Loading Text (Arabic)",
+          "label_ar": "نص التحميل (بالعربية)",
+          "default": "جاري التحميل...",
+          "visible_if": "{{ section.settings.loader_show_text == true }}"
+        },
+        {
+          "type": "text",
+          "id": "loader_text_en",
+          "label": "Loading Text (English)",
+          "label_ar": "نص التحميل (بالانجليزية)",
+          "default": "Loading...",
+          "visible_if": "{{ section.settings.loader_show_text == true }}"
+        },
+        {
+          "type": "select",
+          "id": "loader_speed",
+          "label": "Animation Speed",
+          "label_ar": "سرعة الحركة",
+          "default": "normal",
+          "options": [
+            {
+              "value": "relaxed",
+              "label": "Relaxed (هادئ)"
+            },
+            {
+              "value": "normal",
+              "label": "Normal (عادي)"
+            },
+            {
+              "value": "fast",
+              "label": "Energetic (سريع)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "loader_size",
+          "label": "Loader Size",
+          "label_ar": "حجم المؤشر",
+          "default": "medium",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small (صغير)"
+            },
+            {
+              "value": "medium",
+              "label": "Medium (متوسط)"
+            },
+            {
+              "value": "large",
+              "label": "Large (كبير)"
+            },
+            {
+              "value": "special",
+              "label": "Fluffy Hero (حجم خاص مميز للثيم)"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "store_name",
+          "label": "Store Name",
+          "default": "Fluffy"
+        },
+        {
+          "type": "text",
+          "id": "store_name_ar",
+          "label": "Store Name (Arabic)",
+          "default": "فلافي"
+        },
+        {
+          "type": "text",
+          "id": "store_tagline",
+          "label": "Tagline",
+          "default": "We specialize in providing the finest beauty, skincare, and haircare products, with meticulous care and high quality to suit all needs."
+        },
+        {
+          "type": "text",
+          "id": "store_tagline_ar",
+          "label": "Tagline (Arabic)",
+          "default": "متخصصون في تقديم أفضل منتجات التجميل والعناية بالبشرة والشعر، بعناية فائقة وجودة عالية تناسب جميع الاحتياجات"
+        },
+        {
+          "type": "checkbox",
+          "id": "popup_enabled",
+          "label": "Show Promo Popup",
+          "label_ar": "إظهار النافذة المنبثقة الترحيبية",
+          "default": false
+        },
+        {
+          "type": "image",
+          "id": "popup_image",
+          "label": "Popup Image",
+          "label_ar": "صورة النافذة المنبثقة",
+          "default": "",
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "number",
+          "id": "popup_image_size",
+          "label": "Popup Image Max Height (px)",
+          "label_ar": "أقصى ارتفاع لصورة النافذة (بكسل)",
+          "default": 210,
+          "min": 80,
+          "max": 360,
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "text",
+          "id": "popup_title_ar",
+          "label": "Popup Title (Arabic)",
+          "label_ar": "عنوان النافذة (بالعربية)",
+          "default": "عرض خاص لفترة محدودة!",
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "text",
+          "id": "popup_title_en",
+          "label": "Popup Title (English)",
+          "label_ar": "عنوان النافذة (بالإنجليزية)",
+          "default": "Special Limited-Time Offer!",
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "popup_description_ar",
+          "label": "Popup Description (Arabic)",
+          "label_ar": "وصف النافذة (بالعربية)",
+          "default": "استمتع بخصومات حصرية على تشكيلتنا الكلاسيكية المختارة.",
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "popup_description_en",
+          "label": "Popup Description (English)",
+          "label_ar": "وصف النافذة (بالإنجليزية)",
+          "default": "Enjoy exclusive discounts on our curated Fluffy collection.",
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "popup_show_button",
+          "label": "Show Popup Button",
+          "label_ar": "إظهار زر النافذة المنبثقة",
+          "default": true,
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "text",
+          "id": "popup_button_text_ar",
+          "label": "Popup Button Text (Arabic)",
+          "label_ar": "نص زر النافذة (بالعربية)",
+          "default": "تسوق الآن",
+          "visible_if": "{{ section.settings.popup_enabled == true and section.settings.popup_show_button == true }}"
+        },
+        {
+          "type": "text",
+          "id": "popup_button_text_en",
+          "label": "Popup Button Text (English)",
+          "label_ar": "نص زر النافذة (بالإنجليزية)",
+          "default": "Shop Now",
+          "visible_if": "{{ section.settings.popup_enabled == true and section.settings.popup_show_button == true }}"
+        },
+        {
+          "type": "text",
+          "id": "popup_button_url",
+          "label": "Popup Button Link URL",
+          "label_ar": "رابط زر النافذة",
+          "default": "/collections/all",
+          "visible_if": "{{ section.settings.popup_enabled == true and section.settings.popup_show_button == true }}"
+        },
+        {
+          "type": "number",
+          "id": "popup_delay",
+          "label": "Popup Delay (seconds)",
+          "label_ar": "تأخير الظهور (ثانية)",
+          "default": 2,
+          "min": 0,
+          "max": 30,
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "popup_show_once",
+          "label": "Show Once Per Session",
+          "label_ar": "إظهار مرة واحدة في الجلسة",
+          "default": true,
+          "visible_if": "{{ section.settings.popup_enabled == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_scroll_to_top",
+          "label": "Show Scroll to Top Button",
+          "label_ar": "إظهار زر الصعود للأعلى",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "Social Media",
+      "settings": [
+        {
+          "type": "url",
+          "id": "social_instagram",
+          "label": "Instagram URL",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "social_facebook",
+          "label": "Facebook URL",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "social_twitter",
+          "label": "X (Twitter) URL",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "social_tiktok",
+          "label": "TikTok URL",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "social_snapchat",
+          "label": "Snapchat URL",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "social_youtube",
+          "label": "YouTube URL",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "Apps",
+      "name_ar": "التطبيقات",
+      "settings": [
+        {
+          "type": "url",
+          "id": "app_apple_store",
+          "label": "App Store",
+          "label_ar": "رابط تطبيق App Store",
+          "info": "Full link to your app page",
+          "info_ar": "رابط صفحة التطبيق على المتجر (https://…)",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "app_google_play",
+          "label": "Google Play",
+          "label_ar": "رابط تطبيق Google Play",
+          "info": "Full link to your app page",
+          "info_ar": "رابط صفحة التطبيق على المتجر (https://…)",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "app_huawei_gallery",
+          "label": "AppGallery",
+          "label_ar": "رابط تطبيق AppGallery",
+          "info": "Full link to your app page",
+          "info_ar": "رابط صفحة التطبيق على المتجر (https://…)",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "Store Info",
+      "settings": [
+        {
+          "type": "text",
+          "id": "store_address",
+          "label": "Store Address",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "store_phone",
+          "label": "Phone Number",
+          "default": "01062751570"
+        },
+        {
+          "type": "text",
+          "id": "store_email",
+          "label": "Email Address",
+          "default": "admin@sharry.com"
+        }
+      ]
+    },
+    {
+      "name": "Product Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "product_image_fit",
+          "label": "Product Image Fit",
+          "label_ar": "طريقة ملائمة صورة المنتج",
+          "default": "cover",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Cover (تغطية)",
+              "label_ar": "تغطية (Cover)"
+            },
+            {
+              "value": "contain",
+              "label": "Contain (احتواء)",
+              "label_ar": "احتواء (Contain)"
+            },
+            {
+              "value": "fill",
+              "label": "Fill (ملء)",
+              "label_ar": "ملء (Fill)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "product_card_bg_style",
+          "label": "Product Card Background Style",
+          "label_ar": "نمط خلفية بطاقة المنتج",
+          "default": "partial",
+          "options": [
+            {
+              "value": "partial",
+              "label": "60% Height (Expands on Hover)",
+              "label_ar": "خلفية 60% (تتوسع عند التمرير)"
+            },
+            {
+              "value": "full",
+              "label": "Full Background (100%)",
+              "label_ar": "خلفية كاملة (100%)"
+            },
+            {
+              "value": "none",
+              "label": "None / Transparent",
+              "label_ar": "بدون خلفية (شفافة)"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_view",
+          "label": "Show Quick View Button",
+          "label_ar": "إظهار زر العرض السريع",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_add",
+          "label": "Show Quick Add Button",
+          "label_ar": "إظهار زر الإضافة للسلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show Wishlist Button",
+          "label_ar": "إظهار زر المفضلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_compare",
+          "label": "Show Compare Button",
+          "label_ar": "إظهار زر المقارنة",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "css_tokens": {
+    "--color-background-subtle": "#FFFFFF",
+    "--color-background-card": "#FFFFFF",
+    "--gl-surface-subtle": "#FFFFFF",
+    "--gl-bg-alt": "#FFFFFF",
+    "--gl-border": "rgba(27, 27, 27, 0.1)",
+    "--gl-text-muted": "#555555",
+    "--gl-text-light": "#555555",
+    "--gl-radius-sm": "8px",
+    "--gl-radius-lg": "20px",
+    "--gl-radius-full": "99px"
+  },
+  "sections": [
+    {
+      "slug": "header",
+      "name": {
+        "en": "Header - Fluffy",
+        "ar": "الرأس - فلافي"
+      },
+      "category": "navigation",
+      "template": "sections/header.liquid",
+      "sort_order": 1,
+      "page_types": [
+        "custom"
+      ],
+      "reusable": false,
+      "settings": [
+        {
+          "type": "image",
+          "id": "logo",
+          "label": "Store Logo (Default)",
+          "label_ar": "شعار المتجر (الافتراضي)"
+        },
+        {
+          "type": "image",
+          "id": "logo_en",
+          "label": "Store Logo (English)",
+          "label_ar": "شعار المتجر (بالانجليزية)"
+        },
+        {
+          "type": "image",
+          "id": "logo_ar",
+          "label": "Store Logo (Arabic)",
+          "label_ar": "شعار المتجر (بالعربية)"
+        },
+        {
+          "type": "number",
+          "id": "logo_size_desktop",
+          "label": "Logo Height on Desktop (px)",
+          "label_ar": "ارتفاع الشعار على الكمبيوتر (بكسل)",
+          "default": 64,
+          "min": 20,
+          "max": 200
+        },
+        {
+          "type": "number",
+          "id": "logo_size_mobile",
+          "label": "Logo Height on Mobile (px)",
+          "label_ar": "ارتفاع الشعار على الجوال (بكسل)",
+          "default": 48,
+          "min": 20,
+          "max": 150
+        },
+        {
+          "type": "checkbox",
+          "id": "use_custom_colors",
+          "label": "Use Custom Colors",
+          "label_ar": "استخدام ألوان مخصصة",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "header_bg",
+          "label": "Desktop Header Background",
+          "label_ar": "خلفية الهيدر للكمبيوتر",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "mobile_header_bg",
+          "label": "Mobile Header Background",
+          "label_ar": "خلفية الهيدر للجوال",
+          "default": "#FFF9DD"
+        },
+        {
+          "type": "color",
+          "id": "header_text_color",
+          "label": "Header Text Color",
+          "label_ar": "لون نصوص الهيدر",
+          "default": "#160803"
+        },
+        {
+          "type": "color",
+          "id": "header_border_color",
+          "label": "Header Top & Bottom Border Color",
+          "label_ar": "لون حدود الهيدر العلوية والسفلية",
+          "default": "#160803"
+        },
+        {
+          "type": "number",
+          "id": "header_border_width",
+          "label": "Header Top & Bottom Border Width (px)",
+          "label_ar": "سمك حدود الهيدر العلوية والسفلية (بكسل)",
+          "default": 2,
+          "min": 0,
+          "max": 10
+        },
+        {
+          "type": "color",
+          "id": "header_icon_color",
+          "label": "Header Icons & Border Color",
+          "label_ar": "لون الأيقونات وإطارها",
+          "default": "#D54612"
+        },
+        {
+          "type": "select",
+          "id": "header_icon_radius",
+          "label": "Header Icons Corner Radius",
+          "label_ar": "استدارة حواف أزرار الأيقونات",
+          "default": "8px",
+          "options": [
+            {
+              "value": "8px",
+              "label": "Rounded Square (8px)"
+            },
+            {
+              "value": "6px",
+              "label": "Small (6px)"
+            },
+            {
+              "value": "14px",
+              "label": "Medium (14px)"
+            },
+            {
+              "value": "50%",
+              "label": "Circle (50%)"
+            },
+            {
+              "value": "0px",
+              "label": "Square (0px)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "header_style",
+          "label": "Header Style",
+          "label_ar": "نمط الهيدر",
+          "default": "solid",
+          "options": [
+            {
+              "value": "solid",
+              "label": "Solid"
+            },
+            {
+              "value": "transparent",
+              "label": "Transparent (overlay hero)"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "sticky",
+          "label": "Sticky Header",
+          "label_ar": "تثبيت الهيدر عند التمرير",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "search_enabled",
+          "label": "Show Search Bar & Icon",
+          "label_ar": "إظهار شريط وأيقونة البحث",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "search_placeholder_ar",
+          "label": "Search Placeholder (Arabic)",
+          "label_ar": "نص حقل البحث (بالعربية)",
+          "default": "إبحث"
+        },
+        {
+          "type": "text",
+          "id": "search_placeholder_en",
+          "label": "Search Placeholder (English)",
+          "label_ar": "نص حقل البحث (بالإنجليزية)",
+          "default": "Search"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_lang",
+          "label": "Show Language Switcher Icon",
+          "label_ar": "إظهار أيقونة تغيير اللغة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "cart_enabled",
+          "label": "Show Cart Icon",
+          "label_ar": "إظهار أيقونة السلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "popup_cart_enabled",
+          "label": "Enable Popup Cart",
+          "label_ar": "تفعيل السلة المنبثقة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_fav",
+          "label": "Show Favorite Icon",
+          "label_ar": "إظهار أيقونة المفضلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_user",
+          "label": "Show User Account Icon",
+          "label_ar": "إظهار أيقونة الحساب",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_mobile_bottom_bar",
+          "label": "Show Mobile Bottom Navigation Bar",
+          "label_ar": "إظهار شريط التنقل السفلي للجوال",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_mobile_header_actions",
+          "label": "Show Action Icons in Mobile Header",
+          "label_ar": "إظهار أيقونات البحث والسلة والحساب في هيدر الجوال",
+          "info": "Hide to keep only the logo and side menu button in the mobile top header when the bottom bar is active, or enable to show both.",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "mobile_bottom_bar_bg",
+          "label": "Mobile Bottom Bar Background",
+          "label_ar": "لون خلفية شريط التنقل السفلي",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "mobile_bottom_bar_icon_color",
+          "label": "Mobile Bottom Bar Icons & Text Color",
+          "label_ar": "لون أيقونات ونصوص شريط التنقل السفلي",
+          "default": "#484441"
+        },
+        {
+          "type": "color",
+          "id": "mobile_bottom_bar_active_color",
+          "label": "Mobile Bottom Bar Active Color",
+          "label_ar": "لون الأيقونة النشطة في شريط التنقل السفلي",
+          "default": "#D54612"
+        },
+        {
+          "type": "text",
+          "id": "drawer_title_ar",
+          "label": "Side Menu Title (Arabic)",
+          "label_ar": "عنوان القائمة الجانبية (بالعربية)",
+          "default": "القائمة"
+        },
+        {
+          "type": "text",
+          "id": "drawer_title_en",
+          "label": "Side Menu Title (English)",
+          "label_ar": "عنوان القائمة الجانبية (بالإنجليزية)",
+          "default": "Menu"
+        },
+        {
+          "type": "color",
+          "id": "drawer_bg",
+          "label": "Side Menu Background",
+          "label_ar": "خلفية القائمة الجانبية",
+          "default": "#FFF9DD"
+        },
+        {
+          "type": "color",
+          "id": "drawer_text_color",
+          "label": "Side Menu Text Color",
+          "label_ar": "لون نصوص القائمة الجانبية",
+          "default": "#160803"
+        },
+        {
+          "type": "color",
+          "id": "drawer_divider_color",
+          "label": "Side Menu Divider Color",
+          "label_ar": "لون الفواصل في القائمة الجانبية",
+          "default": "#F2BAA6"
+        },
+        {
+          "type": "checkbox",
+          "id": "drawer_show_logo",
+          "label": "Show Logo in Side Menu",
+          "label_ar": "إظهار الشعار داخل القائمة الجانبية",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "drawer_show_actions",
+          "label": "Show Action Icons in Side Menu",
+          "label_ar": "إظهار أيقونات الاختصارات داخل القائمة الجانبية",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_ribbon",
+          "label": "Show Promotional Ribbon",
+          "label_ar": "إظهار شريط الإعلانات الترويجي",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "ribbon_bg",
+          "label": "Ribbon Background Color",
+          "label_ar": "لون خلفية الشريط",
+          "default": "#529385"
+        },
+        {
+          "type": "color",
+          "id": "ribbon_text_color",
+          "label": "Ribbon Text Color",
+          "label_ar": "لون نص الشريط",
+          "default": "#ffffff"
+        },
+        {
+          "type": "number",
+          "id": "ribbon_autoplay_speed",
+          "label": "Marquee Speed (seconds)",
+          "label_ar": "سرعة الحركة (ثانية)",
+          "default": 28,
+          "min": 10,
+          "max": 60
+        },
+        {
+          "type": "text",
+          "id": "ribbon_msg_1_ar",
+          "label": "Promotion 1 (Arabic)",
+          "label_ar": "الرسالة الأولى (بالعربية)",
+          "default": "خصم50%"
+        },
+        {
+          "type": "text",
+          "id": "ribbon_msg_1_en",
+          "label": "Promotion 1 (English)",
+          "label_ar": "الرسالة الأولى (بالإنجليزية)",
+          "default": "50% OFF"
+        },
+        {
+          "type": "text",
+          "id": "ribbon_msg_2_ar",
+          "label": "Promotion 2 (Arabic)",
+          "label_ar": "الرسالة الثانية (بالعربية)",
+          "default": "عرض خاص"
+        },
+        {
+          "type": "text",
+          "id": "ribbon_msg_2_en",
+          "label": "Promotion 2 (English)",
+          "label_ar": "الرسالة الثانية (بالإنجليزية)",
+          "default": "Special Offer"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_cta_btn",
+          "label": "Show CTA Button",
+          "label_ar": "عرض زر التواصل",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "cta_text_ar",
+          "label": "CTA Button Text (Arabic)",
+          "label_ar": "نص زر التواصل (بالعربية)",
+          "default": "تواصل معنا"
+        },
+        {
+          "type": "text",
+          "id": "cta_text",
+          "label": "CTA Button Text (English)",
+          "label_ar": "نص زر التواصل (بالإنجليزية)",
+          "default": "Contact Us"
+        },
+        {
+          "type": "text",
+          "id": "cta_url",
+          "label": "CTA Button Link",
+          "label_ar": "رابط زر التواصل",
+          "default": "/contact-us"
+        }
+      ],
+      "defaults": {
+        "logo": "",
+        "logo_en": "",
+        "logo_ar": "",
+        "logo_size_desktop": 56,
+        "logo_size_mobile": 44,
+        "use_custom_colors": false,
+        "header_bg": "#ffffff",
+        "mobile_header_bg": "#ffffff",
+        "header_text_color": "#171717",
+        "header_border_color": "#171717",
+        "header_border_width": 1,
+        "header_icon_color": "#FF6B55",
+        "header_icon_radius": "999px",
+        "header_style": "transparent",
+        "sticky": true,
+        "show_cta_btn": true,
+        "cta_text_ar": "تواصل معنا",
+        "cta_text": "Contact Us",
+        "cta_url": "/contact",
+        "search_enabled": false,
+        "search_placeholder_ar": "إبحث",
+        "search_placeholder_en": "Search",
+        "show_lang": false,
+        "cart_enabled": false,
+        "popup_cart_enabled": true,
+        "show_fav": false,
+        "show_user": false,
+        "show_mobile_bottom_bar": false,
+        "show_mobile_header_actions": false,
+        "mobile_bottom_bar_bg": "#ffffff",
+        "mobile_bottom_bar_icon_color": "#171717",
+        "mobile_bottom_bar_active_color": "#FF6B55",
+        "drawer_title_ar": "القائمة",
+        "drawer_title_en": "Menu",
+        "drawer_bg": "#F8F6F0",
+        "drawer_text_color": "#171717",
+        "drawer_divider_color": "#171717",
+        "drawer_show_logo": true,
+        "drawer_show_actions": true,
+        "show_ribbon": false,
+        "ribbon_bg": "#171717",
+        "ribbon_text_color": "#F8F6F0",
+        "ribbon_autoplay_speed": 28,
+        "ribbon_msg_1_ar": "خصم50%",
+        "ribbon_msg_1_en": "50% OFF",
+        "ribbon_msg_2_ar": "عرض خاص",
+        "ribbon_msg_2_en": "Special Offer"
+      }
+    },
+    {
+      "slug": "footer",
+      "name": {
+        "en": "Footer - Fluffy",
+        "ar": "التذييل - فلافي"
+      },
+      "category": "navigation",
+      "template": "sections/footer.liquid",
+      "sort_order": 99,
+      "page_types": [
+        "custom"
+      ],
+      "reusable": false,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_discount_box",
+          "label": "Show Discount Banner",
+          "label_ar": "عرض بانر الخصم العلوي",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "discount_percentage",
+          "label": "Discount Percentage",
+          "label_ar": "نسبة الخصم",
+          "default": "10%"
+        },
+        {
+          "type": "text",
+          "id": "discount_text_ar",
+          "label": "Discount Text (Arabic)",
+          "label_ar": "نص الخصم (بالعربية)",
+          "default": "سجل و احصل على 10% خصم على أول عملية شراء"
+        },
+        {
+          "type": "text",
+          "id": "discount_text",
+          "label": "Discount Text (English)",
+          "label_ar": "نص الخصم (بالإنجليزية)",
+          "default": "Sign up and get 10% discount on your first purchase"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_newsletter",
+          "label": "Show Newsletter",
+          "label_ar": "عرض القائمة البريدية",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "newsletter_heading_ar",
+          "label": "Newsletter Heading (Arabic)",
+          "label_ar": "عنوان القائمة البريدية (بالعربية)",
+          "default": "دعنا على تواصل"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_heading",
+          "label": "Newsletter Heading (English)",
+          "label_ar": "عنوان القائمة البريدية (بالإنجليزية)",
+          "default": "Let's stay in touch"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_placeholder_ar",
+          "label": "Newsletter Input Placeholder (Arabic)",
+          "label_ar": "النص التوضيحي لحقل البريد (بالعربية)",
+          "default": "أدخل بريدك الالكتروني"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_placeholder",
+          "label": "Newsletter Input Placeholder (English)",
+          "label_ar": "النص التوضيحي لحقل البريد (بالإنجليزية)",
+          "default": "Enter your email address"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_btn_text_ar",
+          "label": "Newsletter Button Text (Arabic)",
+          "label_ar": "نص زر الاشتراك (بالعربية)",
+          "default": "إشتراك"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_btn_text",
+          "label": "Newsletter Button Text (English)",
+          "label_ar": "نص زر الاشتراك (بالإنجليزية)",
+          "default": "Subscribe"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_url",
+          "label": "Newsletter Form URL",
+          "label_ar": "رابط معالجة القائمة البريدية",
+          "default": "/newsletter/subscribe"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_brand_banner",
+          "label": "Show Giant Brand Banner",
+          "label_ar": "عرض بانر اسم المتجر الكبير",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "brand_banner_text",
+          "label": "Giant Brand Banner Text",
+          "label_ar": "نص بانر اسم المتجر",
+          "default": "FLUFFY",
+          "visible_if": "{{ section.settings.show_brand_banner == true }}"
+        },
+        {
+          "type": "image",
+          "id": "brand_banner_image",
+          "label": "Footer Brand Logo Image",
+          "label_ar": "صورة شعار الفوتر",
+          "visible_if": "{{ section.settings.show_brand_banner == true }}"
+        },
+        {
+          "type": "range",
+          "id": "brand_banner_width",
+          "label": "Footer Brand Logo Max Width",
+          "label_ar": "أقصى عرض لشعار الفوتر",
+          "default": 589,
+          "min": 120,
+          "max": 1000,
+          "step": 10,
+          "unit": "px",
+          "visible_if": "{{ section.settings.show_brand_banner == true }}"
+        },
+        {
+          "type": "range",
+          "id": "brand_banner_height",
+          "label": "Footer Brand Logo Max Height",
+          "label_ar": "أقصى ارتفاع لشعار الفوتر",
+          "default": 230,
+          "min": 40,
+          "max": 500,
+          "step": 10,
+          "unit": "px",
+          "visible_if": "{{ section.settings.show_brand_banner == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_account_links",
+          "label": "Show Account Column",
+          "label_ar": "عرض عمود حسابي",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "account_column_title_ar",
+          "label": "Account Column Title (Arabic)",
+          "label_ar": "عنوان عمود الحساب (بالعربية)",
+          "default": "حسابي"
+        },
+        {
+          "type": "text",
+          "id": "account_column_title_en",
+          "label": "Account Column Title (English)",
+          "label_ar": "عنوان عمود الحساب (بالإنجليزية)",
+          "default": "My Account"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_links",
+          "label": "Show Quick Links Column",
+          "label_ar": "عرض عمود روابط مهمة",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "quick_links_title_ar",
+          "label": "Quick Links Title (Arabic)",
+          "label_ar": "عنوان عمود الروابط (بالعربية)",
+          "default": "روابط مهمة"
+        },
+        {
+          "type": "text",
+          "id": "quick_links_title_en",
+          "label": "Quick Links Title (English)",
+          "label_ar": "عنوان عمود الروابط (بالإنجليزية)",
+          "default": "Important Links"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_contact_info",
+          "label": "Show Contact Column",
+          "label_ar": "عرض عمود تواصل معنا",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "contact_column_title_ar",
+          "label": "Contact Column Title (Arabic)",
+          "label_ar": "عنوان عمود التواصل (بالعربية)",
+          "default": "تواصل معنا"
+        },
+        {
+          "type": "text",
+          "id": "contact_column_title_en",
+          "label": "Contact Column Title (English)",
+          "label_ar": "عنوان عمود التواصل (بالإنجليزية)",
+          "default": "Contact Us"
+        },
+        {
+          "type": "text",
+          "id": "store_whatsapp",
+          "label": "WhatsApp Number",
+          "label_ar": "رقم الواتساب",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "store_phone",
+          "label": "Phone Number",
+          "label_ar": "رقم الهاتف",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "store_email",
+          "label": "Email Address",
+          "label_ar": "البريد الإلكتروني",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "store_website",
+          "label": "Website URL",
+          "label_ar": "رابط الموقع",
+          "default": ""
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show Social Icons",
+          "label_ar": "عرض أيقونات التواصل الاجتماعي",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "social_column_title_ar",
+          "label": "Social Column Title (Arabic)",
+          "label_ar": "عنوان عمود التواصل (بالعربية)",
+          "default": "مواقع التواصل"
+        },
+        {
+          "type": "text",
+          "id": "social_column_title_en",
+          "label": "Social Column Title (English)",
+          "label_ar": "عنوان عمود التواصل (بالإنجليزية)",
+          "default": "Social Media"
+        },
+        {
+          "type": "text",
+          "id": "social_instagram",
+          "label": "Instagram URL",
+          "label_ar": "رابط إنستغرام",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "social_facebook",
+          "label": "Facebook URL",
+          "label_ar": "رابط فيسبوك",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "social_twitter",
+          "label": "Twitter / X URL",
+          "label_ar": "رابط تويتر / X",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "social_snapchat",
+          "label": "Snapchat URL",
+          "label_ar": "رابط سناب شات",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "social_tiktok",
+          "label": "TikTok URL",
+          "label_ar": "رابط تيك توك",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "social_youtube",
+          "label": "YouTube URL",
+          "label_ar": "رابط يوتيوب",
+          "default": ""
+        },
+        {
+          "type": "checkbox",
+          "id": "show_commercial_verification",
+          "label": "Show Commercial Verification Badge",
+          "label_ar": "عرض شعار التوثيق التجاري",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "commercial_verification_url",
+          "label": "Commercial Verification URL",
+          "label_ar": "رابط التوثيق التجاري",
+          "default": ""
+        },
+        {
+          "type": "image",
+          "id": "commercial_verification_image",
+          "label": "Commercial Verification Image",
+          "label_ar": "صورة شعار التوثيق التجاري"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_payment_icons",
+          "label": "Show Payment Icons",
+          "label_ar": "عرض أيقونات الدفع",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_tax_number",
+          "label": "Show Tax Number (VAT)",
+          "label_ar": "عرض الرقم الضريبي",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "tax_number",
+          "label": "Tax Number (VAT)",
+          "label_ar": "الرقم الضريبي",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "copyright",
+          "label": "Copyright Text",
+          "label_ar": "نص حقوق النشر (بالإنجليزية)",
+          "default": "All rights reserved."
+        },
+        {
+          "type": "text",
+          "id": "copyright_ar",
+          "label": "Copyright Text (Arabic)",
+          "label_ar": "نص حقوق النشر (بالعربية)",
+          "default": "جميع الحقوق محفوظة"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_custom_colors",
+          "label": "Use Custom Colors",
+          "label_ar": "استخدام ألوان مخصصة",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "background_option",
+          "label": "Background Options",
+          "label_ar": "خيارات الخلفية",
+          "default": "add_color",
+          "options": [
+            {
+              "value": "add_image",
+              "label": "Add Image Background",
+              "label_ar": "إضافة صورة للخلفية"
+            },
+            {
+              "value": "add_color",
+              "label": "Add Color Background",
+              "label_ar": "إضافة لون للخلفية"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "footer_bg_image",
+          "label": "Image",
+          "label_ar": "الصورة",
+          "visible_if": "{{ section.settings.background_option == add_image }}"
+        },
+        {
+          "type": "color",
+          "id": "footer_bg_color",
+          "label": "Background Color",
+          "default": "#160803",
+          "label_ar": "لون الخلفية",
+          "visible_if": "{{ section.settings.background_option == add_color }}"
+        },
+        {
+          "type": "color",
+          "id": "footer_text_color",
+          "label": "Text Color",
+          "default": "#F5E7E2",
+          "label_ar": "لون النصوص"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_1_label",
+          "label": "Work Hours 1 Label",
+          "label_ar": "تسمية أوقات العمل 1"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_1_value",
+          "label": "Work Hours 1 Value",
+          "label_ar": "قيمة أوقات العمل 1"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_2_label",
+          "label": "Work Hours 2 Label",
+          "label_ar": "تسمية أوقات العمل 2"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_2_value",
+          "label": "Work Hours 2 Value",
+          "label_ar": "قيمة أوقات العمل 2"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_3_label",
+          "label": "Work Hours 3 Label",
+          "label_ar": "تسمية أوقات العمل 3"
+        },
+        {
+          "type": "text",
+          "id": "work_hours_3_value",
+          "label": "Work Hours 3 Value",
+          "label_ar": "قيمة أوقات العمل 3"
+        },
+        {
+          "type": "text",
+          "id": "newsletter_subtitle",
+          "label": "Newsletter Subtitle",
+          "label_ar": "النص الفرعي للقائمة البريدية (بالإنجليزية)",
+          "default": "Subscribe to receive our latest articles, work updates, and exclusive offers."
+        },
+        {
+          "type": "text",
+          "id": "newsletter_subtitle_ar",
+          "label": "Newsletter Subtitle (Arabic)",
+          "label_ar": "النص الفرعي للقائمة البريدية (بالعربية)",
+          "default": "اشترك معنا ليصلك كل جديد من مقالاتنا وأعمالنا وعروضنا الحصرية."
+        }
+      ],
+      "defaults": {
+        "show_discount_box": false,
+        "discount_percentage": "10%",
+        "discount_text_ar": "سجل و احصل على 10% خصم على أول عملية شراء",
+        "discount_text": "Sign up and get 10% discount on your first purchase",
+        "show_newsletter": true,
+        "newsletter_heading_ar": "دعنا على تواصل",
+        "newsletter_heading": "Let's stay in touch",
+        "newsletter_subtitle_ar": "اشترك معنا ليصلك كل جديد من مقالاتنا وأعمالنا وعروضنا الحصرية.",
+        "newsletter_subtitle": "Subscribe to receive our latest articles, work updates, and exclusive offers.",
+        "newsletter_placeholder_ar": "أدخل بريدك الالكتروني",
+        "newsletter_placeholder": "Enter your email address",
+        "newsletter_btn_text_ar": "إشتراك",
+        "newsletter_btn_text": "Subscribe",
+        "newsletter_url": "/newsletter/subscribe",
+        "show_brand_banner": true,
+        "brand_banner_text": "FLUFFY",
+        "brand_banner_image": "",
+        "brand_banner_width": 589,
+        "brand_banner_height": 230,
+        "show_account_links": true,
+        "account_column_title_ar": "حسابي",
+        "account_column_title_en": "My Account",
+        "show_quick_links": true,
+        "quick_links_title_ar": "روابط مهمة",
+        "quick_links_title_en": "Important Links",
+        "show_contact_info": true,
+        "contact_column_title_ar": "تواصل معنا",
+        "contact_column_title_en": "Contact Us",
+        "store_whatsapp": "",
+        "store_phone": "",
+        "store_email": "",
+        "store_website": "",
+        "show_social": true,
+        "social_column_title_ar": "مواقع التواصل",
+        "social_column_title_en": "Social Media",
+        "social_instagram": "",
+        "social_facebook": "",
+        "social_twitter": "",
+        "social_snapchat": "",
+        "social_tiktok": "",
+        "social_youtube": "",
+        "show_commercial_verification": false,
+        "commercial_verification_url": "",
+        "commercial_verification_image": "",
+        "show_payment_icons": true,
+        "show_tax_number": true,
+        "tax_number": "",
+        "copyright": "All rights reserved.",
+        "copyright_ar": "جميع الحقوق محفوظة",
+        "background_option": "add_color",
+        "footer_bg_color": "#171717",
+        "footer_bg_image": "",
+        "footer_text_color": "#F8F6F0"
+      }
+    },
+    {
+      "slug": "product-detail",
+      "name": {
+        "en": "Product Detail",
+        "ar": "تفاصيل المنتج"
+      },
+      "category": "products",
+      "template": "sections/product-detail.liquid",
+      "sort_order": 12,
+      "reusable": false,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_sku",
+          "label": "Show SKU",
+          "label_ar": "إظهار رمز المنتج",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stock",
+          "label": "Show Stock Status",
+          "label_ar": "إظهار حالة المخزون",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_share",
+          "label": "Show Share Buttons",
+          "label_ar": "إظهار أزرار المشاركة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_tabs",
+          "label": "Show Tabs (Description/Reviews)",
+          "label_ar": "إظهار التبويبات (الوصف/التقييمات)",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_related",
+          "label": "Show Related Products",
+          "label_ar": "إظهار منتجات ذات صلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_up_sell",
+          "label": "Show Up-Sell Products",
+          "label_ar": "إظهار منتجات قد تعجبك",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "buy_now_label_ar",
+          "label": "Buy Now Button Label (Arabic)",
+          "label_ar": "نص زر الطلب السريع (عربي)",
+          "default": "إطلب الآن"
+        },
+        {
+          "type": "text",
+          "id": "buy_now_label_en",
+          "label": "Buy Now Button Label (English)",
+          "label_ar": "نص زر الطلب السريع (إنجليزي)",
+          "default": "Order Now"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_feature_badges",
+          "label": "Show Feature Badges",
+          "label_ar": "إظهار الشارات المميزة",
+          "default": false
+        },
+        {
+          "type": "repeater",
+          "id": "feature_badges",
+          "label": "Feature Badges",
+          "label_ar": "الشارات المميزة",
+          "item_label": "Badge",
+          "item_label_ar": "شارة",
+          "button_label": "Add Badge",
+          "max_items": 8,
+          "min_items": 0,
+          "fields": [
+            {
+              "type": "image",
+              "id": "image",
+              "label": "Badge Icon / Image",
+              "label_ar": "أيقونة / صورة الشارة"
+            },
+            {
+              "type": "text",
+              "id": "label_ar",
+              "label": "Label (Arabic)",
+              "label_ar": "النص (بالعربية)",
+              "default": "عتيق"
+            },
+            {
+              "type": "text",
+              "id": "label_en",
+              "label": "Label (English)",
+              "label_ar": "النص (بالإنجليزية)",
+              "default": "Vintage"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "product_image_fit",
+          "label": "Product Image Fit",
+          "label_ar": "طريقة ملائمة صورة المنتج",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Cover (تغطية)",
+              "label_ar": "تغطية (Cover)"
+            },
+            {
+              "value": "contain",
+              "label": "Contain (احتواء)",
+              "label_ar": "احتواء (Contain)"
+            },
+            {
+              "value": "fill",
+              "label": "Fill (ملء)",
+              "label_ar": "ملء (Fill)"
+            }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "number",
+          "id": "related_count",
+          "label": "Related Products Count",
+          "label_ar": "عدد المنتجات ذات الصلة",
+          "default": 4,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "type": "header",
+          "content": "Decorative Sun Mascot",
+          "content_ar": "الشمس الزخرفية"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sun",
+          "label": "Show Decorative Sun",
+          "label_ar": "إظهار الشمس الزخرفية",
+          "default": true
+        },
+        {
+          "type": "image",
+          "id": "sun_image",
+          "label": "Custom Sun Image",
+          "label_ar": "صورة مخصصة للشمس الزخرفية",
+          "info": "اتركها فارغة لاستخدام شمس الفيجما الأصلية الفيكتور",
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "animate_sun",
+          "label": "Animate Sun (Rotate Rays with Paused Face)",
+          "label_ar": "تحريك الشمس (دوران الأشعة مع ثبات الوجه)",
+          "default": true,
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "select",
+          "id": "sun_position",
+          "label": "Sun Position",
+          "label_ar": "موضع الشمس في السيكشن",
+          "default": "top_corner",
+          "options": [
+            {
+              "value": "top_corner",
+              "label": "Top Corner / الزاوية العلوية"
+            },
+            {
+              "value": "bottom_corner",
+              "label": "Bottom Corner / الزاوية السفلية"
+            }
+          ],
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "number",
+          "id": "sun_size_desktop",
+          "label": "Sun Size – Desktop (px)",
+          "label_ar": "حجم الشمس – شاشة كبيرة (بكسل)",
+          "default": 96,
+          "min": 40,
+          "max": 240,
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "number",
+          "id": "sun_size_mobile",
+          "label": "Sun Size – Mobile (px)",
+          "label_ar": "حجم الشمس – جوال (بكسل)",
+          "default": 62,
+          "min": 30,
+          "max": 140,
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "color",
+          "id": "sun_color",
+          "label": "Sun Rays Color",
+          "label_ar": "لون أشعة الشمس",
+          "default": "#EBA526",
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        },
+        {
+          "type": "color",
+          "id": "sun_shades_color",
+          "label": "Sun Shades & Smile Color",
+          "label_ar": "لون النظارة والابتسامة",
+          "default": "#3A6B58",
+          "visible_if": "{{ section.settings.show_sun == true }}"
+        }
+      ],
+      "defaults": {
+        "product_image_fit": "contain",
+        "product_card_bg_style": "partial",
+        "show_sku": true,
+        "show_stock": true,
+        "show_share": true,
+        "show_tabs": true,
+        "show_related": true,
+        "show_up_sell": true,
+        "buy_now_label_ar": "إطلب الآن",
+        "buy_now_label_en": "Order Now",
+        "show_feature_badges": false,
+        "feature_badges": [],
+        "related_count": 4,
+        "payment_items": [
+          {
+            "title": "ادفع 586 ر.س فقط علي 3 دفعات بدون رسوم",
+            "title_en": "Pay only 586 SAR in 3 installments without fees",
+            "image_en": "https://azzrk.dev.gosharry.com/api/theme/media/183/serve?variant=full&token=ZbWuNPV5KxS2aMbcRTU5CcZimOYxZZGR"
+          },
+          {
+            "title": " سنقسط الدفع لمشترياتك علي أربع أقساط بدون تكلفة",
+            "title_en": "We will divide your purchases into four installments at no cost",
+            "image_en": "https://azzrk.dev.gosharry.com/api/theme/media/181/serve?variant=full&token=BCLcUNPs0uUY5Xb8CtxLGq7PQNOaji0g"
+          },
+          {
+            "title": "ادفع 586 ر.س فقط علي 3 دفعات بدون رسوم",
+            "title_en": "Pay only 586 SAR in 3 installments without fees",
+            "image_en": "https://azzrk.dev.gosharry.com/api/theme/media/178/serve?variant=full&token=aN9JkP35rHLmag65vMbUWBTzMmDPuRFm"
+          }
+        ],
+        "heading_font_override": "",
+        "body_font_override": "",
+        "heading_font_size": 0,
+        "body_font_size": 0,
+        "section_padding": {
+          "top": 60,
+          "right": 0,
+          "bottom": 60,
+          "left": 0
+        },
+        "section_bg_color": ""
+      },
+      "page_types": [
+        "product"
+      ]
+    },
+    {
+      "slug": "product-grid",
+      "name": {
+        "en": "Product Grid",
+        "ar": "شبكة المنتجات"
+      },
+      "category": "products",
+      "template": "sections/product-grid.liquid",
+      "sort_order": 13,
+      "reusable": true,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_price",
+          "label": "Show Price",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating",
+          "label": "Show Rating Stars",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "product_card_orientation",
+          "label": "Product Card Orientation",
+          "default": "vertical",
+          "options": [
+            {
+              "value": "vertical",
+              "label": "Vertical"
+            },
+            {
+              "value": "horizontal",
+              "label": "Horizontal"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "product_image_fit",
+          "label": "Product Image Fit",
+          "label_ar": "طريقة ملائمة صورة المنتج",
+          "default": "cover",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Cover (تغطية)",
+              "label_ar": "تغطية (Cover)"
+            },
+            {
+              "value": "contain",
+              "label": "Contain (احتواء)",
+              "label_ar": "احتواء (Contain)"
+            },
+            {
+              "value": "fill",
+              "label": "Fill (ملء)",
+              "label_ar": "ملء (Fill)"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "product_card_bg_style",
+          "label": "Product Card Background Style",
+          "label_ar": "نمط خلفية بطاقة المنتج",
+          "default": "partial",
+          "options": [
+            {
+              "value": "partial",
+              "label": "60% Height (Expands on Hover)",
+              "label_ar": "خلفية 60% (تتوسع عند التمرير)"
+            },
+            {
+              "value": "full",
+              "label": "Full Background (100%)",
+              "label_ar": "خلفية كاملة (100%)"
+            },
+            {
+              "value": "none",
+              "label": "None / Transparent",
+              "label_ar": "بدون خلفية (شفافة)"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "show_subcategories",
+          "label": "Show Subcategories on Parent Category Pages",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "add_index_banner",
+          "label": "Show Index Banner",
+          "label_ar": "إظهار بنر الهيدر/الصفحة",
+          "default": true
+        },
+        {
+          "type": "image",
+          "id": "index_banner",
+          "label": "Index Banner Image",
+          "label_ar": "صورة البنر الرئيسية"
+        },
+        {
+          "type": "image",
+          "id": "no_products_image",
+          "label": "Custom No Products Image",
+          "label_ar": "صورة مخصصة عند عدم وجود منتجات"
+        },
+        {
+          "type": "header",
+          "content": "Decorative Floating Heart",
+          "content_ar": "القلب العائم التزييني"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_decorative_heart",
+          "label": "Show Decorative Heart",
+          "label_ar": "إظهار القلب التزييني",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "heart_show_on_desktop",
+          "label": "Show Heart on Desktop",
+          "label_ar": "إظهار القلب على الديسكتوب",
+          "default": true,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "heart_show_on_mobile",
+          "label": "Show Heart on Mobile",
+          "label_ar": "إظهار القلب على الجوال",
+          "default": true,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_pos_x_desktop",
+          "label": "Desktop Horizontal Position (%)",
+          "label_ar": "الموضع الأفقي من جهة الفلتر - ديسكتوب (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 8,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_pos_y_desktop",
+          "label": "Desktop Vertical Position (%)",
+          "label_ar": "الموضع العمودي على الديسكتوب (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 82,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_pos_x_mobile",
+          "label": "Mobile Horizontal Position (%)",
+          "label_ar": "الموضع الأفقي من جهة الفلتر - موبايل (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 8,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_pos_y_mobile",
+          "label": "Mobile Vertical Position (%)",
+          "label_ar": "الموضع العمودي على الموبايل (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 88,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "select",
+          "id": "heart_source_type",
+          "label": "Heart Source Type",
+          "label_ar": "نوع عنصر القلب",
+          "options": [
+            {
+              "value": "svg",
+              "label": "Built-in Fluffy SVG / فلافي SVG الأصلي"
+            },
+            {
+              "value": "image",
+              "label": "Custom Image / صورة مخصصة"
+            },
+            {
+              "value": "custom_svg",
+              "label": "Custom SVG Code / كود SVG مخصص"
+            }
+          ],
+          "default": "svg",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "image",
+          "id": "heart_custom_image",
+          "label": "Custom Heart Image",
+          "label_ar": "صورة مخصصة للقلب",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "heart_custom_svg",
+          "label": "Custom Heart SVG Code",
+          "label_ar": "كود SVG مخصص للقلب",
+          "placeholder": "<svg ...>...</svg>",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "color",
+          "id": "heart_fill_color",
+          "label": "Heart Body Color",
+          "label_ar": "لون جسم القلب الأساسي",
+          "default": "#D23934",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "color",
+          "id": "heart_shadow_color",
+          "label": "Heart Shadow Color",
+          "label_ar": "لون ظل القلب المجسم",
+          "default": "#160803",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "color",
+          "id": "heart_patch_color",
+          "label": "Heart Bandage/Patch Color",
+          "label_ar": "لون لصقة الجروح / الرقعة على القلب",
+          "default": "#F4E4C6",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "animate_heart_patch",
+          "label": "Animate Heart Bandage (Rotate 180°)",
+          "label_ar": "تحريك لصقة القلب (دوران 180 درجة)",
+          "default": true,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "color",
+          "id": "heart_stroke_color",
+          "label": "Heart Outline Stroke Color",
+          "label_ar": "لون الحدود الخارجية للقلب",
+          "default": "#0F0F0F",
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_width_desktop",
+          "label": "Heart Desktop Width (px)",
+          "label_ar": "عرض القلب على الشاشات الكبيرة (بكسل)",
+          "default": 155,
+          "min": 60,
+          "max": 240,
+          "step": 5,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        },
+        {
+          "type": "range",
+          "id": "heart_width_mobile",
+          "label": "Heart Mobile Width (px)",
+          "label_ar": "عرض القلب على الجوال (بكسل)",
+          "default": 95,
+          "min": 40,
+          "max": 160,
+          "step": 5,
+          "visible_if": "{{ section.settings.show_decorative_heart == true }}"
+        }
+      ],
+      "defaults": {
+        "columns": 4,
+        "show_price": true,
+        "show_rating": true,
+        "product_card_orientation": "vertical",
+        "product_image_fit": "cover",
+        "product_card_bg_style": "partial",
+        "title": "",
+        "image": "",
+        "btn_text": "",
+        "btn_url": "#",
+        "btn_color": "#E85D8A",
+        "btn_text_color": "#ffffff",
+        "title_color": "#ffffff",
+        "show_subcategories": true,
+        "add_banner": false,
+        "add_index_banner": false,
+        "heading_font_override": "",
+        "body_font_override": "",
+        "heading_font_size": 0,
+        "body_font_size": 0,
+        "section_padding": {
+          "top": 60,
+          "right": 0,
+          "bottom": 60,
+          "left": 0
+        },
+        "section_bg_color": "",
+        "index_banner": "",
+        "no_products_image": "",
+        "show_decorative_heart": true,
+        "heart_show_on_desktop": true,
+        "heart_show_on_mobile": true,
+        "heart_pos_x_desktop": 8,
+        "heart_pos_y_desktop": 82,
+        "heart_pos_x_mobile": 8,
+        "heart_pos_y_mobile": 88,
+        "heart_source_type": "svg",
+        "heart_custom_image": "",
+        "heart_custom_svg": "",
+        "heart_fill_color": "#D23934",
+        "heart_shadow_color": "#160803",
+        "heart_patch_color": "#F4E4C6",
+        "animate_heart_patch": true,
+        "heart_stroke_color": "#0F0F0F",
+        "heart_width_desktop": 155,
+        "heart_width_mobile": 95
+      },
+      "page_types": [
+        "category",
+        "search"
+      ]
+    },
+    {
+      "slug": "breadcrumb",
+      "name": {
+        "en": "Breadcrumb",
+        "ar": "مسار التنقل"
+      },
+      "category": "navigation",
+      "template": "sections/breadcrumb.liquid",
+      "sort_order": 14,
+      "reusable": true,
+      "settings": [
+        {
+          "type": "text",
+          "id": "separator",
+          "label": "Separator Character",
+          "default": "/"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_home_icon",
+          "label": "Show Home Icon",
+          "default": true
+        }
+      ],
+      "defaults": {
+        "separator": "/",
+        "show_home_icon": true
+      },
+      "page_types": []
+    },
+    {
+      "slug": "cart-page",
+      "name": {
+        "en": "Cart Page",
+        "ar": "صفحة السلة"
+      },
+      "category": "commerce",
+      "template": "sections/cart-page.liquid",
+      "sort_order": 15,
+      "reusable": false,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_cart_banner",
+          "label": "Show Cart Banner",
+          "label_ar": "إظهار بنر السلة",
+          "default": true
+        },
+        {
+          "type": "image",
+          "id": "cart_banner_bg_image",
+          "label": "Cart Banner Background Image",
+          "label_ar": "صورة خلفية بنر السلة"
+        },
+        {
+          "type": "text",
+          "id": "cart_banner_title",
+          "label": "Cart Banner Title (English)",
+          "label_ar": "عنوان بنر السلة بالإنجليزية",
+          "default": "Flexible & Easy Payment Options"
+        },
+        {
+          "type": "text",
+          "id": "cart_banner_title_ar",
+          "label": "Cart Banner Title (Arabic)",
+          "label_ar": "عنوان بنر السلة بالعربية",
+          "default": "خيارات دفع مرنة وسهلة"
+        },
+        {
+          "type": "text",
+          "id": "cart_banner_subtitle",
+          "label": "Cart Banner Subtitle (English)",
+          "label_ar": "العنوان الفرعي لبنر السلة بالإنجليزية",
+          "default": "Split your payment into installments with Tabby & Tamara"
+        },
+        {
+          "type": "text",
+          "id": "cart_banner_subtitle_ar",
+          "label": "Cart Banner Subtitle (Arabic)",
+          "label_ar": "العنوان الفرعي لبنر السلة بالعربية",
+          "default": "قسّم مشترياتك على دفعات ميسرة مع تابي وتمارا"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_cart_banner_payment_logos",
+          "label": "Show Payment Logos",
+          "label_ar": "إظهار شعارات وسائل الدفع",
+          "default": true
+        },
+        {
+          "type": "image",
+          "id": "cart_banner_tabby_logo",
+          "label": "Tabby Payment Logo",
+          "label_ar": "شعار وسيلة دفع تابي",
+          "default": "https://cdn.salla.sa/form-builder/wPpSl2eSuIsmdqFEPAjDqbmtYhCNe0ETkHIkwFtw.png"
+        },
+        {
+          "type": "image",
+          "id": "cart_banner_tamara_logo",
+          "label": "Tamara Payment Logo",
+          "label_ar": "شعار وسيلة دفع تمارا",
+          "default": "https://cdn.salla.sa/form-builder/rZzajGX8YP620py8KaNAfulm4dQUjKInFNff5vUL.png"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_coupon",
+          "label": "Show Coupon Field",
+          "default": true,
+          "label_ar": "إظهار حقل الكوبون"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_product_options",
+          "label": "Show Product Options",
+          "default": true,
+          "label_ar": "إظهار خيارات المنتج"
+        },
+        {
+          "type": "image",
+          "id": "empty_cart_image",
+          "label": "Empty Cart Image",
+          "label_ar": "صورة السلة الفارغة"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_message",
+          "label": "Empty Cart Title / Message (English)",
+          "default": "Your cart is empty",
+          "label_ar": "عنوان ورسالة السلة الفارغة بالإنجليزية"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_message_ar",
+          "label": "Empty Cart Title / Message (Arabic)",
+          "default": "سلتك فارغة",
+          "label_ar": "عنوان ورسالة السلة الفارغة بالعربية"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_subtitle",
+          "label": "Empty Cart Subtitle (English)",
+          "default": "",
+          "label_ar": "العنوان الفرعي للسلة الفارغة بالإنجليزية"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_subtitle_ar",
+          "label": "Empty Cart Subtitle (Arabic)",
+          "default": "",
+          "label_ar": "العنوان الفرعي للسلة الفارغة بالعربية"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_button_text",
+          "label": "Empty Cart Button Text (English)",
+          "default": "Shop Now",
+          "label_ar": "نص زر السلة الفارغة بالإنجليزية"
+        },
+        {
+          "type": "text",
+          "id": "empty_cart_button_text_ar",
+          "label": "Empty Cart Button Text (Arabic)",
+          "default": "تسوق الآن",
+          "label_ar": "نص زر السلة الفارغة بالعربية"
+        },
+        {
+          "type": "url",
+          "id": "empty_cart_button_url",
+          "label": "Empty Cart Button URL",
+          "default": "/search?new=1&sort=created_at-desc",
+          "label_ar": "رابط زر السلة الفارغة"
+        }
+      ],
+      "defaults": {
+        "show_cart_banner": true,
+        "cart_banner_bg_image": "",
+        "cart_banner_title": "Flexible & Easy Payment Options",
+        "cart_banner_title_ar": "خيارات دفع مرنة وسهلة",
+        "cart_banner_subtitle": "Split your payment into installments with Tabby & Tamara",
+        "cart_banner_subtitle_ar": "قسّم مشترياتك على دفعات ميسرة مع تابي وتمارا",
+        "show_cart_banner_payment_logos": true,
+        "cart_banner_tabby_logo": "https://cdn.salla.sa/form-builder/wPpSl2eSuIsmdqFEPAjDqbmtYhCNe0ETkHIkwFtw.png",
+        "cart_banner_tamara_logo": "https://cdn.salla.sa/form-builder/rZzajGX8YP620py8KaNAfulm4dQUjKInFNff5vUL.png",
+        "show_coupon": true,
+        "show_product_options": true,
+        "empty_cart_image": "",
+        "empty_cart_message": "Your cart is empty",
+        "empty_cart_message_ar": "سلتك فارغة",
+        "empty_cart_subtitle": "",
+        "empty_cart_subtitle_ar": "",
+        "empty_cart_button_text": "Shop Now",
+        "empty_cart_button_text_ar": "تسوق الآن",
+        "empty_cart_button_url": "/search?new=1&sort=created_at-desc"
+      },
+      "page_types": [
+        "cart"
+      ]
+    },
+    {
+      "slug": "cart-cross-sell",
+      "name": {
+        "en": "Cart Cross-Sell",
+        "ar": "منتجات مقترحة للسلة"
+      },
+      "category": "commerce",
+      "template": "sections/cart-cross-sell.liquid",
+      "sort_order": 16,
+      "reusable": false,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "You May Also Like"
+        },
+        {
+          "type": "text",
+          "id": "heading_ar",
+          "label": "Heading (Arabic)",
+          "default": "قد يعجبكِ أيضاً"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": ""
+        },
+        {
+          "type": "text",
+          "id": "subtitle_ar",
+          "label": "Subtitle (Arabic)",
+          "default": ""
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_view",
+          "label": "Show Quick View Button",
+          "label_ar": "إظهار زر العرض السريع",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_quick_add",
+          "label": "Show Quick Add Button",
+          "label_ar": "إظهار زر الإضافة للسلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_wishlist",
+          "label": "Show Wishlist Button",
+          "label_ar": "إظهار زر المفضلة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_compare",
+          "label": "Show Compare Button",
+          "label_ar": "إظهار زر المقارنة",
+          "default": true
+        }
+      ],
+      "defaults": {
+        "heading": "You May Also Like",
+        "heading_ar": "قد يعجبكِ أيضاً",
+        "product_card_orientation": "vertical",
+        "show_quick_view": true,
+        "show_quick_add": true,
+        "show_wishlist": true,
+        "show_compare": true,
+        "subtitle": "",
+        "subtitle_ar": ""
+      },
+      "page_types": [
+        "cart"
+      ]
+    },
+    {
+      "slug": "service-catalog-services",
+      "name": {
+        "en": "Services Listing",
+        "ar": "قائمة الخدمات"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-services.liquid",
+      "sort_order": 30,
+      "reusable": true,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_profile",
+          "label": "Show provider intro",
+          "label_ar": "إظهار مقدمة مقدم الخدمة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_story",
+          "label": "Show services story",
+          "label_ar": "إظهار قصة الخدمات",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_images",
+          "label": "Show service images",
+          "label_ar": "إظهار صور الخدمات",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "columns",
+          "label": "Columns",
+          "label_ar": "الأعمدة",
+          "default": "3",
+          "options": [
+            {
+              "value": "2",
+              "label": "Two",
+              "label_ar": "اثنان"
+            },
+            {
+              "value": "3",
+              "label": "Three",
+              "label_ar": "ثلاثة"
+            },
+            {
+              "value": "4",
+              "label": "Four",
+              "label_ar": "أربعة"
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "show_profile": true,
+        "show_story": true,
+        "show_images": true,
+        "columns": "3"
+      }
+    },
+    {
+      "slug": "service-catalog-service",
+      "name": {
+        "en": "Service Detail",
+        "ar": "تفاصيل الخدمة"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-service.liquid",
+      "sort_order": 31,
+      "reusable": false,
+      "page_types": [
+        "service"
+      ],
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show service image",
+          "label_ar": "إظهار صورة الخدمة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gallery",
+          "label": "Show gallery",
+          "label_ar": "إظهار المعرض",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sections",
+          "label": "Show service sections",
+          "label_ar": "إظهار أقسام الخدمة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_team",
+          "label": "Show team members",
+          "label_ar": "إظهار أعضاء الفريق",
+          "default": true
+        }
+      ],
+      "defaults": {
+        "show_image": true,
+        "show_gallery": true,
+        "show_sections": true,
+        "show_team": true
+      }
+    },
+    {
+      "slug": "service-catalog-team",
+      "name": {
+        "en": "Team Listing",
+        "ar": "قائمة الفريق"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-team.liquid",
+      "sort_order": 32,
+      "reusable": false,
+      "page_types": [
+        "team"
+      ],
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_story",
+          "label": "Show team story",
+          "label_ar": "إظهار قصة الفريق",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_images",
+          "label": "Show member images",
+          "label_ar": "إظهار صور الأعضاء",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "columns",
+          "label": "Columns",
+          "label_ar": "الأعمدة",
+          "default": "3",
+          "options": [
+            {
+              "value": "2",
+              "label": "Two",
+              "label_ar": "اثنان"
+            },
+            {
+              "value": "3",
+              "label": "Three",
+              "label_ar": "ثلاثة"
+            },
+            {
+              "value": "4",
+              "label": "Four",
+              "label_ar": "أربعة"
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "show_story": true,
+        "show_images": true,
+        "columns": "3"
+      }
+    },
+    {
+      "slug": "service-catalog-team-member",
+      "name": {
+        "en": "Team Member",
+        "ar": "عضو الفريق"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-team-member.liquid",
+      "sort_order": 33,
+      "reusable": false,
+      "page_types": [
+        "team-member"
+      ],
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show member image",
+          "label_ar": "إظهار صورة العضو",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_contact",
+          "label": "Show contact details",
+          "label_ar": "إظهار بيانات التواصل",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show social links",
+          "label_ar": "إظهار روابط التواصل الاجتماعي",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_resume",
+          "label": "Show resume",
+          "label_ar": "إظهار السيرة الذاتية",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_services",
+          "label": "Show services",
+          "label_ar": "إظهار الخدمات",
+          "default": true
+        }
+      ],
+      "defaults": {
+        "show_image": true,
+        "show_contact": true,
+        "show_social": true,
+        "show_resume": true,
+        "show_services": true
+      }
+    },
+    {
+      "slug": "service-catalog-about",
+      "name": {
+        "en": "About Provider",
+        "ar": "نبذة عن مقدم الخدمة"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-about.liquid",
+      "sort_order": 34,
+      "reusable": false,
+      "page_types": [
+        "about-us"
+      ],
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show provider image",
+          "label_ar": "إظهار صورة مقدم الخدمة",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_headline",
+          "label": "Show headline",
+          "label_ar": "إظهار العنوان الفرعي",
+          "default": true
+        }
+      ],
+      "defaults": {
+        "show_image": true,
+        "show_headline": true
+      }
+    },
+    {
+      "slug": "service-catalog-portfolio-item",
+      "name": {
+        "en": "Portfolio Item",
+        "ar": "تفاصيل العمل"
+      },
+      "category": "service-catalog",
+      "template": "sections/service-catalog-portfolio-item.liquid",
+      "sort_order": 35,
+      "reusable": false,
+      "page_types": [
+        "service-portfolio-item"
+      ]
+    },
+    {
+      "slug": "QM-stats",
+      "name": {
+        "en": "Stats Strip",
+        "ar": "شريط الإحصائيات"
+      },
+      "category": "content",
+      "template": "sections/QM-stats.liquid",
+      "sort_order": 36,
+      "reusable": true,
+      "page_types": []
+    }
+  ]
+}

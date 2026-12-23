@@ -1,0 +1,389 @@
+{% if service_catalog.service %}
+{% assign is_rtl = request.is_rtl %}
+{% if shop.locale == 'ar' or request.locale.iso_code == 'ar' or localization.language.iso_code == 'ar' or dir == 'rtl' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% if section.settings.show_breadcrumb == false %}
+  <style>
+    nav[aria-label="Breadcrumb"],
+    .service-catalog-service-breadcrumbs,
+    .service-breadcrumbs {
+      display: none !important;
+    }
+  </style>
+{% endif %}
+
+<section class="gl-section service-catalog-section service-catalog-service" data-service-catalog-surface="service">
+  {% assign raw_title = service_catalog.service.name | strip %}
+  {% assign title_words = raw_title | split: ' ' %}
+  {% assign word_count = title_words.size %}
+  {% assign prefix_limit = word_count | minus: 2 %}
+
+  <header class="sc-hero-pages{% if section.settings.show_marquee != false %} sc-hero-pages--with-marquee{% endif %}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
+    <div class="sc-hero-pages__container">
+      <div class="sc-hero-pages__decorations" aria-hidden="true">
+        <span class="sc-hero-pages__deco sc-hero-pages__deco--arrow">
+          <svg viewBox="0 0 104 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M9.022 6.71L64.984 31.488L71.798 16.099L98.781 55.936L51.149 62.734L57.963 47.344L2.002 22.566L9.022 6.71Z"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-miterlimit="10"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+
+        <span class="sc-hero-pages__deco sc-hero-pages__deco--star">
+          <svg viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M68 2.66L78 43.853L114.2 21.797L92.15 57.997L133.34 67.999L92.15 78L114.2 114.2L78 92.145L68 133.337L58 92.145L21.8 114.2L43.86 78L2.66 67.999L43.86 57.997L21.8 21.797L58 43.853L68 2.66Z"
+              fill="currentColor"
+              stroke="var(--text-color)"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+      </div>
+
+      <div class="sc-hero-pages__content">
+        <p class="sc-hero-pages__eyebrow">{{ 'service_catalog.services.eyebrow' | t }}</p>
+        <h1 class="sc-hero-pages__title">
+          {%- if word_count > 2 -%}
+            {%- for word in title_words -%}
+              {%- if forloop.index <= prefix_limit -%}
+                {{ word }}{{ ' ' }}
+              {%- endif -%}
+            {%- endfor -%}
+            <span class="sc-hero-pages__highlight">
+              {%- for word in title_words -%}
+                {%- if forloop.index > prefix_limit -%}
+                  {{ word }}{%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </span>
+          {%- else -%}
+            <span class="sc-hero-pages__highlight">{{ raw_title }}</span>
+          {%- endif -%}
+        </h1>
+        {% if service_catalog.service.excerpt != blank %}
+          <p class="sc-hero-pages__subtitle">{{ service_catalog.service.excerpt }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if section.settings.show_marquee != false %}
+    <div class="sc-hero-marquee">
+      {% render 'QM-marquee-strip', is_rtl: is_rtl %}
+    </div>
+  {% endif %}
+
+  <div class="gl-container">
+    <a class="service-catalog-link" href="{{ service_catalog.profile.services_url }}">{{ 'service_catalog.services.back' | t }}</a>
+    {% if section.settings.show_image != false and service_catalog.service.image != blank or service_catalog.service.description != blank %}
+      <div class="service-catalog-detail-hero">
+        {% if section.settings.show_image != false and service_catalog.service.image != blank %}<img src="{{ service_catalog.service.image }}" alt="{{ service_catalog.service.name }}">{% endif %}
+        {% if service_catalog.service.description != blank %}
+          <div class="service-catalog-detail-hero__content">
+            <div class="service-catalog-richtext">{{ service_catalog.service.description }}</div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_gallery != false and service_catalog.service.gallery.size > 0 %}
+      <div class="service-catalog-gallery" data-service-catalog-gallery>
+        {% for image in service_catalog.service.gallery %}<img src="{{ image }}" alt="{{ service_catalog.service.name }}" loading="lazy" tabindex="0" role="button" data-service-catalog-gallery-image>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_sections != false and service_catalog.service.sections.size > 0 %}
+      <div class="service-catalog-content-sections">
+        {% for content_section in service_catalog.service.sections %}
+          {% render 'service-catalog-section', content_section: content_section, is_rtl: is_rtl %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_team != false and service_catalog.service.team_members.size > 0 %}
+      <section class="service-catalog-related">
+        <h2>{{ 'service_catalog.team.related' | t }}</h2>
+        <div class="service-catalog-inline-links">{% for member in service_catalog.service.team_members %}<a href="{{ member.url }}">{{ member.name }}</a>{% endfor %}</div>
+      </section>
+    {% endif %}
+    {% if service_catalog.service.team_members != blank %}
+      <script type="application/json" data-service-team-members>{{ service_catalog.service.team_members | json }}</script>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<section class="gl-section service-catalog-section"><div class="gl-container"><p class="service-catalog-empty">{{ 'service_catalog.services.unavailable' | t }}</p></div></section>
+{% endif %}
+
+<style>
+  .sc-hero-pages {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-background);
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text-color) 12%, transparent) 2px,
+      transparent 2px
+    );
+    background-size: 48px 48px;
+    background-position: center top;
+    color: var(--text-color);
+    padding: 168px 24px 88px;
+    margin-bottom: 48px;
+    font-family: var(--font-body);
+  }
+
+  .sc-hero-pages.sc-hero-pages--with-marquee {
+    margin-bottom: 0;
+  }
+
+  .sc-hero-marquee {
+    margin-bottom: 48px;
+  }
+
+  .sc-hero-pages__container {
+    position: relative;
+    max-width: var(--container, 1320px);
+    margin: 0 auto;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sc-hero-pages__content {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sc-hero-pages__eyebrow {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background-color: var(--color-discrimination);
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+    box-shadow: 0 3px 0 var(--text-color);
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .sc-hero-pages__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 4.2vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.32;
+    color: var(--text-color);
+    letter-spacing: -0.01em;
+  }
+
+  .sc-hero-pages__highlight {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+    padding-inline: 4px;
+  }
+
+  .sc-hero-pages__highlight::after {
+    content: "";
+    position: absolute;
+    inset-inline: -4px;
+    bottom: 0.08em;
+    height: 16px;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    z-index: -1;
+  }
+
+  .sc-hero-pages__subtitle {
+    margin: 0;
+    max-width: 620px;
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    line-height: 1.7;
+    color: var(--text-color);
+    opacity: 0.82;
+  }
+
+  .sc-hero-pages__decorations {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sc-hero-pages__deco {
+    position: absolute;
+    display: block;
+  }
+
+  .sc-hero-pages__deco svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sc-hero-pages__deco--arrow {
+    inset-inline-start: clamp(12px, 5vw, 72px);
+    top: 22%;
+    width: 98px;
+    height: 60px;
+    color: var(--color-primary);
+  }
+
+  .sc-hero-pages[dir="rtl"] .sc-hero-pages__deco--arrow {
+    transform: scaleX(-1);
+  }
+
+  .sc-hero-pages__deco--star {
+    inset-inline-end: clamp(8px, 4vw, 56px);
+    bottom: 6%;
+    width: 124px;
+    height: 124px;
+    color: var(--color-discrimination);
+  }
+
+  @media (max-width: 1023px) {
+    .sc-hero-pages__deco--arrow {
+      width: 72px;
+      height: 44px;
+      top: 12%;
+    }
+
+    .sc-hero-pages__deco--star {
+      width: 88px;
+      height: 88px;
+      bottom: 4%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .sc-hero-pages {
+      padding: 124px 16px 48px;
+      margin-bottom: 32px;
+      background-size: 38px 38px;
+    }
+
+    .sc-hero-pages.sc-hero-pages--with-marquee {
+      margin-bottom: 0;
+    }
+
+    .sc-hero-marquee {
+      margin-bottom: 32px;
+    }
+
+    .sc-hero-pages__container {
+      min-height: 180px;
+    }
+
+    .sc-hero-pages__content {
+      gap: 14px;
+    }
+
+    .sc-hero-pages__title {
+      font-size: 1.75rem;
+      line-height: 1.35;
+    }
+
+    .sc-hero-pages__highlight::after {
+      height: 10px;
+      bottom: 0.06em;
+    }
+
+    .sc-hero-pages__subtitle {
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+
+    .sc-hero-pages__decorations {
+      display: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+    "name": {
+        "en": "Service Detail",
+        "ar": "تفاصيل الخدمة"
+    },
+    "category": "service-catalog",
+    "reusable": false,
+    "page_types": [
+        "service"
+    ],
+    "settings": [
+        {
+            "type": "checkbox",
+            "id": "show_marquee",
+            "label": "Show Marquee Strip",
+            "label_ar": "إظهار شريط النص المتحرك",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_breadcrumb",
+            "label": "Show Breadcrumb",
+            "label_ar": "إظهار مسار التنقل (Breadcrumb)",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_image",
+            "label": "Show service image",
+            "label_ar": "إظهار صورة الخدمة",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_gallery",
+            "label": "Show gallery",
+            "label_ar": "إظهار المعرض",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_sections",
+            "label": "Show service sections",
+            "label_ar": "إظهار أقسام الخدمة",
+            "default": true
+        },
+        {
+            "type": "checkbox",
+            "id": "show_team",
+            "label": "Show team members",
+            "label_ar": "إظهار أعضاء الفريق",
+            "default": true
+        }
+    ],
+    "defaults": {
+        "show_marquee": true,
+        "show_breadcrumb": true,
+        "show_image": true,
+        "show_gallery": true,
+        "show_sections": true,
+        "show_team": true
+    }
+}
+{% endschema %}

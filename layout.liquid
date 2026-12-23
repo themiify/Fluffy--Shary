@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="{{ shop.locale }}" dir="{% if request.is_rtl %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <!-- Fonts (dynamic from theme settings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin>
+      <!-- Resource Hints & DNS Prefetch -->
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://unpkg.com">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+    <!-- Fonts (dynamic from theme settings) -->
+    {% assign selected_font = theme.body_font | default: 'Cairo' %}
+    {% assign font_param = selected_font | replace: ' ', '+' %}
+    {% case selected_font %}
+      {% when 'Cairo' or 'Tajawal' or 'Alexandria' or 'Rubik' or 'Mada' or 'Inter' or 'Outfit' or 'Poppins' %}
+        {% assign font_weights = ':wght@300;400;500;600;700;800;900' %}
+      {% when 'Almarai' %}
+        {% assign font_weights = ':wght@300;400;700;800' %}
+      {% when 'Amiri' or 'Aref Ruqaa' or 'Mirza' %}
+        {% assign font_weights = ':wght@400;700' %}
+      {% when 'Lalezar' or 'Vibes' or 'Katibeh' or 'Rakkas' or 'Qahiri' %}
+        {% assign font_weights = '' %}
+      {% when 'Noto Sans Arabic' or 'Noto Kufi Arabic' or 'Baloo Bhaijaan 2' or 'Changa' or 'Plus Jakarta Sans' or 'Manrope' or 'Zain' %}
+        {% assign font_weights = ':wght@300;400;500;600;700;800' %}
+      {% else %}
+        {% assign font_weights = ':wght@300;400;500;600;700' %}
+    {% endcase %}
+
+    <!-- Async & Deferred Vendor Assets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Custom CSS from tenant -->
+    {% if custom_css %}
+      <style>
+        {{ custom_css }}
+      </style>
+    {% endif %}
+
+    <!-- Theme settings as CSS variables -->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family={{ font_param }}{{ font_weights }}&display=swap');
+
+      :root {
+        --color-primary: {{ theme.primary_color | default: '#FF6B55' }};
+        --color-secondary: {{ theme.secondary_color | default: '#A58BFA' }};
+        --color-discrimination: {{ theme.discrimination | default: '#F7D84B' }};
+        --discrimination: var(--color-discrimination);
+        --color-accent: var(--color-discrimination);
+        --text-color: {{ theme.text_color | default: '#171717' }};
+        --text-color-secondary: {{ theme.text_secondary | default: '#FFFFFF' }};
+        --text-secondary: var(--text-color-secondary);
+        --text-color-gray: var(--text-color-secondary);
+        --color-background: {{ theme.background_color | default: '#F8F6F0' }};
+        --color-background-subtle: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --color-background-card: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --subtle-bg: var(--color-background-subtle);
+        --text-color-light: var(--text-color);
+        --color-background-light: var(--color-background);
+        --gl-primary: var(--color-primary);
+        --gl-secondary: var(--color-secondary);
+        --gl-accent: var(--color-discrimination);
+        --gl-discrimination: var(--color-discrimination);
+        --gl-surface: var(--color-background);
+        --gl-surface-subtle: var(--color-background-subtle);
+        --gl-bg-alt: var(--color-background-subtle);
+        --gl-text: var(--text-color);
+        --gl-text-secondary: var(--text-color-secondary);
+        --gl-border: color-mix(in srgb, var(--text-color) 12%, transparent);
+        --gl-border-subtle: color-mix(in srgb, var(--text-color-secondary) 20%, transparent);
+        {% if theme.container_width %}--container: {{ theme.container_width }}px;{% endif %}
+        {% if theme.base_font_size %}--font-size: {{ theme.base_font_size }}px;{% endif %}
+        --font-body: '{{ selected_font }}', sans-serif;
+        --font-heading: var(--font-body);
+        --gl-font-body: var(--font-body);
+
+        {% assign bg_type = theme.background_type | default: settings.background_type | default: 'image' %}
+        {% assign global_bg_image = '' %}
+        {% if bg_type == 'image' %}
+          {% if theme.background_image != blank %}
+            {% if theme.background_image.url != blank %}
+              {% assign global_bg_image = theme.background_image.url %}
+            {% elsif theme.background_image.src != blank %}
+              {% assign global_bg_image = theme.background_image.src %}
+            {% else %}
+              {% assign global_bg_image = theme.background_image %}
+            {% endif %}
+          {% elsif settings.background_image != blank %}
+            {% if settings.background_image.url != blank %}
+              {% assign global_bg_image = settings.background_image.url %}
+            {% elsif settings.background_image.src != blank %}
+              {% assign global_bg_image = settings.background_image.src %}
+            {% else %}
+              {% assign global_bg_image = settings.background_image %}
+            {% endif %}
+          {% else %}
+            {% assign global_bg_image = '' %}
+          {% endif %}
+        {% endif %}
+        {% assign raw_opacity = theme.background_image_opacity | default: settings.background_image_opacity | default: 5 %}
+        {% assign img_opacity = raw_opacity | times: 1.0 | divided_by: 100.0 %}
+        --bg-image-opacity: {{ img_opacity }};
+        {% assign bg_blend = theme.background_blend_mode | default: settings.background_blend_mode | default: 'normal' %}
+        --bg-blend-mode: {{ bg_blend }};
+        {% if global_bg_image != blank %}
+          --background-image: url('{{ global_bg_image }}');
+        {% else %}
+          --background-image: none;
+        {% endif %}
+      }
+
+      /* Global Store Background Styling (Base Qimmah Color + Pattern Overlay) */
+      html {
+        min-height: 100%;
+        background-color: var(--color-background, #F8F6F0) !important;
+      }
+
+      body {
+        min-height: 100vh;
+        position: relative;
+        background-color: var(--color-background, #F8F6F0) !important;
+      }
+
+      .gl-global-bg-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        background-image: var(--background-image) !important;
+        opacity: var(--bg-image-opacity, 0.05) !important;
+        mix-blend-mode: var(--bg-blend-mode, normal) !important;
+        {% if theme.background_image_style == 'cover' %}
+          background-repeat: no-repeat !important;
+          background-size: cover !important;
+          background-position: center !important;
+        {% elsif theme.background_image_style == 'fixed' %}
+          background-repeat: repeat !important;
+          background-size: auto !important;
+          background-attachment: fixed !important;
+        {% else %}
+          background-repeat: repeat !important;
+          background-size: auto !important;
+        {% endif %}
+      }
+
+      {% if bg_type == 'color' or global_bg_image == blank %}
+      .gl-global-bg-overlay {
+        display: none !important;
+      }
+      {% endif %}
+
+      header,
+      main,
+      #main-content,
+      footer,
+      nav {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Main container must be transparent so the body background & pattern show through */
+      main,
+      #main-content,
+      body main {
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+
+      /* Sections default to transparent so the store's global background color and pattern show through seamlessly */
+      .rt-hero-section:not(.rt-has-custom-bg),
+      .rt-about-section:not(.rt-has-custom-bg),
+      .rt-categories-section:not(.rt-has-custom-bg),
+      .rt-prod-section:not(.rt-has-custom-bg),
+      .rt-products-section:not(.rt-has-custom-bg),
+      .rt-features-section:not(.rt-has-custom-bg),
+      .rt-blog-section:not(.rt-has-custom-bg),
+      .rt-testimonials-section:not(.rt-has-custom-bg),
+      .rt-faq-section:not(.rt-has-custom-bg),
+      .rt-map-section:not(.rt-has-custom-bg),
+      .rt-insta-section:not(.rt-has-custom-bg),
+      .rt-store-features-section:not(.rt-has-custom-bg),
+      .rt-sp-section:not(.rt-has-custom-bg),
+      .rt-offers-section:not(.rt-has-custom-bg),
+      .rt-marquee-section:not(.rt-has-custom-bg),
+      .ta-fp-section:not(.rt-has-custom-bg) {
+        background-color: transparent;
+      }
+{% if theme.absolute_header %}
+  nav .gl-breadcrumb {
+    margin-top: var(--header-height);
+    padding-block: clamp(1rem, 0.8469rem + 0.6531vw, 1.5rem);
+  }
+{% endif %}
+{% if theme.product_card_bg_style == 'full' %}
+  .gl-product-card-vertical-custom::before {
+    height: 100% !important;
+  }
+{% elsif theme.product_card_bg_style == 'none' %}
+.gl-product-card-vertical-custom::before {
+  display: none !important;
+}
+{% endif %}
+{% if theme.show_quick_view == false %}
+  .gl-product-card .rt-card-quick-view,
+  .gl-product-card .rt-quick-view-btn,
+  .gl-product-card [data-gl-action="quick-view"],
+  .rt-product-card .rt-card-quick-view,
+  .rt-product-card [data-gl-action="quick-view"],
+  .rt-offer-card .rt-offer-btn-quick-view,
+  .rt-offer-card [data-gl-action="quick-view"] {
+    display: none !important;
+  }
+{% endif %}
+{% if theme.show_quick_add == false %}
+  .gl-product-card .gl-add-to-cart-btn,
+  .gl-product-card .rt-btn-tactile-cart,
+  .gl-product-card [data-gl-action="quick-add"],
+  .rt-product-card .gl-add-to-cart-btn,
+  .rt-product-card .rt-btn-tactile-cart,
+  .rt-product-card [data-gl-action="quick-add"],
+  .rt-offer-card [data-gl-action="quick-add"],
+  .rt-sp-product-slide [data-gl-action="quick-add"] {
+    display: none !important;
+  }
+{% endif %}
+{% if theme.show_wishlist == false %}
+  .gl-product-card .rt-btn-tactile-wishlist,
+  .gl-product-card .wishlist-btn-tactile,
+  .gl-product-card [data-gl-action="wishlist-toggle"],
+  .rt-product-card .rt-btn-tactile-wishlist,
+  .rt-product-card [data-gl-action="wishlist-toggle"],
+  .rt-offer-card [data-gl-action="wishlist-toggle"],
+  .rt-sp-product-slide [data-gl-action="wishlist-toggle"] {
+    display: none !important;
+  }
+{% endif %}
+{% if theme.show_compare == false %}
+  .gl-product-card .rt-btn-tactile-compare,
+  .gl-product-card [data-gl-action="compare-toggle"],
+  .rt-product-card .rt-btn-tactile-compare,
+  .rt-product-card [data-gl-action="compare-toggle"],
+  .rt-offer-card [data-gl-action="compare-toggle"],
+  .rt-sp-product-slide [data-gl-action="compare-toggle"],
+  #compareFloatBtn,
+  .open-compare-modal {
+    display: none !important;
+  }
+{% endif %}
+
+/* Compact quantity control wrapper */
+.gl-product-quantity.gl-qty-compact {
+  min-width: 120px;
+  max-width: 120px;
+  height: 38px;
+  padding: 5px 10px;
+  margin-top: 0;
+  border-radius: 8px;
+  border: 1px solid var(--gl-border, #f0e6ea);
+  background-color: var(--color-background-subtle, #ffffff);
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.gl-product-quantity.gl-qty-compact button {
+  font-size: 16px;
+  height: 100%;
+  width: auto;
+  padding: 0 5px;
+}
+.gl-product-quantity.gl-qty-compact input {
+  font-size: 14px;
+  width: 40px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  color: var(--color-primary);
+  outline: none;
+  height: 100%;
+}
+
+/* Remove browser spin-buttons (arrows) on all number inputs in product details page */
+.product-single input[type="number"]::-webkit-outer-spin-button,
+.product-single input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.product-single input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+    </style>
+  </head>
+  <body class="{% if request.is_rtl %}rtl{% else %}ltr{% endif %} {{ shop.locale }}">
+    <!-- Global background pattern overlay for seamless retro theme styling -->
+    <div class="gl-global-bg-overlay" aria-hidden="true"></div>
+
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1000] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-md focus:shadow-xl">
+      {% if request.is_rtl %}التخطي إلى المحتوى الرئيسي{% else %}Skip to main content{% endif %}
+    </a>
+
+    {% if request.is_rtl or shop.locale == 'ar' %}
+      {% assign store_logo = theme.store_logo_ar | default: theme.store_logo | default: theme.store_logo_en %}
+    {% else %}
+      {% assign store_logo = theme.store_logo_en | default: theme.store_logo | default: theme.store_logo_ar %}
+    {% endif %}
+    {% if store_logo.url %}
+      {% assign store_logo = store_logo.url %}
+    {% endif %}
+    {% assign loader_style = theme.loader_style | default: 'sunburst' %}
+    {% assign loader_bg_style = theme.loader_bg_style | default: 'theme' %}
+    {% assign loader_speed = theme.loader_speed | default: 'normal' %}
+    {% assign loader_size = theme.loader_size | default: 'medium' %}
+    {% assign loader_show_text = theme.loader_show_text %}
+    {% if loader_show_text == nil %}{% assign loader_show_text = true %}{% endif %}
+    {% if request.is_rtl or shop.locale == 'ar' %}
+      {% assign loader_text = theme.loader_text_ar | default: 'جاري التحميل...' %}
+    {% else %}
+      {% assign loader_text = theme.loader_text_en | default: 'Loading...' %}
+    {% endif %}
+
+    <div
+      class="gl-page-loader gl-loader-bg-{{ loader_bg_style }} rt-loader-speed-{{ loader_speed }} rt-loader-size-{{ loader_size }}"
+      id="gl-page-loader"
+      aria-hidden="true">
+      <div class="gl-loader-inner">
+        {% if loader_style == 'sunburst' %}
+          <!-- Qimmah Sunburst Star Loader -->
+          <div class="qm-loader qm-loader-sunburst" aria-label="Loading...">
+            <svg class="qm-loader-sunburst-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="52" stroke="var(--text-color, #171717)" stroke-width="2" stroke-dasharray="6 8" opacity="0.28" class="qm-sunburst-ring"/>
+              <g class="qm-sunburst-star">
+                <path d="M60 10L68.5 38.5L95 22L80 50L110 60L80 70L95 98L68.5 81.5L60 110L51.5 81.5L25 98L40 70L10 60L40 50L25 22L51.5 38.5L60 10Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="60" cy="60" r="16" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.5"/>
+                <circle cx="60" cy="60" r="6" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+        {% elsif loader_style == 'chevrons' %}
+          <!-- Qimmah Launch Chevrons Loader (Hero Motif) -->
+          <div class="qm-loader qm-loader-chevrons" aria-label="Loading...">
+            <div class="qm-chevrons-pill">
+              <svg class="qm-chevron-item qm-chevron-1" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+              <svg class="qm-chevron-item qm-chevron-2" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+              <svg class="qm-chevron-item qm-chevron-3" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-secondary, #A58BFA)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+              <svg class="qm-chevron-item qm-chevron-4" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        {% elsif loader_style == 'orbit' %}
+          <!-- Qimmah Creative Orbit Loader -->
+          <div class="qm-loader qm-loader-orbit" aria-label="Loading...">
+            <svg class="qm-loader-orbit-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="42" stroke="var(--text-color, #171717)" stroke-width="2" stroke-dasharray="8 6"/>
+              <circle cx="60" cy="60" r="18" fill="var(--color-secondary, #A58BFA)" stroke="var(--text-color, #171717)" stroke-width="2.5" class="qm-orbit-core"/>
+              <g class="qm-orbit-track">
+                <circle cx="60" cy="18" r="10" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
+                <circle cx="96.4" cy="81" r="8" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
+                <circle cx="23.6" cy="81" r="7" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
+              </g>
+            </svg>
+          </div>
+        {% elsif loader_style == 'bars' %}
+          <!-- Qimmah Growth Pulse Bars Loader -->
+          <div class="qm-loader qm-loader-bars" aria-label="Loading...">
+            <div class="qm-bars-card">
+              <span class="qm-bar qm-bar-1"></span>
+              <span class="qm-bar qm-bar-2"></span>
+              <span class="qm-bar qm-bar-3"></span>
+              <span class="qm-bar qm-bar-4"></span>
+            </div>
+          </div>
+        {% else %}
+          {% if store_logo != blank %}
+            <div class="gl-logo-wrap qm-loader-logo-card">
+              <img
+                src="{{ store_logo }}"
+                alt="{{ shop.name | escape }} loader"
+                loading="eager">
+            </div>
+          {% else %}
+            <div class="qm-loader qm-loader-sunburst" aria-label="Loading...">
+              <svg class="qm-loader-sunburst-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g class="qm-sunburst-star">
+                  <path d="M60 10L68.5 38.5L95 22L80 50L110 60L80 70L95 98L68.5 81.5L60 110L51.5 81.5L25 98L40 70L10 60L40 50L25 22L51.5 38.5L60 10Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="60" cy="60" r="16" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.5"/>
+                </g>
+              </svg>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if loader_show_text and loader_text != blank %}
+          <div class="rt-loader-text" dir="auto">
+            <span>{{ loader_text }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+
+    <!-- Quick View Popup -->
+    <div class="gl-quick-view-overlay" id="quickViewModal">
+      <div class="gl-quick-view-content">
+        <button class="gl-quick-view-close" aria-label="Close quick view">✕</button>
+        <div class="gl-quick-view-body">
+          <div class="gl-quick-view-image">
+            <div class="gl-quick-view-gallery">
+              <div class="gl-quick-view-main-image">
+                <img
+                  id="quickViewImage"
+                  src=""
+                  alt=""
+                  loading="lazy">
+                <video
+                  id="quickViewVideo"
+                  class="gl-quick-view-video"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  style="display: none; position: relative; z-index: 5; width: 100%; height: 100%; object-fit: contain; padding: 20px 10px; box-sizing: border-box; background: #000; border-radius: 4px;"></video>
+                <div class="rt-floating-share-wrap gl-floating-share-wrapper">
+                  <button
+                    type="button"
+                    class="rt-floating-share-btn share-trigger"
+                    data-share-url=""
+                    aria-expanded="false"
+                    aria-label="{% if request.is_rtl %}مشاركة{% else %}Share{% endif %}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="18" cy="5" r="3"></circle>
+                      <circle cx="6" cy="12" r="3"></circle>
+                      <circle cx="18" cy="19" r="3"></circle>
+                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                  </button>
+                  <div class="share-dropdown rt-share-dropdown">
+                    <a
+                      href="{{ theme.social_facebook }}"
+                      class="gl-share-facebook"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="Facebook">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    </a>
+                    <a
+                      href="{{ theme.social_twitter }}"
+                      class="gl-share-twitter"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="Twitter">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+                    </a>
+                    <a
+                      href="{{ theme.social_whatsapp }}"
+                      class="gl-share-whatsapp"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="WhatsApp">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="gl-quick-view-thumbnails" id="quickViewThumbnails">
+                <!-- Thumbnails will be dynamically added here -->
+              </div>
+            </div>
+          </div>
+          <div class="gl-quick-view-info">
+
+            <div id="quickViewCategory" class="gl-quick-view-category"></div>
+            <h2 id="quickViewTitle" class="gl-quick-view-title line-clamp-2"></h2>
+            <div
+              id="quickViewDescription"
+              class="gl-quick-view-description"
+              style="display: none;">
+              <p></p>
+            </div>
+
+
+            <div class="gl-quick-view-meta">
+              <div id="quickViewMetaInfo" class="gl-quick-view-meta-detail">
+                <!-- Meta info will be dynamically added here -->
+              </div>
+              <div class="share-rat">
+                <div id="quickViewRating" class="gl-quick-view-rating">
+                  <div
+                    class="gl-stars"
+                    role="img"
+                    aria-label="Product rating">
+                    <!-- Stars will be dynamically added -->
+                  </div>
+                  <a href="#" class="gl-quick-view-reviews-link"></a>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="gl-quick-view-actions">
+              <div class="qtypr">
+
+                <div class="gl-quick-view-quantity">
+                  <span class="label-qty">
+                    {% if request.is_rtl %}الكمية{% else %}Qty{% endif %}
+                  </span>
+                  <div class="gl-product-quantity">
+                    <button
+                      type="button"
+                      aria-label="{% if request.is_rtl %}تقليل الكمية{% else %}Decrease quantity{% endif %}"
+                      data-qty-minus>−</button>
+                    <input
+                      type="number"
+                      name="quantity"
+                      value="1"
+                      min="1"
+                      max="99"
+                      aria-label="{% if request.is_rtl %}الكمية{% else %}Quantity{% endif %}">
+                    <button
+                      type="button"
+                      aria-label="{% if request.is_rtl %}زيادة الكمية{% else %}Increase quantity{% endif %}"
+                      data-qty-plus>+</button>
+                  </div>
+                </div>
+                <div class="gl-quick-view-price">
+                  <span id="quickViewPrice" class="current"></span>
+                  <span
+                    id="quickViewOriginalPrice"
+                    class="original"
+                    style="display: none;"></span>
+                </div>
+              </div>
+
+              <div class="gl-quick-view-buttons">
+                <button
+                  type="button"
+                  id="quickViewQuickAdd"
+                  class="rt-btn-tactile rt-btn-tactile-cart gl-add-to-cart-btn"
+                  data-gl-action="quick-add"
+                  data-product-id=""
+                  data-add-to-cart-url="">
+                  <span class="rt-btn-shadow" aria-hidden="true"></span>
+                  <span class="rt-btn-face">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span>{% if request.is_rtl %}أضف للسلة{% else %}Add to Cart{% endif %}</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  id="quickViewWishlist"
+                  class="rt-btn-tactile rt-btn-tactile-wishlist wishlist-btn-tactile"
+                  aria-label="{% if request.is_rtl %}أضف إلى المفضلة{% else %}Add to Wishlist{% endif %}"
+                  title="{% if request.is_rtl %}المفضلة{% else %}Wishlist{% endif %}"
+                  data-gl-action="wishlist-toggle"
+                  data-product-id=""
+                  data-wishlist-url="/api/customers/account/wishlist"
+                  data-wishlist-index-url="/api/customers/account/wishlist"
+                  data-login-url="{{ routes.account_login_url | default: '/customer/login' }}"
+                  aria-pressed="false">
+                  <span class="rt-btn-shadow" aria-hidden="true"></span>
+                  <span class="rt-btn-face">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </span>
+                </button>
+
+                <a
+                  id="quickViewLink"
+                  href=""
+                  class="gl-btn btn-buy rt-btn-tactile rt-btn-tactile-buy">
+                  <span class="rt-btn-shadow" aria-hidden="true"></span>
+                  <span class="rt-btn-face">
+                    {% if request.is_rtl %}عرض المنتج{% else %}View Product{% endif %}
+                  </span>
+                </a>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compare Floating Button -->
+    <button
+      type="button"
+      class="custom-button open-compare-modal fixed ltr:right-[-47px] rtl:left-[-31px] top-[36%] flex items-center z-50 rotate-[270deg]"
+      id="compareFloatBtn"
+      aria-label="{% if request.is_rtl %}قائمة المقارنة{% else %}Compare list{% endif %}">
+      <i class="fa-solid fa-code-compare text-lg"></i>
+      <span class="compare-btn-label {% if request.is_rtl %}{% else %}sm:mx-1.5 mx-1{% endif %}">
+        {% if request.is_rtl %}المقارنة{% else %}Compare{% endif %}
+      </span>
+      <span id="compare-count" class="compare-floating-badge">0</span>
+    </button>
+
+    <!-- Compare Modal -->
+    <div id="compare-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+      <div class="compare-modal-card">
+        <!-- Header -->
+        <div class="compare-modal-header">
+          <div class="compare-modal-title-area">
+            <div class="compare-modal-icon-badge">
+              <i class="fa-solid fa-code-compare"></i>
+            </div>
+            <div class="compare-modal-title-content">
+              <h3 id="compareModalTitle" class="compare-modal-title">
+                {% if request.is_rtl %}مقارنة المنتجات{% else %}Product Comparison{% endif %}
+              </h3>
+              <p class="compare-modal-subtitle">
+                {% if request.is_rtl %}قارن بين الأصناف والأسعار والمواصفات بسهولة{% else %}Compare items, prices, and specifications easily{% endif %}
+              </p>
+            </div>
+          </div>
+          <div class="compare-modal-header-actions">
+            <button
+              type="button"
+              id="compareClearBtn"
+              class="compare-clear-btn">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+              <span>{% if request.is_rtl %}مسح الكل{% else %}Clear All{% endif %}</span>
+            </button>
+            <button id="close-compare-modal" class="compare-modal-close-btn" type="button" aria-label="{% if request.is_rtl %}إغلاق{% else %}Close{% endif %}">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Body / Content -->
+        <div class="compare-modal-body">
+          <div id="compare-empty-state" class="compare-empty-state hidden">
+            <div class="compare-empty-icon">
+              <i class="fa-solid fa-code-compare"></i>
+            </div>
+            <h4 class="compare-empty-title">
+              {% if request.is_rtl %}قائمة المقارنة فارغة{% else %}Your comparison list is empty{% endif %}
+            </h4>
+            <p class="compare-empty-desc">
+              {% if request.is_rtl %}لم تقم بإضافة أي منتجات للمقارنة بعد. تصفح متجرنا واختر منتجاتك المفضلة!{% else %}You haven't added any products to compare yet. Explore our store and find your favorites!{% endif %}
+            </p>
+            <button type="button" class="compare-empty-cta" id="compareEmptyCta">
+              <i class="fa-solid fa-bag-shopping"></i>
+              <span>{% if request.is_rtl %}تصفح المنتجات{% else %}Explore Products{% endif %}</span>
+            </button>
+          </div>
+
+          <div id="compare-content-wrap" class="compare-content-wrap">
+            <div class="compare-table-wrapper">
+              <table id="compare-table" class="compare-table">
+                <tbody id="compare-list-container">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="mobile-compare" class="compare-mobile-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Section -->
+    {{ content_for_header }}
+
+    <!-- Dynamic Breadcrumb Navigation -->
+    {% assign is_rtl = request.is_rtl %}
+    {% assign page_type = page.type %}
+    {% assign current_title = page.title %}
+
+    {% unless page_type == 'home' or page_type == 'contact-us' or page_type == 'about-us' %}
+      {% capture breadcrumb_html %}
+        <nav class="{{page_type}}-breadcrumbs" aria-label="Breadcrumb" >
+          <div class="gl-container">
+            <ol class="gl-breadcrumb">
+              <li>
+                <a href="/">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                  </svg>
+                  <span>{% if is_rtl %}الرئيسية{% else %}Home{% endif %}</span>
+                </a>
+              </li>
+              
+              {% case page_type %}
+                {% when 'home' %}
+                  <li  class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{% if is_rtl %}الرئيسية{% else %}Home{% endif %}</span>
+                  </li>
+                  
+                {% when 'category' %}
+                  <li class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    {% assign cat_crumb_title = category.name | default: current_title %}
+                    {% if cat_crumb_title == blank %}
+                      {% if is_rtl %}{% assign cat_crumb_title = 'كل المنتجات' %}{% else %}{% assign cat_crumb_title = 'All Products' %}{% endif %}
+                    {% endif %}
+                    <span class="active">{{ cat_crumb_title }}</span>
+                  </li>
+                  
+                {% when 'product' %}
+                  {% if product.category %}
+                    <li class="wrapper">
+                      <span class="gl-breadcrumb-separator">
+                        {% if is_rtl %}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                          </svg>
+                        {% else %}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                          </svg>
+                        {% endif %}
+                      </span>
+                      <a href="{{ product.category.url }}">{{ product.category.name }}</a>
+                    </li>
+                  {% endif %}
+                  <li class="wrapper">
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{{ product.name | default: 'تفاصيل المنتج' }}</span>
+                  </li>
+                  
+                {% when 'search' %}
+                  <li class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{% if is_rtl %}البحث{% else %}Search{% endif %}</span>
+                  </li>
+                  
+                {% when 'cart' %}
+                  <li  class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{% if is_rtl %}السلة{% else %}Cart{% endif %}</span>
+                  </li>
+                  
+                {% when 'cms' %}
+                  <li class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{{ current_title }}</span>
+                  </li>
+                  
+                {% when 'custom' %}
+                  <li class="wrapper" >
+                    <span class="gl-breadcrumb-separator">
+                      {% if is_rtl %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                      {% else %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                      {% endif %}
+                    </span>
+                    <span class="active">{{ current_title }}</span>
+                  </li>
+                  
+                {% else %}
+                  {% assign fallback_crumb_title = current_title %}
+                  {% if fallback_crumb_title == blank %}
+                    {% case page_type %}
+                      {% when 'products' %}{% if is_rtl %}{% assign fallback_crumb_title = 'كل المنتجات' %}{% else %}{% assign fallback_crumb_title = 'All Products' %}{% endif %}
+                      {% when 'categories' %}{% if is_rtl %}{% assign fallback_crumb_title = 'التصنيفات' %}{% else %}{% assign fallback_crumb_title = 'Categories' %}{% endif %}
+                      {% when 'wishlist' %}{% if is_rtl %}{% assign fallback_crumb_title = 'المفضلة' %}{% else %}{% assign fallback_crumb_title = 'Wishlist' %}{% endif %}
+                      {% when 'checkout' %}{% if is_rtl %}{% assign fallback_crumb_title = 'إتمام الطلب' %}{% else %}{% assign fallback_crumb_title = 'Checkout' %}{% endif %}
+                      {% when 'account' %}{% if is_rtl %}{% assign fallback_crumb_title = 'حسابي' %}{% else %}{% assign fallback_crumb_title = 'My Account' %}{% endif %}
+                      {% when 'orders' %}{% if is_rtl %}{% assign fallback_crumb_title = 'طلباتي' %}{% else %}{% assign fallback_crumb_title = 'My Orders' %}{% endif %}
+                      {% when 'blog' %}{% if is_rtl %}{% assign fallback_crumb_title = 'المدونة' %}{% else %}{% assign fallback_crumb_title = 'Blog' %}{% endif %}
+                      {% when 'login' %}{% if is_rtl %}{% assign fallback_crumb_title = 'تسجيل الدخول' %}{% else %}{% assign fallback_crumb_title = 'Login' %}{% endif %}
+                      {% when 'register' %}{% if is_rtl %}{% assign fallback_crumb_title = 'إنشاء حساب' %}{% else %}{% assign fallback_crumb_title = 'Register' %}{% endif %}
+                    {% endcase %}
+                  {% endif %}
+                  {% if fallback_crumb_title != blank %}
+                    <li class="wrapper" >
+                      <span class="gl-breadcrumb-separator">
+                        {% if is_rtl %}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                          </svg>
+                        {% else %}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                          </svg>
+                        {% endif %}
+                      </span>
+                      <span class="active">{{ fallback_crumb_title }}</span>
+                    </li>
+                  {% endif %}
+                {% endcase %}
+            </ol>
+          </div>
+        </nav>
+      {% endcapture %}
+
+      {{ breadcrumb_html }}
+    {% endunless %}
+    <!-- Main Content -->
+    <main
+      id="main-content"
+      class="{{page.type}} {{page.title}}"
+      tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    <!-- Footer Section -->
+    {{ content_for_footer }}
+
+    {% comment %} Global Retro Theme Promo Popup {% endcomment %}
+    {% assign popup_enabled = theme.popup_enabled %}
+    {% if popup_enabled %}
+      {% assign is_popup_rtl = request.is_rtl %}
+      {% if shop.locale == 'ar' %}
+        {% assign is_popup_rtl = true %}
+      {% endif %}
+      {% if is_popup_rtl %}
+        {% assign popup_title = theme.popup_title_ar | default: 'عرض خاص لفترة محدودة!' %}
+        {% assign popup_desc = theme.popup_description_ar | default: 'استمتع بخصومات حصرية على تشكيلتنا الكلاسيكية المختارة.' %}
+        {% assign popup_btn_text = theme.popup_button_text_ar | default: 'تسوق الآن' %}
+      {% else %}
+        {% assign popup_title = theme.popup_title_en | default: 'Special Limited-Time Offer!' %}
+        {% assign popup_desc = theme.popup_description_en | default: 'Enjoy exclusive discounts on our curated Qimmah collection.' %}
+        {% assign popup_btn_text = theme.popup_button_text_en | default: 'Shop Now' %}
+      {% endif %}
+      {% assign popup_show_btn = theme.popup_show_button %}
+      {% if popup_show_btn == nil %}{% assign popup_show_btn = true %}{% endif %}
+      {% assign popup_btn_url = theme.popup_button_url | default: '/collections/all' %}
+      {% assign popup_img_raw = theme.popup_image %}
+      {% if popup_img_raw.url %}
+        {% assign popup_img_url = popup_img_raw.url %}
+      {% else %}
+        {% assign popup_img_url = popup_img_raw %}
+      {% endif %}
+      {% assign popup_img_size = theme.popup_image_size | default: 210 %}
+      {% assign popup_delay_ms = theme.popup_delay | default: 2 | times: 1000 %}
+      {% assign popup_show_once = theme.popup_show_once %}
+      {% if popup_show_once == nil %}{% assign popup_show_once = true %}{% endif %}
+
+      <style>
+        .rt-theme-popup-overlay {
+          position: fixed;
+          inset: 0;
+          background-color: rgba(22, 8, 3, 0.55);
+          backdrop-filter: blur(3px);
+          -webkit-backdrop-filter: blur(3px);
+          z-index: 999990;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 16px;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+        }
+        .rt-theme-popup-overlay.is-open {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+        }
+        .rt-theme-popup-card {
+          position: relative;
+          width: min(542px, 92vw);
+          background-color: var(--color-background, #FFF9DD);
+          color: var(--text-color, #160803);
+          border: none;
+          border-radius: 4px;
+          padding: 40px 28px 34px;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(22, 8, 3, 0.25);
+          box-sizing: border-box;
+          opacity: 0;
+          transform: translateY(24px) scale(0.96);
+          transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+        }
+        .rt-theme-popup-overlay.is-open .rt-theme-popup-card {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        .rt-theme-popup-close {
+          position: absolute;
+          top: 16px;
+          left: 16px;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          border: 2px solid var(--text-color, #160803);
+          background: transparent;
+          color: var(--text-color, #160803);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          transition: background-color 150ms ease, transform 150ms ease;
+        }
+        .rt-theme-popup-close:hover {
+          background-color: color-mix(in srgb, var(--text-color, #160803) 10%, transparent);
+          transform: scale(1.06);
+        }
+        .rt-theme-popup-media {
+          margin: 0 auto 18px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .rt-theme-popup-media img {
+          max-height: {{ popup_img_size }}px;
+          width: auto;
+          max-width: 100%;
+          object-fit: contain;
+          display: block;
+          border-radius: 4px;
+        }
+        .rt-theme-popup-title {
+          font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif;
+          font-size: 26px;
+          font-weight: 800;
+          color: var(--text-color, #160803);
+          margin: 0 0 8px;
+          line-height: 1.3;
+        }
+        .rt-theme-popup-title-accent {
+          color: var(--color-primary, #D54612);
+        }
+        .rt-theme-popup-desc {
+          font-family: inherit;
+          font-size: 16px;
+          line-height: 1.6;
+          color: var(--text-color, #160803);
+          opacity: 0.88;
+          margin: 0 auto 24px;
+          max-width: 420px;
+        }
+        /* Tactile 3D Button matching RT-Hero section */
+        .rt-popup-tactile-btn {
+          position: relative;
+          display: inline-block;
+          cursor: pointer;
+          text-decoration: none;
+          margin-top: 4px;
+        }
+        .rt-popup-tactile-btn-shadow {
+          position: absolute;
+          inset: 0;
+          background-color: var(--color-secondary, #529385);
+          border: 2px solid var(--text-color, #160803);
+          border-radius: 2px;
+          transform: translate(4px, 3px);
+          transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rt-popup-tactile-btn-face {
+          position: relative;
+          background-color: var(--color-primary, #D54612);
+          border: 2px solid var(--text-color, #160803);
+          border-radius: 2px;
+          color: #ffffff;
+          font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif;
+          font-size: 16px;
+          font-weight: 700;
+          padding: 10px 32px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+          transform: translate(0, 0);
+        }
+        .rt-popup-tactile-btn:hover .rt-popup-tactile-btn-face {
+          transform: translate(4px, 3px);
+        }
+        .rt-popup-tactile-btn:active .rt-popup-tactile-btn-face {
+          transform: translate(4px, 3px) scale(0.98);
+        }
+
+        @media (max-width: 640px) {
+          .rt-theme-popup-card {
+            width: min(350px, 92vw);
+            padding: 36px 20px 26px;
+          }
+          .rt-theme-popup-close {
+            top: 14px;
+            left: 14px;
+            width: 28px;
+            height: 28px;
+          }
+          .rt-theme-popup-media {
+            margin-bottom: 14px;
+          }
+          .rt-theme-popup-media img {
+            max-height: min({{ popup_img_size }}px, 180px);
+          }
+          .rt-theme-popup-title {
+            font-size: 20px;
+            line-height: 1.35;
+            margin-bottom: 8px;
+          }
+          .rt-theme-popup-desc {
+            font-size: 14px;
+            line-height: 1.55;
+            margin-bottom: 20px;
+            max-width: 300px;
+          }
+          .rt-popup-tactile-btn-face {
+            font-size: 14px;
+            padding: 9px 28px;
+          }
+        }
+      </style>
+
+      {% capture popup_title_formatted %}
+        {% if popup_title contains '**' %}
+          {% assign title_parts = popup_title | split: '**' %}
+          {% for part in title_parts %}
+            {% assign mod = forloop.index0 | modulo: 2 %}
+            {% if mod == 1 %}<span class="rt-theme-popup-title-accent">{{ part }}</span>{% else %}{{ part }}{% endif %}
+          {% endfor %}
+        {% else %}
+          {{ popup_title }}
+        {% endif %}
+      {% endcapture %}
+
+      <div id="rt-theme-popup" class="rt-theme-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="rt-theme-popup-title">
+        <div class="rt-theme-popup-card">
+          <button type="button" class="rt-theme-popup-close" id="rt-theme-popup-close" aria-label="{% if is_popup_rtl %}إغلاق{% else %}Close{% endif %}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="2" y1="2" x2="14" y2="14"></line>
+              <line x1="14" y1="2" x2="2" y2="14"></line>
+            </svg>
+          </button>
+
+          <div class="rt-theme-popup-media">
+            {% if popup_img_url != blank %}
+              <img src="{{ popup_img_url }}" alt="{{ popup_title | escape }}">
+            {% else %}
+              <svg width="160" height="160" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M164 95V160H18V95C18 55.2355 50.2355 23 90 23C129.765 23 164 55.2355 164 95Z" fill="var(--color-secondary, #529385)" stroke="var(--text-color, #160803)" stroke-width="2"/>
+                <path d="M153 95V160H29V95C29 61.3106 56.3106 34 90 34C123.689 34 153 61.3106 153 95Z" fill="var(--color-primary, #D54612)" stroke="var(--text-color, #160803)" stroke-width="2"/>
+                <path d="M142 95V160H40V95C40 67.3858 62.3858 45 90 45C117.614 45 142 67.3858 142 95Z" fill="var(--color-discrimination, #FFC266)" stroke="var(--text-color, #160803)" stroke-width="2"/>
+                <path d="M131 95V160H51V95C51 73.4609 68.4609 56 90 56C111.539 56 131 73.4609 131 95Z" fill="#7CB6A9" stroke="var(--text-color, #160803)" stroke-width="2"/>
+                <path d="M120 95V160H62V95C62 79.536 74.536 67 90 67C105.464 67 120 79.536 120 95Z" fill="#376259" stroke="var(--text-color, #160803)" stroke-width="2"/>
+              </svg>
+            {% endif %}
+          </div>
+
+          {% if popup_title != blank %}
+            <h2 class="rt-theme-popup-title" id="rt-theme-popup-title">{{ popup_title_formatted | strip }}</h2>
+          {% endif %}
+
+          {% if popup_desc != blank %}
+            <p class="rt-theme-popup-desc">{{ popup_desc }}</p>
+          {% endif %}
+
+          {% if popup_show_btn and popup_btn_text != blank %}
+            <a href="{{ popup_btn_url }}" class="rt-popup-tactile-btn" role="button">
+              <span class="rt-popup-tactile-btn-shadow" aria-hidden="true"></span>
+              <span class="rt-popup-tactile-btn-face">{{ popup_btn_text }}</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <script>
+        (function() {
+          const popup = document.getElementById('rt-theme-popup');
+          const closeBtn = document.getElementById('rt-theme-popup-close');
+          if (!popup) return;
+          const showOnce = {{ popup_show_once | json }};
+          const delayMs = {{ popup_delay_ms | default: 2000 }};
+          const storageKey = 'rt_theme_popup_closed';
+
+          if (showOnce && sessionStorage.getItem(storageKey) === '1') return;
+
+          function openThemePopup() {
+            requestAnimationFrame(() => {
+              popup.classList.add('is-open');
+            });
+            document.body.style.overflow = 'hidden';
+          }
+
+          function closeThemePopup() {
+            popup.classList.remove('is-open');
+            document.body.style.overflow = '';
+            if (showOnce) sessionStorage.setItem(storageKey, '1');
+          }
+
+          setTimeout(openThemePopup, delayMs);
+
+          if (closeBtn) closeBtn.addEventListener('click', closeThemePopup);
+          popup.addEventListener('click', function(e) {
+            if (e.target === popup) closeThemePopup();
+          });
+          document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && popup.classList.contains('is-open')) {
+              closeThemePopup();
+            }
+          });
+        })();
+      </script>
+    {% endif %}
+
+    {% assign show_scroll_top = theme.show_scroll_to_top | default: settings.show_scroll_to_top %}
+    {% if show_scroll_top == nil %}{% assign show_scroll_top = true %}{% endif %}
+    {% if show_scroll_top %}
+      <style>
+        .rt-scroll-top-btn {
+          position: fixed;
+          bottom: 26px;
+          right: 26px;
+          z-index: 995;
+          width: 48px;
+          height: 48px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background-color: var(--color-primary, #FF6B55);
+          color: #ffffff;
+          border: 1.5px solid var(--text-color, #171717);
+          border-radius: 999px;
+          box-shadow: 0 4px 0 var(--text-color, #171717);
+          cursor: pointer;
+          padding: 0;
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+          transform: translateY(12px) scale(0.92);
+          transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+        }
+
+        [dir="rtl"] .rt-scroll-top-btn {
+          right: auto;
+          left: 26px;
+        }
+
+        .rt-scroll-top-btn.is-visible {
+          opacity: 1;
+          visibility: visible;
+          pointer-events: auto;
+          transform: translateY(0) scale(1);
+        }
+
+        .rt-scroll-top-btn.is-visible:hover {
+          background-color: var(--color-discrimination, #F7D84B);
+          color: var(--text-color, #171717);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 0 var(--text-color, #171717);
+        }
+
+        .rt-scroll-top-btn.is-visible:active {
+          transform: translateY(2px);
+          box-shadow: 0 2px 0 var(--text-color, #171717);
+        }
+
+        @media (max-width: 1023px) {
+          body:has(.rt-bottom-nav) .rt-scroll-top-btn {
+            bottom: 90px;
+          }
+        }
+
+        @media (max-width: 767px) {
+          .rt-scroll-top-btn {
+            bottom: 18px;
+            right: 16px;
+            width: 42px;
+            height: 42px;
+            box-shadow: 0 3px 0 var(--text-color, #171717);
+          }
+          body:has(.rt-bottom-nav) .rt-scroll-top-btn {
+            bottom: 90px;
+          }
+          [dir="rtl"] .rt-scroll-top-btn {
+            right: auto;
+            left: 16px;
+          }
+        }
+      </style>
+
+      <button
+        type="button"
+        id="rt-scroll-top-btn"
+        class="rt-scroll-top-btn"
+        aria-label="{% if is_rtl %}العودة للأعلى{% else %}Scroll to top{% endif %}"
+        title="{% if is_rtl %}العودة للأعلى{% else %}Scroll to top{% endif %}"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="19" x2="12" y2="5"></line>
+          <polyline points="5 12 12 5 19 12"></polyline>
+        </svg>
+      </button>
+
+      <script>
+        (function() {
+          var btn = document.getElementById('rt-scroll-top-btn');
+          if (!btn) return;
+          function updateScrollBtnOffset() {
+            var bottomNav = document.querySelector('.rt-bottom-nav');
+            if (window.innerWidth < 1024 && bottomNav && bottomNav.offsetHeight > 0) {
+              btn.style.bottom = (bottomNav.offsetHeight + 16) + 'px';
+            } else {
+              btn.style.bottom = '';
+            }
+          }
+          function toggleScrollBtn() {
+            if (window.scrollY > 300) {
+              btn.classList.add('is-visible');
+            } else {
+              btn.classList.remove('is-visible');
+            }
+          }
+          window.addEventListener('scroll', toggleScrollBtn, { passive: true });
+          window.addEventListener('resize', updateScrollBtnOffset, { passive: true });
+          updateScrollBtnOffset();
+          toggleScrollBtn();
+          btn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        })();
+      </script>
+    {% endif %}
+
+    <!-- Qimmah Motion & Scroll Reveal System (All QM-* Sections) -->
+    <style>
+      html.qm-anim-ready [data-qm-reveal] {
+        opacity: 0;
+        transform: translateY(24px) scale(0.985);
+        transition:
+          opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--qm-reveal-delay, 0ms);
+        will-change: opacity, transform;
+      }
+
+      html.qm-anim-ready [data-qm-reveal].is-inview {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* Subtle ambient motion for Qimmah decorative stars & badges */
+      @keyframes qmAmbientFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-6px) rotate(4deg); }
+      }
+
+      @keyframes qmAmbientPulse {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        50% { transform: scale(1.04) rotate(-3deg); }
+      }
+
+      .qm-hero__starburst,
+      .qm-hero-pages__deco--star,
+      .qm-why-us__starburst,
+      .qm-test__deco-sun,
+      .qm-cta__star {
+        animation: qmAmbientFloat 6.5s ease-in-out infinite;
+      }
+
+      .qm-hero__arrow-wrap,
+      .qm-hero-pages__deco--arrow {
+        animation: qmAmbientPulse 5s ease-in-out infinite;
+      }
+
+      /* Tactile Neo-Brutalist hover polish across cards & interactive items */
+      .qm-how__card,
+      .qm-pricing__card,
+      .qm-why-us__card,
+      .qm-faq__item,
+      .qm-values__item {
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.25s ease,
+          opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .qm-how__card:hover,
+      .qm-pricing__card:hover,
+      .qm-why-us__card:hover {
+        transform: translateY(-4px);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html.qm-anim-ready [data-qm-reveal],
+        html.qm-anim-ready [data-qm-reveal].is-inview {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .qm-hero__starburst,
+        .qm-hero-pages__deco--star,
+        .qm-why-us__starburst,
+        .qm-test__deco-sun,
+        .qm-cta__star,
+        .qm-hero__arrow-wrap,
+        .qm-hero-pages__deco--arrow {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    <script>
+      (function () {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return;
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+
+        document.documentElement.classList.add('qm-anim-ready');
+
+        var SELECTOR_GROUPS = [
+          '.qm-hero__content', '.qm-hero__collage',
+          '.qm-hero-pages__content',
+          '.qm-marquee-section',
+          '.qm-about__content', '.qm-about__collage', '.qm-about__stat',
+          '.qm-services__header', '.qm-services__card',
+          '.qm-work__header', '.qm-work__filters', '.qm-work__row',
+          '.qm-how__header', '.qm-how__card',
+          '.qm-team__header', '.qm-team__filters', '.qm-team__card',
+          '.qm-pricing__header', '.qm-pricing__card',
+          '.qm-test__header', '.qm-test__avatars', '.qm-test__bubble',
+          '.qm-faq__header', '.qm-faq__item',
+          '.qm-blog__header', '.qm-blog__card',
+          '.qm-cta__box',
+          '.qm-why-us__header', '.qm-why-us__card', '.qm-why-us__polaroids',
+          '.qm-gallery__content', '.qm-gallery__featured-wrap', '.qm-gallery__card',
+          '.qm-values__header', '.qm-values__item'
+        ].join(',');
+
+        var observer = null;
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
+        }
+
+        function scanAndBind(scope) {
+          var root = scope || document;
+          var sections = root.querySelectorAll
+            ? root.querySelectorAll('section[class*="qm-"], .qm-marquee-section')
+            : [];
+
+          sections.forEach(function (sec) {
+            var targets = sec.querySelectorAll(SELECTOR_GROUPS);
+            var idx = 0;
+            targets.forEach(function (el) {
+              if (el.dataset.qmRevealBound === 'true') return;
+              el.dataset.qmRevealBound = 'true';
+              el.setAttribute('data-qm-reveal', '');
+              var delay = Math.min(idx * 70, 420);
+              el.style.setProperty('--qm-reveal-delay', delay + 'ms');
+              idx += 1;
+
+              var rect = el.getBoundingClientRect();
+              if (!observer || rect.top < window.innerHeight * 0.95) {
+                requestAnimationFrame(function () {
+                  el.classList.add('is-inview');
+                });
+              } else {
+                observer.observe(el);
+              }
+            });
+          });
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function () { scanAndBind(document); });
+        } else {
+          scanAndBind(document);
+        }
+
+        if ('MutationObserver' in window && document.body) {
+          var mo = new MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+                scanAndBind(document);
+                break;
+              }
+            }
+          });
+          mo.observe(document.body, { childList: true, subtree: true });
+        }
+      })();
+    </script>
+  </body>
+</html>

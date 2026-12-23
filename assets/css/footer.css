@@ -1,0 +1,472 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Comfortaa:wght@700&display=swap');
+
+/* ==========================================================================
+   Retro Theme — Footer Styles
+   Matches active-designe desktop & mobile reference designs.
+   ========================================================================== */
+
+.rt-retro-footer {
+  background-color: var(--footer-bg, #160803);
+  color: var(--footer-text, #F5E7E2);
+  padding: 48px 0 24px;
+  direction: rtl;
+  font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+[dir="ltr"] .rt-retro-footer {
+  direction: ltr;
+}
+
+/* --------------------------------------------------------------------------
+   1. Top Boxes: Promo / Discount & Newsletter
+   -------------------------------------------------------------------------- */
+.rt-footer-top-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.rt-footer-box {
+  border: 1.5px solid rgba(245, 231, 226, 0.45);
+  border-radius: 8px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: transparent;
+}
+
+.rt-footer-promo-box {
+  align-items: center;
+  text-align: start;
+}
+
+.rt-footer-promo-text {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.rt-footer-accent-text {
+  color: var(--color-primary, #D54612);
+  font-weight: 800;
+}
+
+.rt-footer-box-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 14px 0;
+  text-align: right;
+}
+
+[dir="ltr"] .rt-footer-box-title {
+  text-align: left;
+}
+
+.rt-footer-newsletter-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.rt-footer-newsletter-input {
+  flex: 1;
+  height: 42px;
+  background: transparent;
+  border: 1.5px solid rgba(245, 231, 226, 0.45);
+  border-radius: 6px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #FFFFFF;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.rt-footer-newsletter-input::placeholder {
+  color: rgba(245, 231, 226, 0.6);
+}
+
+.rt-footer-newsletter-input:focus {
+  border-color: var(--color-primary, #D54612);
+}
+
+/* Tactile 3D Retro CTA Button (Frame hero-desktop: Shadow #529385, Face #D54612) */
+.rt-retro-footer .rt-tactile-btn {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  outline: none;
+  font-family: inherit;
+}
+
+.rt-retro-footer .rt-tactile-btn-shadow {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-secondary, #529385);
+  border: 2px solid #000000;
+  border-radius: 3.5px;
+  transform: translate(3px, 4px);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[dir="rtl"] .rt-retro-footer .rt-tactile-btn-shadow {
+  transform: translate(-3px, 4px);
+}
+
+.rt-retro-footer .rt-tactile-btn-face {
+  position: relative;
+  background-color: var(--color-primary, #D54612);
+  border: 2px solid #000000;
+  border-radius: 3.5px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate(0, 0);
+  white-space: nowrap;
+}
+
+/* Prototype Hover: Face presses directly into the shadow */
+.rt-retro-footer .rt-tactile-btn:hover .rt-tactile-btn-face {
+  transform: translate(3px, 4px);
+}
+
+[dir="rtl"] .rt-retro-footer .rt-tactile-btn:hover .rt-tactile-btn-face {
+  transform: translate(-3px, 4px);
+}
+
+.rt-retro-footer .rt-tactile-btn:active .rt-tactile-btn-face {
+  transform: translate(3px, 4px) scale(0.98);
+}
+
+[dir="rtl"] .rt-retro-footer .rt-tactile-btn:active .rt-tactile-btn-face {
+  transform: translate(-3px, 4px) scale(0.98);
+}
+
+/* Standalone button fallback without inner spans */
+.rt-footer-newsletter-btn:not(:has(.rt-tactile-btn-face)) {
+  height: 44px;
+  padding: 0 28px;
+  background-color: var(--color-primary, #D54612);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border: 2px solid #000000;
+  border-radius: 3.5px;
+  cursor: pointer;
+  box-shadow: 3px 4px 0px 0px #000000, 3px 4px 0px 2px var(--color-secondary, #529385);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+[dir="rtl"] .rt-footer-newsletter-btn:not(:has(.rt-tactile-btn-face)) {
+  box-shadow: -3px 4px 0px 0px #000000, -3px 4px 0px 2px var(--color-secondary, #529385);
+}
+
+.rt-footer-newsletter-btn:not(:has(.rt-tactile-btn-face)):hover {
+  transform: translate(3px, 4px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+[dir="rtl"] .rt-footer-newsletter-btn:not(:has(.rt-tactile-btn-face)):hover {
+  transform: translate(-3px, 4px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+/* --------------------------------------------------------------------------
+   2. Giant Retro Typography Banner
+   -------------------------------------------------------------------------- */
+.rt-footer-retro-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(16px, 4vw, 54px);
+  font-family: 'Fredoka', 'Comfortaa', 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: clamp(70px, 12vw, 150px);
+  line-height: 1;
+  color: #FCEEE9;
+  margin: 40px 0 50px;
+  text-transform: uppercase;
+  user-select: none;
+  direction: ltr;
+}
+
+.rt-retro-letter {
+  display: inline-block;
+  color: #FCEEE9;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), color 0.2s ease;
+  will-change: transform, color;
+}
+
+/* Only the hovered letter moves on Y axis and changes color; other letters remain completely unchanged */
+.rt-retro-letter:hover {
+  transform: translateY(-38px);
+  color: var(--color-primary, #D54612);
+}
+
+.rt-retro-space {
+  display: inline-block;
+  width: 0.35em;
+}
+
+/* --------------------------------------------------------------------------
+   3. Main Footer 4 Columns Grid
+   -------------------------------------------------------------------------- */
+.rt-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.rt-footer-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.rt-footer-col-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 16px 0;
+  line-height: 1.3;
+}
+
+.rt-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rt-footer-links a {
+  color: rgba(245, 231, 226, 0.85);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.15s ease, opacity 0.15s ease;
+  display: inline-block;
+}
+
+.rt-footer-links a:hover {
+  color: var(--color-primary, #D54612);
+  opacity: 1;
+}
+
+.rt-footer-links a.rt-footer-highlight-link {
+  /* color: var(--color-primary, #D54612) !important; */
+  font-weight: 700;
+}
+
+/* Contacts */
+.rt-footer-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rt-footer-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(245, 231, 226, 0.9);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.rt-footer-contact-item:hover {
+  color: #FFFFFF;
+}
+
+.rt-footer-contact-icon {
+  color: var(--color-primary, #D54612);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Social Media Buttons */
+.rt-footer-social-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rt-footer-social-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-primary, #D54612);
+  border-radius: 6px;
+  background: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  text-decoration: none;
+}
+
+.rt-footer-social-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary, #D54612);
+  background: inherit;
+}
+
+.rt-footer-starburst-wrap {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   4. Bottom Bar: Divider, Tax, Copyright, Payment
+   -------------------------------------------------------------------------- */
+.rt-footer-bottom-bar {
+  border-top: 1px solid rgba(245, 231, 226, 0.2);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 14px;
+}
+
+.rt-footer-payments {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rt-payment-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.rt-footer-copyright {
+  color: rgba(245, 231, 226, 0.85);
+  font-size: 14px;
+  text-align: center;
+}
+
+.rt-footer-tax {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(245, 231, 226, 0.9);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rt-footer-vat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   5. Mobile Responsive Adjustments (Matching Footer mobile.png)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .rt-retro-footer {
+    padding: 36px 0 24px;
+  }
+
+  .rt-footer-top-boxes {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .rt-footer-box {
+    padding: 20px 16px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .rt-footer-box-title {
+    text-align: center;
+  }
+
+  .rt-footer-newsletter-form {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rt-footer-newsletter-btn {
+    width: 100%;
+  }
+
+  .rt-footer-retro-banner {
+    font-size: clamp(48px, 16vw, 76px);
+    gap: clamp(10px, 3vw, 22px);
+    margin: 24px 0 32px;
+  }
+
+  .rt-retro-letter:hover {
+    transform: translateY(-20px);
+  }
+
+  .rt-footer-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 32px;
+    margin-bottom: 32px;
+  }
+
+  .rt-footer-col {
+    align-items: center;
+  }
+
+  .rt-footer-contacts {
+    align-items: center;
+  }
+
+  .rt-footer-starburst-wrap {
+    justify-content: center;
+  }
+
+  .rt-footer-bottom-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+}

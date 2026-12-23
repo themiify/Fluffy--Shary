@@ -1,0 +1,3858 @@
+{% assign primary_image_alt = product.base_image.alt | default: product.name %}
+{% assign is_rtl = request.is_rtl %}
+{% if is_rtl == blank and shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% elsif is_rtl == blank and request.locale.iso_code == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign product_price_current = product.formatted_price | default: product.price %}
+{% assign product_price_original = product.formatted_regular_price | default: product.regular_price %}
+{% assign product_image_fit = section.settings.product_image_fit | default: theme.product_image_fit | default: 'contain' %}
+{% assign primary_image = product.base_image.url | default: product.image %}
+
+{% if section.settings.show_sku != false %}
+  {% assign show_sku = true %}
+{% else %}
+  {% assign show_sku = false %}
+{% endif %}
+{% if section.settings.show_stock != false %}
+  {% assign show_stock = true %}
+{% else %}
+  {% assign show_stock = false %}
+{% endif %}
+{% if section.settings.show_tabs != false %}
+  {% assign show_tabs = true %}
+{% else %}
+  {% assign show_tabs = false %}
+{% endif %}
+{% if section.settings.show_share != false %}
+  {% assign show_share = true %}
+{% else %}
+  {% assign show_share = false %}
+{% endif %}
+{% if section.settings.show_related != false %}
+  {% assign show_related = true %}
+{% else %}
+  {% assign show_related = false %}
+{% endif %}
+{% if section.settings.show_up_sell != false %}
+  {% assign show_up_sell = true %}
+{% else %}
+  {% assign show_up_sell = false %}
+{% endif %}
+{% assign related_items = product.related_products | default: related_products %}
+{% assign up_sell_items = product.up_sell_products | default: up_sell_products %}
+{% assign related_count = section.settings.related_count | default: 4 %}
+
+{% assign show_sun = section.settings.show_sun %}
+{% if show_sun == nil %}{% assign show_sun = true %}{% endif %}
+{% assign sun_custom_img = section.settings.sun_image %}
+{% assign animate_sun = section.settings.animate_sun %}
+{% if animate_sun == nil %}{% assign animate_sun = true %}{% endif %}
+{% assign sun_size_desk = section.settings.sun_size_desktop | default: 96 %}
+{% assign sun_size_mob = section.settings.sun_size_mobile | default: 62 %}
+{% assign sun_pos = section.settings.sun_position | default: 'top_corner' %}
+
+{% if shop.locale == 'ar' or is_rtl %}
+  {% assign add_to_cart_label = translations.product.add_to_cart | default: 'أضف إلى السلة' %}
+  {% assign buy_now_label = section.settings.buy_now_label_ar | default: 'إطلب الآن' %}
+  {% assign add_to_wishlist_label = translations.product.add_to_wishlist | default: 'أضف للمفضلة' %}
+  {% assign remove_from_wishlist_label = translations.product.remove_from_wishlist | default: 'إزالة من المفضلة' %}
+  {% assign share_label = translations.product.share | default: 'مشاركة' %}
+  {% assign description_label = translations.product.description | default: 'الوصف' %}
+  {% assign additional_info_label = translations.product.additional_info | default: 'معلومات إضافية' %}
+  {% assign reviews_label = translations.product.reviews | default: 'التقييمات' %}
+  {% assign quantity_label = translations.product.quantity | default: 'الكمية' %}
+  {% assign select_size_label = 'اختر الحجم:' %}
+  {% assign addons_label = 'إضافات اختيارية:' %}
+  {% assign select_qty_label = 'اختر الكمية:' %}
+  {% assign trust_badge_label = 'متوفر للتوصيل السريع والاستلام من الفرع' %}
+  {% assign related_products_label = translations.product.related_products | default: 'منتجات ذات صلة' %}
+  {% assign up_sell_products_label = translations.product.you_may_also_like | default: 'قد يعجبك أيضاً' %}
+  {% assign reviews_count_unit = 'تقييم' %}
+  {% assign sold_out_label = translations.product.sold_out | default: 'نفد من المخزون' %}
+  {% assign sale_label = translations.product.sale | default: 'خصم' %}
+  {% assign sku_label = translations.product.sku | default: 'الرقم المرجعي' %}
+  {% assign availability_label = translations.product.availability | default: 'حالة التوفر' %}
+  {% assign in_stock_label = translations.product.in_stock | default: 'متوفر' %}
+  {% assign out_of_stock_label = translations.product.out_of_stock | default: 'غير متوفر' %}
+{% else %}
+  {% assign add_to_cart_label = translations.product.add_to_cart | default: 'Add to Cart' %}
+  {% assign buy_now_label = section.settings.buy_now_label_en | default: 'Order Now' %}
+  {% assign add_to_wishlist_label = translations.product.add_to_wishlist | default: 'Add to Wishlist' %}
+  {% assign remove_from_wishlist_label = translations.product.remove_from_wishlist | default: 'Remove from Wishlist' %}
+  {% assign share_label = translations.product.share | default: 'Share' %}
+  {% assign description_label = translations.product.description | default: 'Description' %}
+  {% assign additional_info_label = translations.product.additional_info | default: 'Additional Info' %}
+  {% assign reviews_label = translations.product.reviews | default: 'Reviews' %}
+  {% assign quantity_label = translations.product.quantity | default: 'Quantity' %}
+  {% assign select_size_label = 'Select Size:' %}
+  {% assign addons_label = 'Optional Add-ons:' %}
+  {% assign select_qty_label = 'Quantity:' %}
+  {% assign trust_badge_label = 'Available for fast delivery and store pickup' %}
+  {% assign related_products_label = translations.product.related_products | default: 'Related Products' %}
+  {% assign up_sell_products_label = translations.product.you_may_also_like | default: 'You May Also Like' %}
+  {% assign reviews_count_unit = 'reviews' %}
+  {% assign sold_out_label = translations.product.sold_out | default: 'Sold Out' %}
+  {% assign sale_label = translations.product.sale | default: 'Sale' %}
+  {% assign sku_label = translations.product.sku | default: 'SKU' %}
+  {% assign availability_label = translations.product.availability | default: 'Availability' %}
+  {% assign in_stock_label = translations.product.in_stock | default: 'In Stock' %}
+  {% assign out_of_stock_label = translations.product.out_of_stock | default: 'Out of Stock' %}
+{% endif %}
+
+{% assign is_product_out_of_stock = false %}
+{% if product.type != 'configurable' and product.configurable_json == blank and product.configurable == blank %}
+  {% if product.in_stock == false or product.is_out_of_stock == true or product.status == 'out_of_stock' or product.status == 'outofstock' %}
+    {% assign is_product_out_of_stock = true %}
+  {% endif %}
+{% endif %}
+{% assign can_add_to_cart = true %}
+{% if is_product_out_of_stock %}
+  {% assign can_add_to_cart = false %}
+{% endif %}
+
+{% comment %} Setup Thumbnails List (Images + Videos) {% endcomment %}
+{% assign gallery_images = product.images %}
+{% if gallery_images == blank or gallery_images.size == 0 %}
+  {% if primary_image != blank %}
+    {% assign default_url = primary_image %}
+  {% else %}
+    {% assign default_url = 'https://azzrk.dev.gosharry.com/themes/shop/default/build/assets/medium-product-placeholder-INODB-G2.webp' %}
+  {% endif %}
+  {% assign gallery_images = default_url | split: '||' %}
+{% endif %}
+{% assign gallery_videos = product.videos %}
+{% assign total_media_count = gallery_images.size %}
+{% if gallery_videos != blank and gallery_videos.size > 0 %}
+  {% assign total_media_count = total_media_count | plus: gallery_videos.size %}
+{% endif %}
+
+<section class="gl-section product-single rt-product-detail-section" id="rtProductDetail-{{ section.id }}" {% if is_rtl %}dir="rtl"{% endif %} style="position: relative; --rt-sun-size-desk: {{ sun_size_desk }}px; --rt-sun-size-mob: {{ sun_size_mob }}px; --rt-sun-face: {{ section.settings.sun_color | default: '#EBA526' }}; --rt-sun-shades: {{ section.settings.sun_shades_color | default: '#3A6B58' }};">
+  {% if show_sun %}
+    <div class="rt-pd-sun-wrapper {% if animate_sun %}rt-sun-animated{% endif %}" aria-hidden="true" title="Retro Sun">
+      {% if sun_custom_img != blank %}
+        <img src="{{ sun_custom_img }}" class="rt-pd-sun-custom-img" alt="Retro Sun" loading="lazy">
+      {% else %}
+        <svg class="rt-pd-sun-svg" viewBox="1439 191 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="rt-sun-rays{% if animate_sun %} rt-sun-rays-spinning{% endif %}">
+            <path d="M1495.24 215.849L1505.24 192.83C1505.84 191.455 1507.89 191.89 1507.88 193.39L1507.66 218.49L1526.15 201.532C1527.25 200.519 1528.95 201.754 1528.33 203.118L1517.93 225.959L1541.71 217.994C1543.13 217.518 1544.18 219.337 1543.06 220.331L1524.27 236.964L1549.23 239.37C1550.73 239.514 1550.95 241.602 1549.52 242.053L1525.6 249.602L1547.43 261.962C1548.73 262.701 1548.08 264.699 1546.59 264.528L1521.68 261.687L1536.59 281.865C1537.48 283.07 1536.08 284.631 1534.79 283.869L1513.18 271.13L1518.61 295.637C1518.93 297.101 1517.02 297.955 1516.15 296.735L1501.59 276.301L1496.59 300.898C1496.29 302.367 1494.19 302.367 1493.89 300.898L1488.89 276.301L1474.33 296.735C1473.46 297.956 1471.54 297.102 1471.87 295.638L1477.3 271.131L1455.69 283.871C1454.4 284.633 1452.99 283.072 1453.88 281.866L1468.8 261.689L1443.89 264.53C1442.4 264.7 1441.75 262.703 1443.05 261.964L1464.88 249.604L1440.96 242.055C1439.53 241.604 1439.75 239.516 1441.24 239.372L1466.2 236.965L1447.42 220.333C1446.3 219.339 1447.35 217.52 1448.77 217.996L1472.55 225.96L1462.15 203.12C1461.53 201.755 1463.23 200.52 1464.33 201.534L1482.82 218.492L1482.6 193.392C1482.59 191.892 1484.64 191.456 1485.24 192.831L1495.24 215.849Z" fill="var(--rt-sun-face, #EBA526)"/>
+          </g>
+          <g class="rt-sun-face-fixed">
+            <path d="M1489.44 252.64C1486.13 252.64 1483.43 248.015 1483.43 242.33C1483.43 236.646 1486.13 232.021 1489.44 232.021C1492.76 232.021 1495.46 236.646 1495.46 242.33C1495.46 248.015 1492.76 252.64 1489.44 252.64ZM1500.88 252.64C1498.76 252.64 1496.78 250.687 1495.69 247.537C1496.2 245.977 1496.48 244.207 1496.48 242.33C1496.48 240.454 1496.2 238.684 1495.69 237.124C1496.78 233.974 1498.76 232.021 1500.88 232.021C1504.19 232.021 1506.89 236.646 1506.89 242.33C1506.89 248.015 1504.19 252.64 1500.88 252.64Z" fill="var(--rt-sun-eyes, #F0DCC2)"/>
+            <path d="M1489.14 236.373C1488.21 236.373 1487.38 237.299 1486.85 238.73C1486.82 238.813 1486.83 238.909 1486.88 238.982L1488.71 241.695C1488.84 241.881 1488.64 242.117 1488.44 242.029L1486.67 241.271C1486.5 241.197 1486.3 241.313 1486.29 241.5C1486.27 241.772 1486.26 242.049 1486.26 242.331C1486.26 245.622 1487.55 248.289 1489.14 248.289C1490.73 248.289 1492.02 245.622 1492.02 242.331C1492.02 239.041 1490.73 236.373 1489.14 236.373Z" fill="var(--rt-sun-shades, #3A6B58)"/>
+            <path d="M1500.57 231C1498.28 231 1496.16 232.776 1494.85 235.713C1493.57 232.861 1491.49 231 1489.14 231C1485.26 231 1482.1 236.083 1482.1 242.331C1482.1 248.578 1485.26 253.661 1489.14 253.661C1491.49 253.661 1493.57 251.8 1494.85 248.948C1496.16 251.885 1498.28 253.661 1500.57 253.661C1504.45 253.661 1507.61 248.578 1507.61 242.331C1507.61 236.083 1504.45 231 1500.57 231ZM1489.14 252.64C1485.82 252.64 1483.12 248.015 1483.12 242.331C1483.12 236.646 1485.82 232.021 1489.14 232.021C1492.46 232.021 1495.16 236.646 1495.16 242.331C1495.16 248.015 1492.46 252.64 1489.14 252.64ZM1500.57 252.64C1498.46 252.64 1496.48 250.687 1495.39 247.537C1495.89 245.977 1496.18 244.207 1496.18 242.331C1496.18 240.454 1495.89 238.684 1495.39 237.124C1496.48 233.974 1498.46 232.021 1500.57 232.021C1503.89 232.021 1506.59 236.646 1506.59 242.331C1506.59 248.015 1503.89 252.64 1500.57 252.64Z" fill="var(--rt-sun-shades, #3A6B58)"/>
+            <path d="M1500.57 236.373C1499.64 236.373 1498.81 237.299 1498.28 238.73C1498.25 238.813 1498.26 238.909 1498.31 238.982L1500.14 241.695C1500.27 241.881 1500.07 242.117 1499.87 242.029L1498.1 241.271C1497.93 241.197 1497.73 241.313 1497.72 241.5C1497.7 241.772 1497.69 242.049 1497.69 242.331C1497.69 245.622 1498.98 248.289 1500.57 248.289C1502.16 248.289 1503.45 245.622 1503.45 242.331C1503.45 239.041 1502.16 236.373 1500.57 236.373Z" fill="var(--rt-sun-shades, #3A6B58)"/>
+            <path d="M1508.65 259.481C1508.48 259.148 1508.08 259.013 1507.75 259.176C1507.34 259.377 1506.9 259.48 1506.44 259.48C1505.67 259.48 1504.98 259.176 1504.45 258.691C1504.4 258.577 1504.33 258.472 1504.21 258.399C1504.2 258.388 1504.18 258.387 1504.16 258.378C1503.75 257.868 1503.49 257.226 1503.49 256.518C1503.49 256.181 1503.54 255.853 1503.65 255.542C1503.77 255.193 1503.59 254.81 1503.24 254.688C1502.89 254.567 1502.51 254.75 1502.39 255.099C1502.23 255.553 1502.15 256.031 1502.15 256.518C1502.15 257.177 1502.3 257.799 1502.57 258.357C1502.78 258.803 1502.68 259.34 1502.31 259.66C1500.67 261.051 1497.89 261.933 1494.86 261.933C1491.82 261.933 1489.04 261.052 1487.41 259.661C1487.03 259.34 1486.93 258.803 1487.15 258.358C1487.42 257.8 1487.57 257.178 1487.57 256.518C1487.57 256.032 1487.49 255.554 1487.33 255.1C1487.21 254.751 1486.82 254.569 1486.48 254.689C1486.13 254.811 1485.94 255.194 1486.06 255.543C1486.17 255.854 1486.23 256.182 1486.23 256.518C1486.23 257.226 1485.97 257.868 1485.55 258.379C1485.54 258.388 1485.52 258.389 1485.5 258.399C1485.39 258.472 1485.32 258.577 1485.26 258.691C1484.74 259.176 1484.04 259.48 1483.27 259.48C1482.81 259.48 1482.37 259.378 1481.97 259.176C1481.63 259.013 1481.23 259.148 1481.07 259.481C1480.91 259.813 1481.04 260.214 1481.37 260.379C1481.96 260.672 1482.6 260.819 1483.27 260.819C1484.01 260.819 1484.71 260.624 1485.31 260.288C1485.63 260.112 1486.02 260.206 1486.28 260.455C1488.14 262.195 1491.32 263.273 1494.86 263.273C1498.4 263.273 1501.57 262.195 1503.43 260.455C1503.7 260.207 1504.08 260.113 1504.4 260.289C1505.01 260.624 1505.7 260.82 1506.45 260.82C1507.11 260.82 1507.75 260.672 1508.34 260.38C1508.67 260.214 1508.81 259.812 1508.65 259.481Z" fill="var(--rt-sun-shades, #3A6B58)"/>
+          </g>
+        </svg>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="gl-container">
+    <div class="product-detail rt-product-detail-layout">
+      <!-- ── Column 1: Image Gallery (Right on Desktop in RTL, Top on Mobile) ── -->
+      <div class="rt-product-gallery {% if total_media_count > 1 %}has-multiple-images{% endif %}" data-image-fit="{{ product_image_fit }}">
+        
+        <!-- Thumbnails Container (Stacked Vertically on Desktop at the Right, Row on Mobile below main) -->
+        <div class="rt-gallery-thumbs gl-product-gallery-thumbs{% if total_media_count > 4 %} rt-thumbs-scrollable{% endif %}" id="glGalleryThumbs">
+          {% for img in gallery_images %}
+            {% assign img_url = img.small_url | default: img.url | default: img %}
+            {% assign full_url = img.large_url | default: img.url | default: img %}
+            <div class="rt-thumb-card-wrapper {% if forloop.first %}active{% endif %}" data-media-type="image" data-thumb-index="{{ forloop.index0 }}">
+              <div class="rt-thumb-shadow"></div>
+              <div class="rt-thumb-face">
+                <img
+                  src="{{ img_url }}"
+                  class="{% if forloop.first %}active{% endif %}"
+                  alt="{{ img.alt | default: product.name }} - {{ forloop.index }}"
+                  loading="lazy"
+                  data-full="{{ full_url }}"
+                  data-thumb-index="{{ forloop.index0 }}"
+                  style="object-fit: {{ product_image_fit }};">
+              </div>
+            </div>
+          {% endfor %}
+
+          {% if gallery_videos != blank and gallery_videos.size > 0 %}
+            {% for vid in gallery_videos %}
+              {% assign vid_url = vid.url | default: vid.video_url | default: vid.src | default: vid %}
+              {% if vid_url != blank %}
+                <div class="rt-thumb-card-wrapper rt-thumb-video-wrapper" data-media-type="video" data-video-src="{{ vid_url | escape }}" data-thumb-index="{{ gallery_images.size | plus: forloop.index0 }}">
+                  <div class="rt-thumb-shadow"></div>
+                  <div class="rt-thumb-face rt-thumb-video-face">
+                    <video src="{{ vid_url | escape }}#t=0.5" muted playsinline preload="metadata" class="rt-thumb-video-preview" aria-label="{{ product.name | escape }} - {{ forloop.index }}"></video>
+                    <span class="rt-thumb-play-badge" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Main Product Image Frame (Postage Stamp Retro Card with Shape from Frame 26.svg) -->
+        <div class="rt-gallery-main gl-product-gallery-main">
+          <!-- Brutalist Deep Shadow Layer: #529385 with border-right and border-bottom, 0 border-radius -->
+          <div class="rt-main-brutalist-shadow" aria-hidden="true"></div>
+
+          <!-- Front Cream Card Face: Solid black border all around like SVG, 0 border-radius -->
+          <div class="rt-main-cream-face">
+            <!-- Inner Postage Stamp Shape from Frame 26.svg (#EB987A with 4px black jagged cutouts) -->
+            <div class="rt-stamp-container">
+              <!-- 1. Background Stamp Vector: Salmon Fill (#EB987A) with teeth -->
+              <svg
+                class="rt-stamp-base-svg"
+                viewBox="18.345 9.42982 454.969 474.02"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="rtStampClipGroup-{{ section.id }}">
+                    <rect width="454.969" height="474.02" fill="white" transform="matrix(-1 0 0 1 473.314 9.42982)"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#rtStampClipGroup-{{ section.id }})">
+                  <path d="M329.48 14.3959L324.314 9.79824L296.373 30.1196C296.373 30.1196 295.327 29.1883 293.394 27.5075C291.461 25.8266 278.485 14.0614 273.156 9.26534C273.156 9.26534 273.689 8.19955 267.294 14.5943C260.9 20.989 254.607 27.105 247.804 32.8893C247.804 32.8893 240.869 26.7069 237.985 23.6535C235.101 20.6001 230.525 16.193 230.525 16.193L224.663 10.864L198.551 32.7127L188.959 23.6535L182.031 17.2588L175.636 10.864L149.257 32.6796L125.544 10.864L98.8995 31.114L72.2548 9.79824L66.9258 14.0614L44.5443 30.0482L34.4193 22.0548L18.9653 9.79824C18.9653 9.79824 -1.45862 30.7477 -5.32428 30.6644C-9.18994 30.5811 -30.3254 13.5002 -35.2994 13.5144C-40.2734 13.5285 -40.9887 15.4537 -41.3453 17.7917C-41.779 20.6263 -41.3453 23.6535 -39.0562 26.4864C-36.7672 29.3194 -38.6446 26.9202 -38.4318 27.1331C-32.8033 32.7205 -18.8365 36.443 -18.8529 41.7355C-18.8693 47.028 -39.7375 55.4636 -40.8093 60.8743C-41.8812 66.2851 -39.4008 69.2491 -34.5031 73.3329C-28.2185 76.9785 -16.8903 82.7852 -17.5955 85.4595C-18.3007 88.1338 -32.4619 97.0898 -39.7809 103.457C-43.7317 107.728 -43.1127 111.327 -39.6393 114.519C-33.2876 118.694 -22.2293 124.059 -19.5563 130.321C-19.5977 133.686 -21.9772 135.487 -24.791 137.687C-29.5902 141.439 -35.5101 144.729 -39.8066 148.791C-43.8273 152.699 -43.9006 156.274 -39.8127 159.483C-34.208 163.362 -21.3745 169.995 -20.1373 175.883C-19.517 178.835 -21.7962 181.417 -24.1328 183.5C-28.7445 187.611 -34.9403 190.362 -39.6548 194.361C-39.842 199.703 -40.25 203.602 -35.1788 207.711C-29.3769 212.411 -22.123 215.412 -18.6163 221.712C-19.3708 224.214 -20.4939 225.511 -22.5405 227.482C-26.2444 230.121 -29.8062 232.687 -34.0421 234.79C-37.1135 237.374 -39.1465 239.369 -40.6717 242.722C-39.318 255.497 -36.1855 250.304 -29.8813 258.171C-25.8486 260.561 -20.1015 263.408 -19.5402 267.774C-19.1342 270.927 -21.4355 273.461 -24.093 275.569C-28.9019 279.382 -35.1389 281.969 -39.8141 285.841C-39.97 292.291 -40.0881 295.858 -34.0441 300.809C-29.389 304.622 -19.4479 308.181 -19.6174 314.075C-19.694 316.737 -21.0753 319.254 -23.591 321.014C-29.696 325.283 -38.8888 327.245 -39.9625 334.751C-40.3252 337.275 -39.8324 340.076 -39.5605 342.605C-35.8763 345.224 -32.2325 347.877 -28.6285 350.565C-24.8696 352.739 -19.9009 355.257 -19.3159 359.299C-18.8806 362.322 -21.1758 365.017 -23.6562 367.111C-28.2048 370.949 -34.0502 373.669 -38.8218 377.3C-39.5036 382.453 -40.5693 387.058 -35.9097 391.314C-31.5698 395.279 -19.0657 399.952 -19.3607 405.7C-19.7783 413.773 -35.3855 418.134 -40.0033 424.707C-40.0663 428.877 -40.6575 433.2 -36.6384 436.468C-33.8408 438.741 -30.027 440.62 -26.774 442.481C-23.5059 444.426 -20.4853 446.659 -17.4063 448.791C-22.2742 456.724 -30.4622 462.194 -39.0103 467.556L-38.9765 481.258C-34.205 481.199 -29.4273 480.879 -24.6678 480.64C-17.9874 475.47 -12.1006 469.462 -5.86346 463.934C-0.0358276 468.704 19.0797 481.924 19.0797 481.924C19.0797 481.924 38.0082 467.682 43.9084 462.401C52.6593 468.912 59.4502 477.696 69.2596 483.188C78.3181 476.872 86.3578 469.613 95.257 463.126C103.644 469.417 110.689 476.843 119.008 483.249C129.172 477.278 137.328 469.746 145.784 462.347C153.68 469.332 160.674 477.037 169.457 483.357C179.764 477.929 187.839 469.301 196.309 462.193C204.583 469.065 212.146 476.825 221.356 482.906C231.102 477.873 238.561 469.378 246.739 462.812C255.37 469.494 262.632 477.51 271.989 483.542C280.463 477.267 288.325 470.19 296.332 463.524C305.453 469.714 312.727 477.375 321.984 483.476C330.171 476.345 338.502 469.324 346.979 462.412C354.924 469.124 362.202 476.501 371.02 482.507C380.909 477.474 388.705 469.832 396.599 463.015C405.067 469.393 412.287 476.733 420.8 483.113C430.561 476.97 439.05 469.926 447.345 462.568C455.727 469.137 463.491 476.137 471.328 483.111C479.912 476.343 487.562 468.849 496.214 462.089C503.118 468.528 508.734 475.734 515.823 482.095C523.043 482.366 530.331 482.223 537.561 482.225C537.456 476.941 537.921 471.652 538.254 466.376C530.983 460.585 522.078 455.684 514.101 450.479C520.059 444.807 537.496 433.297 539.521 426.918C540.392 424.177 539.1 423.232 537.506 420.953C530.015 417.845 520.796 408.662 515.004 403.579C523.373 395.583 532.711 388.289 540.916 380.176C533.241 372.426 524.095 365.561 515.524 358.441C522.372 349.604 533.113 343.275 541.127 335.144C534.011 327.612 524.2 320.716 515.877 313.949C523.146 305.377 532.938 298.728 540.71 290.49C533.288 282.356 523.956 275.612 515.736 268.008C524.547 260.781 533.207 253.214 540.688 245.085C533.464 237.306 524.775 230.295 516.527 223.206C523.977 215.076 533.18 208.049 540.857 200.027C533.066 192.054 523.625 185.084 515.27 177.47C523.729 170.042 533.352 163.463 541.202 155.602C534.279 147.221 523.794 140.221 515.851 132.307C520.934 125.877 537.772 115.514 538.87 109.168C537.106 101.924 522.209 92.9178 515.451 87.6218C522.433 78.6742 532.946 72.133 540.53 63.5706C532.946 55.6172 523.873 48.0177 514.446 41.4361C516.552 35.5575 529.76 27.3143 535.453 22.9078C530.861 19.2045 525.755 15.8503 520.833 12.4224C512.472 18.5859 505.008 25.4462 497.399 32.1845C489.986 24.9499 473.802 11.8571 473.802 11.8571L463.932 19.3903C463.932 19.3903 453.437 28.1866 448.368 32.0671C441.722 26.6272 428.544 14.1373 428.544 14.1373L425.031 10.864C425.031 10.864 406.239 26.6083 400.126 32.1032C396.648 29.2281 389.714 23.3259 389.714 23.3259L379.623 14.5173L374.939 10.864C374.939 10.864 356.823 27.4598 350.239 32.0543C344.557 27.8262 334.23 18.6625 334.23 18.6625L329.48 14.3959Z" fill="#EB987A"/>
+                </g>
+              </svg>
+
+              <!-- 2. Main Product Image (Real HTML <img> tag with id="glMainProductImage" for 100% native thumbnail switching & Bagisto compatibility) -->
+              <div class="rt-stamp-image-wrap">
+                {% assign initial_img = primary_image | default: default_url %}
+                {% if initial_img == blank %}
+                  {% assign initial_img = 'https://azzrk.dev.gosharry.com/themes/shop/default/build/assets/medium-product-placeholder-INODB-G2.webp' %}
+                {% endif %}
+                <img
+                  id="glMainProductImage"
+                  src="{{ initial_img }}"
+                  alt="{{ primary_image_alt | default: product.name }}"
+                  data-full="{{ initial_img }}"
+                  class="rt-stamp-main-img"
+                  style="object-fit: {{ product_image_fit }};">
+                <video
+                  id="glMainProductVideo"
+                  class="rt-stamp-main-video"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  style="display: none;"></video>
+              </div>
+
+              <!-- 3. Foreground Stamp Vector: 4px Black Jagged Border from Frame 26.svg -->
+              <svg
+                class="rt-stamp-border-svg"
+                viewBox="18.345 9.42982 454.969 474.02"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="rtStampClipGroupBorder-{{ section.id }}">
+                    <rect width="454.969" height="474.02" fill="white" transform="matrix(-1 0 0 1 473.314 9.42982)"/>
+                  </clipPath>
+                  <mask id="rtStampMask-{{ section.id }}" fill="white">
+                    <path d="M329.48 14.3959L324.314 9.79824L296.373 30.1196C296.373 30.1196 295.327 29.1883 293.394 27.5075C291.461 25.8266 278.485 14.0614 273.156 9.26534C273.156 9.26534 273.689 8.19955 267.294 14.5943C260.9 20.989 254.607 27.105 247.804 32.8893C247.804 32.8893 240.869 26.7069 237.985 23.6535C235.101 20.6001 230.525 16.193 230.525 16.193L224.663 10.864L198.551 32.7127L188.959 23.6535L182.031 17.2588L175.636 10.864L149.257 32.6796L125.544 10.864L98.8995 31.114L72.2548 9.79824L66.9258 14.0614L44.5443 30.0482L34.4193 22.0548L18.9653 9.79824C18.9653 9.79824 -1.45862 30.7477 -5.32428 30.6644C-9.18994 30.5811 -30.3254 13.5002 -35.2994 13.5144C-40.2734 13.5285 -40.9887 15.4537 -41.3453 17.7917C-41.779 20.6263 -41.3453 23.6535 -39.0562 26.4864C-36.7672 29.3194 -38.6446 26.9202 -38.4318 27.1331C-32.8033 32.7205 -18.8365 36.443 -18.8529 41.7355C-18.8693 47.028 -39.7375 55.4636 -40.8093 60.8743C-41.8812 66.2851 -39.4008 69.2491 -34.5031 73.3329C-28.2185 76.9785 -16.8903 82.7852 -17.5955 85.4595C-18.3007 88.1338 -32.4619 97.0898 -39.7809 103.457C-43.7317 107.728 -43.1127 111.327 -39.6393 114.519C-33.2876 118.694 -22.2293 124.059 -19.5563 130.321C-19.5977 133.686 -21.9772 135.487 -24.791 137.687C-29.5902 141.439 -35.5101 144.729 -39.8066 148.791C-43.8273 152.699 -43.9006 156.274 -39.8127 159.483C-34.208 163.362 -21.3745 169.995 -20.1373 175.883C-19.517 178.835 -21.7962 181.417 -24.1328 183.5C-28.7445 187.611 -34.9403 190.362 -39.6548 194.361C-39.842 199.703 -40.25 203.602 -35.1788 207.711C-29.3769 212.411 -22.123 215.412 -18.6163 221.712C-19.3708 224.214 -20.4939 225.511 -22.5405 227.482C-26.2444 230.121 -29.8062 232.687 -34.0421 234.79C-37.1135 237.374 -39.1465 239.369 -40.6717 242.722C-39.318 255.497 -36.1855 250.304 -29.8813 258.171C-25.8486 260.561 -20.1015 263.408 -19.5402 267.774C-19.1342 270.927 -21.4355 273.461 -24.093 275.569C-28.9019 279.382 -35.1389 281.969 -39.8141 285.841C-39.97 292.291 -40.0881 295.858 -34.0441 300.809C-29.389 304.622 -19.4479 308.181 -19.6174 314.075C-19.694 316.737 -21.0753 319.254 -23.591 321.014C-29.696 325.283 -38.8888 327.245 -39.9625 334.751C-40.3252 337.275 -39.8324 340.076 -39.5605 342.605C-35.8763 345.224 -32.2325 347.877 -28.6285 350.565C-24.8696 352.739 -19.9009 355.257 -19.3159 359.299C-18.8806 362.322 -21.1758 365.017 -23.6562 367.111C-28.2048 370.949 -34.0502 373.669 -38.8218 377.3C-39.5036 382.453 -40.5693 387.058 -35.9097 391.314C-31.5698 395.279 -19.0657 399.952 -19.3607 405.7C-19.7783 413.773 -35.3855 418.134 -40.0033 424.707C-40.0663 428.877 -40.6575 433.2 -36.6384 436.468C-33.8408 438.741 -30.027 440.62 -26.774 442.481C-23.5059 444.426 -20.4853 446.659 -17.4063 448.791C-22.2742 456.724 -30.4622 462.194 -39.0103 467.556L-38.9765 481.258C-34.205 481.199 -29.4273 480.879 -24.6678 480.64C-17.9874 475.47 -12.1006 469.462 -5.86346 463.934C-0.0358276 468.704 19.0797 481.924 19.0797 481.924C19.0797 481.924 38.0082 467.682 43.9084 462.401C52.6593 468.912 59.4502 477.696 69.2596 483.188C78.3181 476.872 86.3578 469.613 95.257 463.126C103.644 469.417 110.689 476.843 119.008 483.249C129.172 477.278 137.328 469.746 145.784 462.347C153.68 469.332 160.674 477.037 169.457 483.357C179.764 477.929 187.839 469.301 196.309 462.193C204.583 469.065 212.146 476.825 221.356 482.906C231.102 477.873 238.561 469.378 246.739 462.812C255.37 469.494 262.632 477.51 271.989 483.542C280.463 477.267 288.325 470.19 296.332 463.524C305.453 469.714 312.727 477.375 321.984 483.476C330.171 476.345 338.502 469.324 346.979 462.412C354.924 469.124 362.202 476.501 371.02 482.507C380.909 477.474 388.705 469.832 396.599 463.015C405.067 469.393 412.287 476.733 420.8 483.113C430.561 476.97 439.05 469.926 447.345 462.568C455.727 469.137 463.491 476.137 471.328 483.111C479.912 476.343 487.562 468.849 496.214 462.089C503.118 468.528 508.734 475.734 515.823 482.095C523.043 482.366 530.331 482.223 537.561 482.225C537.456 476.941 537.921 471.652 538.254 466.376C530.983 460.585 522.078 455.684 514.101 450.479C520.059 444.807 537.496 433.297 539.521 426.918C540.392 424.177 539.1 423.232 537.506 420.953C530.015 417.845 520.796 408.662 515.004 403.579C523.373 395.583 532.711 388.289 540.916 380.176C533.241 372.426 524.095 365.561 515.524 358.441C522.372 349.604 533.113 343.275 541.127 335.144C534.011 327.612 524.2 320.716 515.877 313.949C523.146 305.377 532.938 298.728 540.71 290.49C533.288 282.356 523.956 275.612 515.736 268.008C524.547 260.781 533.207 253.214 540.688 245.085C533.464 237.306 524.775 230.295 516.527 223.206C523.977 215.076 533.18 208.049 540.857 200.027C533.066 192.054 523.625 185.084 515.27 177.47C523.729 170.042 533.352 163.463 541.202 155.602C534.279 147.221 523.794 140.221 515.851 132.307C520.934 125.877 537.772 115.514 538.87 109.168C537.106 101.924 522.209 92.9178 515.451 87.6218C522.433 78.6742 532.946 72.133 540.53 63.5706C532.946 55.6172 523.873 48.0177 514.446 41.4361C516.552 35.5575 529.76 27.3143 535.453 22.9078C530.861 19.2045 525.755 15.8503 520.833 12.4224C512.472 18.5859 505.008 25.4462 497.399 32.1845C489.986 24.9499 473.802 11.8571 473.802 11.8571L463.932 19.3903C463.932 19.3903 453.437 28.1866 448.368 32.0671C441.722 26.6272 428.544 14.1373 428.544 14.1373L425.031 10.864C425.031 10.864 406.239 26.6083 400.126 32.1032C396.648 29.2281 389.714 23.3259 389.714 23.3259L379.623 14.5173L374.939 10.864C374.939 10.864 356.823 27.4598 350.239 32.0543C344.557 27.8262 334.23 18.6625 334.23 18.6625L329.48 14.3959Z"/>
+                  </mask>
+                </defs>
+                <g clip-path="url(#rtStampClipGroupBorder-{{ section.id }})">
+                  <path d="M329.48 14.3959L324.314 9.79824L296.373 30.1196C296.373 30.1196 295.327 29.1883 293.394 27.5075C291.461 25.8266 278.485 14.0614 273.156 9.26534C273.156 9.26534 273.689 8.19955 267.294 14.5943C260.9 20.989 254.607 27.105 247.804 32.8893C247.804 32.8893 240.869 26.7069 237.985 23.6535C235.101 20.6001 230.525 16.193 230.525 16.193L224.663 10.864L198.551 32.7127L188.959 23.6535L182.031 17.2588L175.636 10.864L149.257 32.6796L125.544 10.864L98.8995 31.114L72.2548 9.79824L66.9258 14.0614L44.5443 30.0482L34.4193 22.0548L18.9653 9.79824C18.9653 9.79824 -1.45862 30.7477 -5.32428 30.6644C-9.18994 30.5811 -30.3254 13.5002 -35.2994 13.5144C-40.2734 13.5285 -40.9887 15.4537 -41.3453 17.7917C-41.779 20.6263 -41.3453 23.6535 -39.0562 26.4864C-36.7672 29.3194 -38.6446 26.9202 -38.4318 27.1331C-32.8033 32.7205 -18.8365 36.443 -18.8529 41.7355C-18.8693 47.028 -39.7375 55.4636 -40.8093 60.8743C-41.8812 66.2851 -39.4008 69.2491 -34.5031 73.3329C-28.2185 76.9785 -16.8903 82.7852 -17.5955 85.4595C-18.3007 88.1338 -32.4619 97.0898 -39.7809 103.457C-43.7317 107.728 -43.1127 111.327 -39.6393 114.519C-33.2876 118.694 -22.2293 124.059 -19.5563 130.321C-19.5977 133.686 -21.9772 135.487 -24.791 137.687C-29.5902 141.439 -35.5101 144.729 -39.8066 148.791C-43.8273 152.699 -43.9006 156.274 -39.8127 159.483C-34.208 163.362 -21.3745 169.995 -20.1373 175.883C-19.517 178.835 -21.7962 181.417 -24.1328 183.5C-28.7445 187.611 -34.9403 190.362 -39.6548 194.361C-39.842 199.703 -40.25 203.602 -35.1788 207.711C-29.3769 212.411 -22.123 215.412 -18.6163 221.712C-19.3708 224.214 -20.4939 225.511 -22.5405 227.482C-26.2444 230.121 -29.8062 232.687 -34.0421 234.79C-37.1135 237.374 -39.1465 239.369 -40.6717 242.722C-39.318 255.497 -36.1855 250.304 -29.8813 258.171C-25.8486 260.561 -20.1015 263.408 -19.5402 267.774C-19.1342 270.927 -21.4355 273.461 -24.093 275.569C-28.9019 279.382 -35.1389 281.969 -39.8141 285.841C-39.97 292.291 -40.0881 295.858 -34.0441 300.809C-29.389 304.622 -19.4479 308.181 -19.6174 314.075C-19.694 316.737 -21.0753 319.254 -23.591 321.014C-29.696 325.283 -38.8888 327.245 -39.9625 334.751C-40.3252 337.275 -39.8324 340.076 -39.5605 342.605C-35.8763 345.224 -32.2325 347.877 -28.6285 350.565C-24.8696 352.739 -19.9009 355.257 -19.3159 359.299C-18.8806 362.322 -21.1758 365.017 -23.6562 367.111C-28.2048 370.949 -34.0502 373.669 -38.8218 377.3C-39.5036 382.453 -40.5693 387.058 -35.9097 391.314C-31.5698 395.279 -19.0657 399.952 -19.3607 405.7C-19.7783 413.773 -35.3855 418.134 -40.0033 424.707C-40.0663 428.877 -40.6575 433.2 -36.6384 436.468C-33.8408 438.741 -30.027 440.62 -26.774 442.481C-23.5059 444.426 -20.4853 446.659 -17.4063 448.791C-22.2742 456.724 -30.4622 462.194 -39.0103 467.556L-38.9765 481.258C-34.205 481.199 -29.4273 480.879 -24.6678 480.64C-17.9874 475.47 -12.1006 469.462 -5.86346 463.934C-0.0358276 468.704 19.0797 481.924 19.0797 481.924C19.0797 481.924 38.0082 467.682 43.9084 462.401C52.6593 468.912 59.4502 477.696 69.2596 483.188C78.3181 476.872 86.3578 469.613 95.257 463.126C103.644 469.417 110.689 476.843 119.008 483.249C129.172 477.278 137.328 469.746 145.784 462.347C153.68 469.332 160.674 477.037 169.457 483.357C179.764 477.929 187.839 469.301 196.309 462.193C204.583 469.065 212.146 476.825 221.356 482.906C231.102 477.873 238.561 469.378 246.739 462.812C255.37 469.494 262.632 477.51 271.989 483.542C280.463 477.267 288.325 470.19 296.332 463.524C305.453 469.714 312.727 477.375 321.984 483.476C330.171 476.345 338.502 469.324 346.979 462.412C354.924 469.124 362.202 476.501 371.02 482.507C380.909 477.474 388.705 469.832 396.599 463.015C405.067 469.393 412.287 476.733 420.8 483.113C430.561 476.97 439.05 469.926 447.345 462.568C455.727 469.137 463.491 476.137 471.328 483.111C479.912 476.343 487.562 468.849 496.214 462.089C503.118 468.528 508.734 475.734 515.823 482.095C523.043 482.366 530.331 482.223 537.561 482.225C537.456 476.941 537.921 471.652 538.254 466.376C530.983 460.585 522.078 455.684 514.101 450.479C520.059 444.807 537.496 433.297 539.521 426.918C540.392 424.177 539.1 423.232 537.506 420.953C530.015 417.845 520.796 408.662 515.004 403.579C523.373 395.583 532.711 388.289 540.916 380.176C533.241 372.426 524.095 365.561 515.524 358.441C522.372 349.604 533.113 343.275 541.127 335.144C534.011 327.612 524.2 320.716 515.877 313.949C523.146 305.377 532.938 298.728 540.71 290.49C533.288 282.356 523.956 275.612 515.736 268.008C524.547 260.781 533.207 253.214 540.688 245.085C533.464 237.306 524.775 230.295 516.527 223.206C523.977 215.076 533.18 208.049 540.857 200.027C533.066 192.054 523.625 185.084 515.27 177.47C523.729 170.042 533.352 163.463 541.202 155.602C534.279 147.221 523.794 140.221 515.851 132.307C520.934 125.877 537.772 115.514 538.87 109.168C537.106 101.924 522.209 92.9178 515.451 87.6218C522.433 78.6742 532.946 72.133 540.53 63.5706C532.946 55.6172 523.873 48.0177 514.446 41.4361C516.552 35.5575 529.76 27.3143 535.453 22.9078C530.861 19.2045 525.755 15.8503 520.833 12.4224C512.472 18.5859 505.008 25.4462 497.399 32.1845C489.986 24.9499 473.802 11.8571 473.802 11.8571L463.932 19.3903C463.932 19.3903 453.437 28.1866 448.368 32.0671C441.722 26.6272 428.544 14.1373 428.544 14.1373L425.031 10.864C425.031 10.864 406.239 26.6083 400.126 32.1032C396.648 29.2281 389.714 23.3259 389.714 23.3259L379.623 14.5173L374.939 10.864C374.939 10.864 356.823 27.4598 350.239 32.0543C344.557 27.8262 334.23 18.6625 334.23 18.6625L329.48 14.3959Z" stroke="black" stroke-width="4" fill="none" mask="url(#rtStampMask-{{ section.id }})"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Floating Actions: Wishlist & Share -->
+            {% if show_share %}
+              <div class="rt-floating-share-wrap gl-floating-share-wrapper">
+                <button
+                  type="button"
+                  class="rt-floating-share-btn share-trigger"
+                  data-share-url="{{ product.url | default: '' }}"
+                  aria-expanded="false"
+                  aria-label="{{ share_label }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                </button>
+                <div class="share-dropdown rt-share-dropdown">
+                  <a href="https://www.facebook.com/sharer/sharer.php?u={{ product.url }}" target="_blank" rel="noopener" aria-label="Facebook">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                  </a>
+                  <a href="https://twitter.com/intent/tweet?url={{ product.url }}&text={{ product.name }}" target="_blank" rel="noopener" aria-label="Twitter">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+                  </a>
+                  <a href="https://wa.me/?text={{ product.name }}%20{{ product.url }}" target="_blank" rel="noopener" aria-label="WhatsApp">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  </a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Column 2: Product Info & Form (Left on Desktop in RTL) ── -->
+      <div class="product-info rt-product-info">
+        {% if product.badge != blank %}
+          <div class="rt-sale-badge">
+            <span>{{ product.badge }}</span>
+          </div>
+        {% elsif product.special_price or product.on_sale %}
+          <div class="rt-sale-badge">
+            <span>{{ sale_label }}</span>
+          </div>
+        {% endif %}
+
+        <!-- Product Title -->
+        <h1 class="title rt-product-title">{{ product.name }}</h1>
+
+        <!-- Product Price -->
+        <div class="gl-product-info-price rt-product-price">
+          <span class="current rt-price-current" data-product-price-current>{{ product_price_current }}</span>
+          {% if product_price_original != blank and product_price_original != product_price_current %}
+            <span class="original rt-price-original">{{ product_price_original }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Product Short Description -->
+        {% if product.short_description != blank or product.description != blank %}
+          <div class="short_description rt-product-desc">
+            {{ product.short_description_text | default: product.short_description | default: product.description }}
+          </div>
+        {% endif %}
+
+        <!-- ── Product Form: Dynamic Options from Dashboard, Badges, Stepper & Tactile Buttons ── -->
+        <form
+          class="product-form rt-product-form"
+          action="{{ product.add_to_cart_url | default: '/api/checkout/cart' }}"
+          method="POST"
+          enctype="multipart/form-data"
+          data-gl-action="add-to-cart">
+          <input type="hidden" name="_token" value="{{ csrf_token }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+
+          <!-- 1. Configurable Product Variants (GoSharry / Bagisto Standard Dynamic Options) -->
+          {% if product.configurable_json != blank %}
+            <script type="text/template" id="gl-configurable-config">
+              {{ product.configurable_json }}
+            </script>
+            <input type="hidden" name="selected_configurable_option" id="gl-selected-configurable-option" value="">
+            <div class="gl-product-option-section gl-product-variants rt-product-variants"
+                 data-select-label="{% if is_rtl %}اختر{% else %}Select{% endif %}"
+                 data-select-above-label="{% if is_rtl %}اختر الخيار السابق أولاً{% else %}Select above option first{% endif %}"
+                 data-out-of-stock-label="{% if is_rtl %}نفد من المخزون{% else %}Out of stock{% endif %}"
+                 data-clear-selection-label="{% if is_rtl %}مسح الاختيار{% else %}Clear selection{% endif %}">
+            </div>
+          {% endif %}
+
+          <!-- 2. Super Attributes / Configurable Attributes Fallback (Dynamic from Dashboard) -->
+          {% assign config_attrs = product.super_attributes %}
+          {% if config_attrs == blank or config_attrs.size == 0 %}
+            {% assign config_attrs = product.configurable.attributes %}
+          {% endif %}
+          {% if product.configurable_json == blank and config_attrs.size > 0 %}
+            <div class="gl-product-super-attributes rt-super-attributes">
+              {% for attr in config_attrs %}
+                <div class="gl-variant-attribute gl-product-option-section" id="gl-attr-{{ attr.id }}">
+                  <div class="gl-variant-label-row">
+                    <span class="gl-variant-label">{{ attr.label | default: attr.admin_name | default: attr.name }} :</span>
+                    <span class="gl-variant-value" data-attr-value-label="{{ attr.id }}">{{ attr.options[0].label }}</span>
+                  </div>
+                  {% if attr.code == 'color' or attr.swatch_type == 'color' or attr.label contains 'لون' or attr.label contains 'Color' %}
+                    <div class="gl-variant-swatch-box" role="radiogroup" aria-label="{{ attr.label }}">
+                      {% for opt in attr.options %}
+                        <label class="gl-variant-color-label">
+                          <input type="radio" name="super_attribute[{{ attr.id }}]" value="{{ opt.id }}" class="sr-only rt-color-radio" {% if forloop.first %}checked{% endif %} data-label="{{ opt.label }}">
+                          <span class="gl-variant-color-btn {% if forloop.first %}active{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" title="{{ opt.label }}">
+                            <span class="gl-variant-color-circle" style="background-color: {{ opt.swatch_value | default: opt.color | default: '#e5e7eb' }};"></span>
+                          </span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <div class="gl-size-pills">
+                      {% for opt in attr.options %}
+                        <label class="gl-custom-radio-pill">
+                          <input type="radio" name="super_attribute[{{ attr.id }}]" value="{{ opt.id }}" class="sr-only rt-size-radio" {% if forloop.first %}checked{% endif %} data-label="{{ opt.label }}">
+                          <span class="gl-size-pill {% if forloop.first %}active{% endif %}">{{ opt.label | default: opt.admin_name }}</span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- 3. Simple Variants Array (Dynamic from Dashboard) -->
+          {% if product.variants.size > 0 and product.configurable_json == blank and config_attrs.size == 0 %}
+            <div class="gl-product-option-section rt-variants-options">
+              <div class="gl-variant-label-row">
+                <span class="gl-variant-label">{% if is_rtl %}اختر الصنف :{% else %}Select Option :{% endif %}</span>
+              </div>
+              <div class="gl-size-pills">
+                {% for v in product.variants %}
+                  <label class="gl-custom-radio-pill">
+                    <input type="radio" name="selected_configurable_option" value="{{ v.id }}" class="sr-only rt-size-radio" {% if forloop.first %}checked{% endif %}>
+                    <span class="gl-size-pill {% if forloop.first %}active{% endif %}">{{ v.name | default: v.sku }} {% if v.formatted_price != blank %}({{ v.formatted_price }}){% endif %}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- 4. Customizable Options / Extras (Dynamic from Dashboard) -->
+          {% if product.customizable_options.size > 0 %}
+            {% for option in product.customizable_options %}
+              <div class="gl-product-option-section gl-customizable-option" data-option-id="{{ option.id }}" {% if option.is_required %}data-gl-required-option="1" data-gl-option-label="{{ option.label }}"{% endif %}>
+                <div class="gl-variant-label-row">
+                  <span class="gl-variant-label">
+                    {{ option.label }}{% if option.is_required %} <span style="color:#dc2626">*</span>{% endif %} :
+                  </span>
+                </div>
+                {% if option.type == 'checkbox' or option.type == 'multiselect' %}
+                  <div class="gl-addons-list">
+                    {% for item in option.items %}
+                      <label class="gl-addon-row">
+                        <input type="checkbox" name="customizable_options[{{ option.id }}][]" value="{{ item.id }}" class="gl-addon-native-checkbox">
+                        <span class="gl-addon-checkbox-box">
+                          <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+                            <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+                          </svg>
+                        </span>
+                        <span class="gl-addon-name">{{ item.label }}</span>
+                        {% if item.formatted_price != blank %}
+                          <span class="gl-addon-price">{{ item.formatted_price }}</span>
+                        {% endif %}
+                      </label>
+                    {% endfor %}
+                  </div>
+                {% elsif option.type == 'radio' or option.type == 'select' %}
+                  <div class="gl-size-pills">
+                    {% for item in option.items %}
+                      <label class="gl-custom-radio-pill">
+                        <input type="radio" name="customizable_options[{{ option.id }}]" value="{{ item.id }}" class="sr-only rt-size-radio" {% if forloop.first and option.is_required %}checked{% endif %}>
+                        <span class="gl-size-pill {% if forloop.first and option.is_required %}active{% endif %}">
+                          {{ item.label }}
+                          {% if item.formatted_price != blank %}({{ item.formatted_price }}){% endif %}
+                        </span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                {% elsif option.type == 'text' %}
+                  <input type="text" name="customizable_options[{{ option.id }}]" class="gl-select" placeholder="{{ option.label }}" {% if option.max_characters %}maxlength="{{ option.max_characters }}"{% endif %} {% if option.is_required %}required{% endif %}>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <!-- 5. Grouped Products Items (Dynamic from Dashboard) -->
+          {% if product.grouped_products.size > 0 or product.type == 'grouped' %}
+            <div class="gl-product-option-section gl-grouped-products-section">
+              <div class="gl-variant-label-row">
+                <span class="gl-variant-label">{% if is_rtl %}محتويات المجموعة :{% else %}Grouped Products :{% endif %}</span>
+              </div>
+              <div class="gl-grouped-products-list">
+                {% for item in product.grouped_products %}
+                  <div class="gl-grouped-item-row">
+                    <div class="gl-grouped-item-info">
+                      {% if item.image != blank or item.base_image.small_url != blank %}
+                        <img src="{{ item.image | default: item.base_image.small_url }}" alt="{{ item.name }}" class="gl-grouped-item-img">
+                      {% endif %}
+                      <div class="gl-grouped-item-text">
+                        <a href="{{ item.url | default: '#' }}" class="gl-grouped-item-name">{{ item.name }}</a>
+                        <span class="gl-grouped-item-price">{{ item.formatted_price | default: item.price }}</span>
+                      </div>
+                    </div>
+                    <div class="gl-grouped-item-qty">
+                      <div class="rt-stepper-pill gl-quantity-mini">
+                        <button type="button" aria-label="Decrease" data-qty-minus class="rt-stepper-btn rt-minus">−</button>
+                        <input type="number" name="qty[{{ item.associated_product_id | default: item.id }}]" value="{{ item.default_qty | default: 0 }}" min="0" max="99" class="rt-stepper-input">
+                        <button type="button" aria-label="Increase" data-qty-plus class="rt-stepper-btn rt-plus">+</button>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- 6. Feature Badges Row (from Dashboard) -->
+          {% assign retro_badges = section.settings.feature_badges | default: section.settings.retro_badges %}
+          {% if section.settings.show_feature_badges != false and section.settings.show_retro_badges != false and retro_badges != blank and retro_badges.size > 0 %}
+            <div class="rt-feature-badges-row">
+              {% for badge in retro_badges %}
+                {% assign badge_img_src = badge.image.url | default: badge.image | default: badge.icon.url | default: badge.icon %}
+                {% if is_rtl %}
+                  {% assign badge_label = badge.label_ar | default: badge.label_en | default: badge.label | default: badge.title %}
+                {% else %}
+                  {% assign badge_label = badge.label_en | default: badge.label | default: badge.label_ar | default: badge.title %}
+                {% endif %}
+                <div class="rt-feature-badge-item">
+                  {% if badge_img_src != blank %}
+                    <div class="rt-feature-badge-circle">
+                      <img src="{{ badge_img_src }}" alt="{{ badge_label | escape }}" loading="lazy">
+                    </div>
+                  {% endif %}
+                  {% if badge_label != blank %}
+                    <span class="rt-feature-badge-label">{{ badge_label }}</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- 7. Quantity Stepper Pill (#F2BAA6 with #E4764E border) -->
+          {% assign hide_main_qty = false %}
+          {% if product.type == 'grouped' or product.grouped_products.size > 0 or product.show_quantity_box == false %}
+            {% assign hide_main_qty = true %}
+          {% endif %}
+
+          {% unless hide_main_qty %}
+            <div class="rt-stepper-wrap">
+              <div class="rt-stepper-pill gl-product-quantity">
+                <button type="button" aria-label="Decrease quantity" data-qty-minus class="rt-stepper-btn rt-minus">−</button>
+                <input type="number" name="quantity" value="1" min="1" max="99" aria-label="{{ quantity_label }}" class="rt-stepper-input">
+                <button type="button" aria-label="Increase quantity" data-qty-plus class="rt-stepper-btn rt-plus">+</button>
+              </div>
+            </div>
+          {% endunless %}
+
+          <!-- 8. Tactile Action Buttons (Wishlist, Add to Cart, Buy Now) Matching SVG & Hero Section -->
+          <div class="rt-actions-group">
+            <!-- Row 1: Add to Cart button + Wishlist button (In RTL: Cart on Right, Wishlist on Left) -->
+            <div class="rt-actions-row-1">
+              <button
+                type="submit"
+                class="rt-btn-tactile rt-btn-tactile-cart gl-add-to-cart-btn btn-addCart"
+                data-product-purchase-button
+                aria-label="{{ add_to_cart_label }}"
+                {% unless can_add_to_cart %}disabled{% endunless %}>
+                <span class="rt-btn-shadow" aria-hidden="true"></span>
+                <span class="rt-btn-face">
+                  <svg class="rt-btn-cart-icon" width="18" height="18" viewBox="209 62 18 16" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M215.5 66.6666C215.5 68.0474 216.619 69.1666 218 69.1666C219.381 69.1666 220.5 68.0474 220.5 66.6666M210.5 74.0001V66.0001C210.5 65.0667 210.5 64.5997 210.682 64.2431C210.841 63.9295 211.096 63.6748 211.41 63.515C211.766 63.3333 212.233 63.3333 213.167 63.3333H222.833C223.767 63.3333 224.233 63.3333 224.589 63.515C224.903 63.6748 225.159 63.9295 225.319 64.2431C225.5 64.5993 225.5 65.0658 225.5 65.9974V74.003C225.5 74.9346 225.5 75.4004 225.319 75.7565C225.159 76.0702 224.903 76.3254 224.589 76.4852C224.233 76.6666 223.768 76.6666 222.836 76.6666H213.164C212.232 76.6666 211.766 76.6666 211.41 76.4852C211.096 76.3254 210.841 76.0702 210.682 75.7565C210.5 75.4 210.5 74.9336 210.5 74.0001Z" />
+                  </svg>
+                  <span>{{ add_to_cart_label }}</span>
+                </span>
+              </button>
+
+              {% if product.wishlist_enabled %}
+                <button
+                  type="button"
+                  class="rt-btn-tactile rt-btn-tactile-wishlist wishlist-btn-tactile"
+                  aria-label="{{ add_to_wishlist_label }}"
+                  title="{{ add_to_wishlist_label }}"
+                  data-gl-action="wishlist-toggle"
+                  data-product-id="{{ product.id }}"
+                  data-wishlist-url="{{ product.actions.wishlist_url }}"
+                  data-wishlist-index-url="{{ product.actions.wishlist_index_url }}"
+                  data-login-url="{{ product.actions.login_url }}"
+                  data-active-label="{{ remove_from_wishlist_label }}"
+                  data-inactive-label="{{ add_to_wishlist_label }}"
+                  aria-pressed="false">
+                  <span class="rt-btn-shadow" aria-hidden="true"></span>
+                  <span class="rt-btn-face">
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.5 7.92C2.5 2.92 8.33 2.5 10 6.41C11.67 2.5 17.5 2.92 17.5 7.92C17.5 12.92 10 17.08 10 17.08C10 17.08 2.5 12.92 2.5 7.92Z"></path>
+                    </svg>
+                  </span>
+                </button>
+              {% endif %}
+            </div>
+
+            <!-- Row 2: "إطلب الآن" (Order Now / Buy Now) -->
+            <button
+              type="button"
+              class="rt-btn-tactile rt-btn-tactile-buy btn-buy"
+              data-gl-action="buy-now"
+              data-product-purchase-button
+              aria-label="{{ buy_now_label }}"
+              {% unless can_add_to_cart %}disabled{% endunless %}>
+              <span class="rt-btn-shadow" aria-hidden="true"></span>
+              <span class="rt-btn-face rt-btn-face-buy">
+                <span>{{ buy_now_label }}</span>
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Product Features / Description Section (Matches reference design) ── -->
+    {% assign clean_desc = product.description | strip_html | strip %}
+    {% assign clean_short_desc = product.short_description | strip_html | strip %}
+    {% assign has_description = false %}
+    {% if clean_desc != blank or clean_short_desc != blank %}
+      {% assign has_description = true %}
+    {% endif %}
+    {% assign has_info = false %}
+    {% if product.additional_info.size > 0 %}
+      {% assign has_info = true %}
+    {% endif %}
+
+    <div class="rt-features-section" id="product-features">
+      <div class="rt-features-inner">
+        <!-- Features & Description Content (Appears on the right in RTL, left in LTR) -->
+        <div class="rt-features-content">
+          <h2 class="rt-features-heading">
+            {% if is_rtl %}مميزات المنتج{% else %}{{ translations.product.description | default: 'Product Features' }}{% endif %}
+          </h2>
+
+          <div class="rt-features-collapse-box" data-features-box>
+            <div class="rt-features-list-body" data-features-body>
+              {% if product.additional_info.size > 0 %}
+                <ul class="rt-features-bullets">
+                  {% for info in product.additional_info %}
+                    {% if info.value != blank or info.label != blank %}
+                      <li class="rt-feature-bullet-item">
+                        {% if info.label != blank and info.value != blank %}
+                          <span class="rt-feature-label">{{ info.label }}:</span>
+                          <span class="rt-feature-value">{{ info.value }}</span>
+                        {% elsif info.value != blank %}
+                          <span class="rt-feature-value">{{ info.value }}</span>
+                        {% else %}
+                          <span class="rt-feature-label">{{ info.label }}</span>
+                        {% endif %}
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              {% if product.description != blank %}
+                <div class="rt-product-description-content{% if product.additional_info.size > 0 %} rt-has-additional-info{% endif %}">
+                  {{ product.description }}
+                </div>
+              {% endif %}
+
+              {% if product.additional_info.size == 0 and product.description == blank %}
+                <ul class="rt-features-bullets">
+                  {% if is_rtl %}
+                    <li>تصميم أصلي مستوحى من الستينيات</li>
+                    <li>خامات عالية الجودة من الخشب والمعدن</li>
+                    <li>صوت نقي مع طابع دافئ كلاسيكي</li>
+                    <li>مقبض يدوي لتغيير المحطات</li>
+                    <li>يعمل بالكهرباء أو البطاريات (حسب الموديل)</li>
+                    <li>قطعة ديكور ممتازة للغرف، الكافيهات، والمكاتب</li>
+                    <li>مناسب للهدايا والاقتناء</li>
+                  {% else %}
+                    <li>Authentic 1960s inspired vintage design</li>
+                    <li>Premium handcrafted wood and metal casing</li>
+                    <li>Crystal-clear acoustic sound with warm retro resonance</li>
+                    <li>Tactile rotary dials for frequency and volume tuning</li>
+                    <li>Dual power: AC mains cable or portable battery operation</li>
+                    <li>Statement decorative piece for home, cafes, and offices</li>
+                    <li>Ideal timeless gift and vintage collector's treasure</li>
+                  {% endif %}
+                </ul>
+              {% endif %}
+            </div>
+
+            <!-- Soft bottom fade gradient for collapsed state -->
+            <div class="rt-features-fade" data-features-fade aria-hidden="true"></div>
+          </div>
+
+          <!-- Show More / Show Less Toggle Button (shown only if content is tall) -->
+          <div class="rt-features-toggle-wrap" data-features-toggle-wrap style="display: none;">
+            <button
+              type="button"
+              class="rt-features-toggle-btn"
+              data-features-toggle-btn
+              aria-expanded="false"
+              aria-label="{% if is_rtl %}عرض المزيد من تفاصيل المنتج{% else %}Show more product details{% endif %}">
+              <span class="rt-features-toggle-text" data-features-toggle-text>
+                {% if is_rtl %}عرض المزيد{% else %}Show more{% endif %}
+              </span>
+              <svg class="rt-features-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Retro Star Sticker matching Figma Frame 2147224501 (Left in RTL, Right in LTR) -->
+        <div class="rt-features-sticker-wrap" aria-hidden="true">
+          <svg class="rt-features-retro-star" width="115" height="115" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 3D Solid Drop Shadow -->
+            <path d="M36 4 L46 28 L60 20 L54 36 L83 38 L57 49 L66 61 L47 58 L50 83 L38 58 L26 67 L33 51 L5 50 L27 41 L21 27 L33 33 Z" transform="translate(3.5, 3.5)" fill="var(--rt-text, var(--text-color, #160803))" stroke="var(--rt-text, var(--text-color, #160803))" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Star Body -->
+            <path d="M36 4 L46 28 L60 20 L54 36 L83 38 L57 49 L66 61 L47 58 L50 83 L38 58 L26 67 L33 51 L5 50 L27 41 L21 27 L33 33 Z" fill="var(--rt-secondary, var(--color-secondary, #529385))" stroke="var(--rt-text, var(--text-color, #160803))" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Left Eye -->
+            <ellipse cx="35.5" cy="44" rx="3.5" ry="5.5" transform="rotate(-15 35.5 44)" fill="var(--rt-text, var(--text-color, #160803))"/>
+            <circle cx="37" cy="45.5" r="1.5" fill="#FFFFFF"/>
+            <!-- Right Eye -->
+            <ellipse cx="50" cy="41" rx="3.5" ry="5.5" transform="rotate(-15 50 41)" fill="var(--rt-text, var(--text-color, #160803))"/>
+            <circle cx="51.5" cy="42.5" r="1.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Dedicated Customer Reviews Section (Separated from Tabs) ── -->
+    {% assign review_settings = product.review_settings %}
+    {% assign review_ratings = product.ratings %}
+    {% assign review_average = review_ratings.average | default: 0 %}
+    {% assign review_total = review_ratings.total_reviews | default: product.reviews_count | default: 0 %}
+    {% if review_total == 0 and product.reviews.size > 0 %}
+      {% assign review_total = product.reviews.size %}
+      {% assign total_score = 0 %}
+      {% for r in product.reviews %}
+        {% assign r_score = r.rating | default: 5 %}
+        {% assign total_score = total_score | plus: r_score %}
+      {% endfor %}
+      {% assign review_average = total_score | times: 1.0 | divided_by: review_total | round: 1 %}
+    {% endif %}
+    {% assign review_feedback = review_ratings.total_feedback | default: review_total %}
+    {% if is_rtl %}
+      {% assign customer_reviews_label = 'تعليقات المستخدمين' %}
+      {% assign submit_review_label = 'إرسال الآن' %}
+    {% else %}
+      {% assign customer_reviews_label = translations.product.customer_reviews | default: 'User Reviews' %}
+      {% assign submit_review_label = translations.product.submit_review | default: 'Submit Review' %}
+    {% endif %}
+    {% assign empty_review_label = translations.product.empty_review | default: 'لا توجد تقييمات بعد.' %}
+    {% assign failed_upload_label = translations.product.failed_to_upload | default: 'فشل تحميل المرفق.' %}
+    {% assign review_error_label = translations.product.review_error | default: 'تعذر إرسال تقييمك.' %}
+    {% assign review_load_error_label = translations.product.review_load_error | default: 'تعذر تحميل التقييمات.' %}
+    {% assign review_translation_error_label = translations.product.review_translation_error | default: 'تعذر ترجمة التقييم.' %}
+    {% assign load_more_label = translations.product.load_more | default: 'المزيد من التقييمات' %}
+    {% assign loading_label = translations.product.loading | default: 'جاري التحميل...' %}
+    {% assign name_label = translations.product.name | default: 'الاسم' %}
+    {% assign rating_label = translations.product.rating | default: 'التقييم' %}
+    {% assign ratings_label = translations.product.ratings | default: 'التقييمات' %}
+    {% assign success_label = translations.product.review_success | default: 'تم إرسال التقييم بنجاح.' %}
+    {% assign title_label = translations.product.title | default: 'العنوان' %}
+    {% assign comment_label = translations.product.comment %}
+    {% if comment_label == blank %}
+      {% if is_rtl %}{% assign comment_label = 'أضف تعليقك......' %}{% else %}{% assign comment_label = 'Add your comment...' %}{% endif %}
+    {% endif %}
+    {% assign attachments_label = translations.product.attachments | default: 'إرفاق صور أو فيديو' %}
+    {% assign sort_by_label = translations.product.sort_by | default: translations.category.sort_by %}
+    {% if sort_by_label == blank %}
+      {% if is_rtl %}{% assign sort_by_label = 'فرز حسب :' %}{% else %}{% assign sort_by_label = 'Sort by:' %}{% endif %}
+    {% endif %}
+    {% assign newest_label = 'الأحدث' %}
+    {% assign highest_rating_label = translations.product.highest_rating %}
+    {% if highest_rating_label == blank %}
+      {% if is_rtl %}{% assign highest_rating_label = 'الأعلى تقييمًا' %}{% else %}{% assign highest_rating_label = 'Highest Rating' %}{% endif %}
+    {% endif %}
+    {% assign lowest_rating_label = translations.product.lowest_rating %}
+    {% if lowest_rating_label == blank %}
+      {% if is_rtl %}{% assign lowest_rating_label = 'الأقل تقييمًا' %}{% else %}{% assign lowest_rating_label = 'Lowest Rating' %}{% endif %}
+    {% endif %}
+    {% assign product_reviews_label = translations.product.product_reviews %}
+    {% if product_reviews_label == blank %}
+      {% if is_rtl %}{% assign product_reviews_label = 'تقييمات للمنتج' %}{% else %}{% assign product_reviews_label = 'product reviews' %}{% endif %}
+    {% endif %}
+
+    {% assign review_enabled = true %}
+    {% if review_settings != blank and review_settings.enabled == false %}
+      {% assign review_enabled = false %}
+    {% endif %}
+    {% assign guest_enabled = false %}
+    {% if review_settings.guest_enabled == true or review_settings.guest_reviews == true %}
+      {% assign guest_enabled = true %}
+    {% endif %}
+
+    {% assign default_review_store_url = '/api/product/' | append: product.id | append: '/review' %}
+    {% assign default_review_index_url = '/api/product/' | append: product.id | append: '/reviews' %}
+    {% assign reviews_store_url = product.actions.reviews_store_url | default: default_review_store_url %}
+    {% assign reviews_index_url = product.actions.reviews_index_url | default: default_review_index_url %}
+    {% assign login_url = product.actions.login_url | default: '/customer/login' %}
+
+    {% if review_enabled %}
+      <section
+        id="product-reviews"
+        class="gl-product-reviews rt-reviews-section"
+        data-product-reviews
+        data-product-id="{{ product.id }}"
+        data-login-url="{{ login_url }}"
+        data-review-index-url="{{ reviews_index_url }}"
+        data-review-store-url="{{ reviews_store_url }}"
+        data-review-translate-url="{{ product.actions.reviews_translate_url }}"
+        data-review-enabled="{% if review_enabled %}true{% else %}false{% endif %}"
+        data-review-guest-enabled="{% if guest_enabled %}true{% else %}false{% endif %}"
+        data-review-translation-enabled="false"
+        data-review-empty-label="{{ empty_review_label }}"
+        data-review-failed-upload-label="{{ failed_upload_label }}"
+        data-review-error-label="{{ review_error_label }}"
+        data-review-load-error-label="{{ review_load_error_label }}"
+        data-review-translation-error-label="{{ review_translation_error_label }}"
+        data-review-success-label="{{ success_label }}"
+        data-review-loading-label="{{ loading_label }}"
+        data-review-load-more-label="{{ load_more_label }}"
+        data-review-translate-label="{{ translate_label }}"
+        data-review-translating-label="{{ translating_label }}"
+        data-review-rating-label="{{ rating_label }}"
+        data-review-feedback-label="{{ product_reviews_label }}">
+
+        <div class="rt-reviews-container gl-reviews-two-col" data-review-content>
+          <!-- ── Main Column: Reviews Header & List (RTL Right / Start) ── -->
+          <div class="rt-reviews-main-col gl-reviews-main-col">
+            <div class="rt-reviews-header">
+              <h2 class="rt-reviews-title">{{ customer_reviews_label }}</h2>
+              <div class="rt-reviews-sort-bar gl-reviews-sort-bar">
+                <span class="rt-reviews-sort-label gl-reviews-sort-label">{{ sort_by_label }}</span>
+                <div class="rt-sort-select-wrapper">
+                  <select
+                    id="gl-reviews-sort-select"
+                    class="rt-reviews-sort-select gl-reviews-sort-select"
+                    data-review-sort-select>
+                    <option value="newest">{{ newest_label }}</option>
+                    <option value="highest">{{ highest_rating_label }}</option>
+                    <option value="lowest">{{ lowest_rating_label }}</option>
+                  </select>
+                  <svg class="rt-sort-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none">
+                    <path d="M1 1L5 5L9 1" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="rt-reviews-list gl-product-review-list" data-review-list>
+              {% if product.reviews.size > 0 %}
+                {% for review in product.reviews %}
+                  {% assign r_rating = review.rating | default: 5 %}
+                  <article
+                    class="rt-review-card gl-product-review-card"
+                    data-review-server-card
+                    data-review-id="{{ review.id }}"
+                    data-rating="{{ r_rating }}"
+                    data-date="{{ review.created_at }}"
+                    data-index="{{ forloop.index0 }}">
+                    <div class="rt-review-layout gl-product-review-card-layout">
+                      <div class="rt-review-avatar gl-review-avatar">
+                        {% if review.avatar != blank %}
+                          <img src="{{ review.avatar }}" alt="{{ review.name }}" loading="lazy">
+                        {% elsif review.profile != blank %}
+                          <img src="{{ review.profile }}" alt="{{ review.name }}" loading="lazy">
+                        {% else %}
+                          <div class="rt-review-avatar-placeholder gl-review-avatar-placeholder">{{ review.name | slice: 0, 1 }}</div>
+                        {% endif %}
+                      </div>
+                      <div class="rt-review-content-col gl-review-content-col">
+                        <div class="rt-review-top-row gl-product-review-card-top">
+                          <div class="rt-review-name-stars gl-review-name-rating">
+                            <h4 class="rt-review-author-name gl-review-author-name">{{ review.name }}</h4>
+                            <div class="rt-review-stars gl-product-review-card-stars" aria-label="{{ r_rating }} {{ rating_label }}">
+                              {% for i in (1..5) %}
+                                <span class="rt-star {% if r_rating >= i %}is-filled{% endif %}" aria-hidden="true">★</span>
+                              {% endfor %}
+                            </div>
+                          </div>
+                          {% if review.created_at != blank %}
+                            <time class="rt-review-date gl-review-date">{{ review.created_at }}</time>
+                          {% endif %}
+                        </div>
+                        {% if review.title != blank and review.title != review.comment %}
+                          <h5 class="rt-review-title gl-review-address">{{ review.title }}</h5>
+                        {% endif %}
+                        <p class="rt-review-comment gl-review-comment">{{ review.comment }}</p>
+                        {% if review.images != blank and review.images.size > 0 %}
+                          <div class="rt-review-attachments gl-product-review-attachments-list">
+                            {% for img in review.images %}
+                              <a href="{{ img.url }}" target="_blank" rel="noopener noreferrer">
+                                {% if img.type == 'video' %}
+                                  <video src="{{ img.url }}" controls preload="metadata"></video>
+                                {% else %}
+                                  <img src="{{ img.url }}" alt="{{ review.name }}" loading="lazy">
+                                {% endif %}
+                              </a>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <p class="gl-product-review-state rt-review-state" data-review-loading hidden>{{ loading_label }}</p>
+            <p class="gl-product-review-state rt-review-state" data-review-empty {% if product.reviews.size > 0 %}hidden{% endif %}>{{ empty_review_label }}</p>
+
+            <div class="gl-product-review-load-more-wrap rt-review-load-more-wrap">
+              <button type="button" class="gl-btn gl-btn-outline rt-btn-load-more" data-review-load-more hidden>
+                {{ load_more_label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- ── Sidebar Column: Rating Summary & Comment Box (RTL Left / End) ── -->
+          <div class="rt-reviews-sidebar-col gl-reviews-sidebar-col">
+            <!-- 1. Score Summary Box -->
+            <div class="rt-reviews-score-card gl-reviews-score-card">
+              <div class="rt-score-top-line">
+                <span class="rt-reviews-big-score gl-reviews-big-score" data-review-average>{{ review_average }}</span>
+                <div class="rt-reviews-stars-row gl-reviews-stars-row" aria-label="{{ review_average }} {{ rating_label }}">
+                  {% assign rounded_avg = review_average | round %}
+                  {% for i in (1..5) %}
+                    <span class="rt-star {% if rounded_avg >= i %}is-filled{% endif %}" aria-hidden="true">★</span>
+                  {% endfor %}
+                </div>
+              </div>
+              <span class="rt-reviews-feedback-text gl-reviews-feedback-text" data-review-feedback>
+                <span data-review-count>{{ review_feedback }}</span>
+                {{ product_reviews_label }}
+              </span>
+            </div>
+
+            <!-- 2. Comment Form Box -->
+            <form
+              class="rt-reviews-quick-form gl-reviews-quick-form"
+              action="{{ reviews_store_url }}"
+              method="POST"
+              enctype="multipart/form-data"
+              data-review-quick-form>
+              <input type="hidden" name="_token" value="{{ csrf_token }}">
+              <input type="hidden" name="rating" value="5" data-review-quick-rating-input>
+
+              <div class="rt-quick-comment-box">
+                <textarea
+                  name="comment"
+                  class="rt-quick-textarea gl-reviews-quick-textarea"
+                  rows="3"
+                  placeholder="{{ comment_label }}"
+                  data-review-quick-textarea
+                  required></textarea>
+
+                <div class="rt-quick-rating-bar">
+                  <div
+                    class="rt-quick-rating-picker gl-quick-rating-picker"
+                    role="radiogroup"
+                    aria-label="{{ rating_label }}"
+                    data-quick-rating-picker>
+                    {% for i in (1..5) %}
+                      <button
+                        type="button"
+                        class="rt-quick-rating-star gl-quick-rating-star is-selected"
+                        data-rating-value="{{ i }}"
+                        role="radio"
+                        aria-checked="{% if i == 5 %}true{% else %}false{% endif %}"
+                        aria-label="{{ i }} {{ rating_label }}">★</button>
+                    {% endfor %}
+                  </div>
+
+                  <label class="rt-reviews-file-label gl-reviews-file-label" for="rt-review-file-input-{{ product.id }}" title="{{ attachments_label }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                    </svg>
+                  </label>
+                  <input
+                    id="rt-review-file-input-{{ product.id }}"
+                    type="file"
+                    name="attachments[]"
+                    accept="image/*,video/*"
+                    multiple
+                    class="gl-reviews-file-input"
+                    data-review-attachments>
+                </div>
+              </div>
+
+              <div class="rt-reviews-extra-fields">
+                <div class="gl-reviews-quick-field" data-review-guest-name-field hidden>
+                  <input
+                    type="text"
+                    name="name"
+                    class="rt-reviews-input gl-reviews-quick-input"
+                    placeholder="{{ name_label | default: 'الاسم' }}"
+                    data-review-guest-name-input>
+                </div>
+                <div class="gl-reviews-files-preview" data-review-files-preview></div>
+              </div>
+
+              <!-- 3. Retro Tactile Submit Button -->
+              <div class="rt-review-submit-wrap">
+                <button
+                  type="submit"
+                  class="rt-review-submit-btn"
+                  data-review-quick-submit>
+                  <span class="rt-review-btn-shadow" aria-hidden="true"></span>
+                  <span class="rt-review-btn-face">
+                    <span>{{ submit_review_label }}</span>
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hidden Fallback Form for JS API compatibility -->
+        <form
+          class="gl-product-review-form"
+          action="{{ product.actions.reviews_store_url }}"
+          method="POST"
+          enctype="multipart/form-data"
+          data-review-form
+          hidden>
+          <input type="hidden" name="_token" value="{{ csrf_token }}">
+          <input type="hidden" name="rating" value="5" data-review-rating-input>
+          <input type="text" name="title">
+          <textarea name="comment"></textarea>
+          <button type="submit" data-review-submit>Submit</button>
+        </form>
+      </section>
+    {% endif %}
+
+    <!-- ── Related Products ── -->
+    {% if show_related and related_items.size > 0 %}
+      <section class="ta-fp-section s-block TA-Products products-slider related-products-wrapper rt-related-wrapper" style="margin-top:4rem; position: relative;">
+        <div class="ta-fp-header">
+          <div class="ta-fp-header-content">
+            <h2 class="ta-fp-title">{{ related_products_label }}</h2>
+            <p class="ta-fp-subtitle">
+              {% if is_rtl %}
+                منتجات مختارة تناسب ذوقك وتكمل تجربتك
+              {% else %}
+                Selected products to complement your experience
+              {% endif %}
+            </p>
+          </div>
+          <div class="ta-fp-nav-arrows" aria-label="Slider Controls">
+            <button
+              type="button"
+              class="ta-fp-nav-btn ta-fp-prev ta-fp-prev-related-{{ section.id }}"
+              aria-label="Previous Products">
+              <svg class="ta-fp-arrow-icon rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="ta-fp-nav-btn ta-fp-next ta-fp-next-related-{{ section.id }}"
+              aria-label="Next Products">
+              <svg class="ta-fp-arrow-icon rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="swiper ta-fp-swiper TA-Products-swiper related-swiper-container" id="related-products-slider-{{ section.id }}">
+          <div class="swiper-wrapper">
+            {% for related_product in related_items limit: related_count %}
+              {% if related_product != blank %}
+                <div class="swiper-slide ta-fp-slide">
+                  {% render 'product-card'
+                    , product_card_item: related_product
+                    , translations: translations
+                    , product_card_image_fit: product_image_fit
+                    , theme: theme
+                    , shop: shop %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- ── Up-sell Products ── -->
+    {% if show_up_sell and up_sell_items.size > 0 %}
+      <section class="ta-fp-section s-block TA-Products products-slider upsell-products-wrapper rt-upsell-wrapper" style="margin-top:3.5rem; position: relative;">
+        <div class="ta-fp-header">
+          <div class="ta-fp-header-content">
+            <h2 class="ta-fp-title">{{ up_sell_products_label }}</h2>
+            <p class="ta-fp-subtitle">
+              {% if is_rtl %}
+                قطع وإضافات مقترحة لتجربة لا تُنسى
+              {% else %}
+                Recommended items for an unforgettable experience
+              {% endif %}
+            </p>
+          </div>
+          <div class="ta-fp-nav-arrows" aria-label="Slider Controls">
+            <button
+              type="button"
+              class="ta-fp-nav-btn ta-fp-prev ta-fp-prev-upsell-{{ section.id }}"
+              aria-label="Previous Products">
+              <svg class="ta-fp-arrow-icon rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="ta-fp-nav-btn ta-fp-next ta-fp-next-upsell-{{ section.id }}"
+              aria-label="Next Products">
+              <svg class="ta-fp-arrow-icon rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="swiper ta-fp-swiper TA-Products-swiper upsell-swiper-container" id="upsell-products-slider-{{ section.id }}">
+          <div class="swiper-wrapper">
+            {% for up_sell_product in up_sell_items limit: related_count %}
+              {% if up_sell_product != blank %}
+                <div class="swiper-slide ta-fp-slide">
+                  {% render 'product-card'
+                    , product_card_item: up_sell_product
+                    , translations: translations
+                    , product_card_image_fit: product_image_fit
+                    , theme: theme
+                    , shop: shop %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ===================================================================
+     Retro Product Detail CSS Styles
+     Matching Desktop SVG & Mobile Reference Exactly
+     =================================================================== -->
+<style>
+  #rtProductDetail-{{ section.id }} {
+    --rt-primary: var(--color-primary, #D54612);
+    --rt-secondary: var(--color-secondary, #529385);
+    --rt-accent: var(--color-discrimination, #FFC266);
+    --rt-text: var(--text-color, #160803);
+    --rt-border: var(--text-color, #160803);
+    --rt-cream: var(--color-background, #FFF9DD);
+    --rt-card-bg: var(--color-background-subtle, #FFFFFF);
+    --rt-text-light: var(--text-color-secondary, #FFFFFF);
+    --rt-btn-face: var(--color-primary, #D54612);
+    --rt-btn-shadow: var(--color-secondary, #529385);
+    --rt-font: var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif);
+    --rt-primary-light: color-mix(in srgb, var(--color-primary, #D54612) 20%, var(--color-background, #FFF9DD));
+    --rt-primary-border: color-mix(in srgb, var(--color-primary, #D54612) 60%, var(--text-color, #160803));
+    --rt-primary-dark: color-mix(in srgb, var(--color-primary, #D54612) 80%, var(--text-color, #160803));
+    --rt-stamp-fill: #EB987A;
+    font-family: var(--rt-font);
+  }
+
+  /* Override and neutralize all global theme button styling on action buttons */
+  #rtProductDetail-{{ section.id }} .btn-addCart,
+  #rtProductDetail-{{ section.id }} .btn-buy,
+  #rtProductDetail-{{ section.id }} .gl-add-to-cart-btn,
+  #rtProductDetail-{{ section.id }} .rt-btn-tactile {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: none !important;
+    isolation: auto !important;
+  }
+
+  #rtProductDetail-{{ section.id }} .btn-addCart::before,
+  #rtProductDetail-{{ section.id }} .btn-addCart::after,
+  #rtProductDetail-{{ section.id }} .btn-buy::before,
+  #rtProductDetail-{{ section.id }} .btn-buy::after {
+    display: none !important;
+    content: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    opacity: 0 !important;
+  }
+
+  #rtProductDetail-{{ section.id }} .btn-addCart:hover,
+  #rtProductDetail-{{ section.id }} .btn-buy:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+
+  #rtProductDetail-{{ section.id }} .btn-addCart:hover>*,
+  #rtProductDetail-{{ section.id }} .btn-addCart:hover span,
+  #rtProductDetail-{{ section.id }} .btn-addCart:hover svg {
+    color: var(--text-color-secondary, #ffffff) !important;
+    stroke: var(--text-color-secondary, #ffffff) !important;
+  }
+
+  #rtProductDetail-{{ section.id }} .btn-buy:hover>*,
+  #rtProductDetail-{{ section.id }} .btn-buy:hover span {
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+  }
+
+  /* ── Section Container ── */
+  .rt-product-detail-section {
+    position: relative;
+    padding-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+    overflow: hidden;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+  }
+
+  /* ── 2-Column Product Detail Layout (RTL / LTR) ── */
+  .rt-product-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1.5rem + 2.5vw, 4rem);
+    align-items: start;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Column 1: Image Gallery ── */
+  .rt-product-gallery {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+    position: sticky;
+    top: 90px;
+  }
+
+  /* In RTL: Thumbnails are on the far right, Main card on the left */
+  /* In LTR: Thumbnails are on the far left, Main card on the right */
+
+  /* ── Thumbnails Container (No Scrollbars, Show Full) ── */
+  .rt-gallery-thumbs,
+  .gl-product-gallery-thumbs {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: auto !important;
+    min-width: 90px !important;
+    max-width: 94px !important;
+    flex-shrink: 0 !important;
+    padding: 4px 10px 10px 4px !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .rt-gallery-thumbs::-webkit-scrollbar,
+  .gl-product-gallery-thumbs::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ── Gallery Thumbnails (Retro brutalist double-layer cards) ── */
+  .rt-thumb-card-wrapper {
+    position: relative;
+    width: 78px;
+    height: 81px;
+    cursor: pointer;
+    flex-shrink: 0;
+    outline: none !important;
+  }
+
+  .rt-thumb-shadow {
+    position: absolute;
+    inset: 0;
+    background-color: var(--rt-primary, var(--color-primary, #D54612));
+    border: 2px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 3.5px;
+    transform: translate(6px, 4px);
+    z-index: 1;
+    pointer-events: none;
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), opacity 200ms ease;
+    opacity: 1;
+  }
+
+  [dir="rtl"] .rt-thumb-shadow {
+    transform: translate(6px, 4px);
+  }
+
+  /* Retro Sun Mascot in Product Detail */
+  .rt-pd-sun-wrapper {
+    position: absolute;
+    {% if sun_pos == 'bottom_corner' %}
+      bottom: 24px;
+      top: auto;
+    {% else %}
+      top: clamp(8px, 1.5vw, 24px);
+      bottom: auto;
+    {% endif %}
+    left: max(8px, calc((100% - 1600px) / 2));
+    right: auto;
+    width: var(--rt-sun-size-desk, 96px);
+    height: var(--rt-sun-size-desk, 96px);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .rt-pd-sun-wrapper,
+  :dir(rtl) .rt-pd-sun-wrapper {
+    left: auto;
+    right: max(8px, calc((100% - 1600px) / 2));
+  }
+
+  @media (max-width: 1520px) {
+    .rt-pd-sun-wrapper {
+      width: 72px;
+      height: 72px;
+      {% if sun_pos == 'bottom_corner' %}
+        bottom: 16px;
+        top: auto;
+      {% else %}
+        top: 4px;
+        bottom: auto;
+      {% endif %}
+      left: 8px;
+      right: auto;
+    }
+
+    [dir="rtl"] .rt-pd-sun-wrapper,
+    :dir(rtl) .rt-pd-sun-wrapper {
+      left: auto;
+      right: 8px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .rt-pd-sun-wrapper {
+      width: var(--rt-sun-size-mob, 62px);
+      height: var(--rt-sun-size-mob, 62px);
+      top: 8px;
+      left: 8px;
+      right: auto;
+    }
+
+    [dir="rtl"] .rt-pd-sun-wrapper,
+    :dir(rtl) .rt-pd-sun-wrapper {
+      left: auto;
+      right: 8px;
+    }
+  }
+
+  .rt-pd-sun-svg,
+  .rt-pd-sun-custom-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(2px 3px 0px rgba(22, 8, 3, 0.22));
+  }
+
+  .rt-pd-sun-wrapper .rt-sun-rays {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .rt-pd-sun-wrapper .rt-sun-rays-spinning {
+    animation: rt-pd-sun-rays-spin 22s linear infinite;
+  }
+
+  .rt-pd-sun-wrapper:hover .rt-sun-rays-spinning {
+    animation-play-state: paused;
+  }
+
+  .rt-pd-sun-wrapper.rt-sun-animated {
+    animation: rt-pd-sun-bob 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes rt-pd-sun-rays-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes rt-pd-sun-bob {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-6px); }
+  }
+
+  .rt-thumb-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 2px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 3.5px;
+    overflow: hidden;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(0, 0);
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Remove any border, outline or box-shadow inside the box on normal, hover and active */
+  .rt-thumb-face img,
+  .rt-thumb-card-wrapper img,
+  .gl-product-gallery-thumbs img,
+  .rt-gallery-thumbs img {
+    width: 86% !important;
+    height: 86% !important;
+    max-width: 86% !important;
+    max-height: 86% !important;
+    object-fit: contain !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    transition: transform 0.2s ease, opacity 0.2s ease !important;
+  }
+
+  .rt-thumb-face img:hover,
+  .rt-thumb-face img.active,
+  .rt-thumb-card-wrapper:hover img,
+  .rt-thumb-card-wrapper.active img,
+  .gl-product-gallery-thumbs img:hover,
+  .gl-product-gallery-thumbs img.active,
+  .gl-product-gallery-thumbs img:focus,
+  .rt-gallery-thumbs img:hover,
+  .rt-gallery-thumbs img.active {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    background: transparent !important;
+  }
+
+  /* Inactive dark overlay (dims inactive thumbnails) */
+  .rt-thumb-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 25%, transparent);
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    opacity: 1;
+  }
+
+  /* Active Thumbnail (Shape 1): Clear face, elevated front face, vivid orange brutalist shadow */
+  .rt-thumb-card-wrapper.active .rt-thumb-face::after,
+  .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face::after,
+  .rt-thumb-card-wrapper:has(.active) .rt-thumb-face::after {
+    opacity: 0 !important;
+  }
+
+  .rt-thumb-card-wrapper.active,
+  .rt-thumb-card-wrapper:has(img.active),
+  .rt-thumb-card-wrapper.active .rt-thumb-face,
+  .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+  .rt-thumb-card-wrapper:hover,
+  .rt-thumb-card-wrapper:hover .rt-thumb-face {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .rt-thumb-card-wrapper.active .rt-thumb-face,
+  .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face {
+    border-color: var(--rt-border, var(--text-color, #160803)) !important;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD)) !important;
+  }
+
+  /* Active & Hover Thumbnails: Front face presses directly onto the brutalist shadow */
+  .rt-thumb-card-wrapper.active .rt-thumb-face,
+  .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+  .rt-thumb-card-wrapper:hover .rt-thumb-face,
+  .rt-thumb-card-wrapper:active .rt-thumb-face {
+    transform: translate(6px, 4px) !important;
+  }
+
+  [dir="rtl"] .rt-thumb-card-wrapper.active .rt-thumb-face,
+  [dir="rtl"] .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+  [dir="rtl"] .rt-thumb-card-wrapper:hover .rt-thumb-face,
+  [dir="rtl"] .rt-thumb-card-wrapper:active .rt-thumb-face {
+    transform: translate(6px, 4px) !important;
+  }
+
+  /* Vivid orange brutalist shadow behind thumbnails */
+  .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+  .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+    opacity: 1 !important;
+    background-color: var(--rt-primary, var(--color-primary, #D54612)) !important;
+    transform: translate(6px, 4px) !important;
+  }
+
+  [dir="rtl"] .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+  [dir="rtl"] .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+    transform: translate(6px, 4px) !important;
+  }
+
+  .rt-thumb-card-wrapper:hover .rt-thumb-face::after {
+    opacity: 0 !important;
+  }
+
+  .rt-thumb-card-wrapper:hover .rt-thumb-shadow {
+    opacity: 1 !important;
+  }
+
+  /* ── Main Product Card (Hero Double Layer Brutalist Frame + Postage Stamp Cutout) ── */
+  .rt-gallery-main,
+  .rt-gallery-main.gl-product-gallery-main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    cursor: pointer;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    margin-bottom: 24px;
+    margin-inline-end: 24px;
+  }
+
+  /* Back Shadow Frame: secondary theme color with full 2.2px border like Frame 26.svg, 0 border-radius */
+  .rt-main-brutalist-shadow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background-color: var(--rt-secondary, var(--color-secondary, #529385));
+    border: 2.2px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    transform: translate(18px, 16.8px);
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .rt-main-brutalist-shadow {
+    transform: translate(18px, 16.8px);
+  }
+
+  /* Front Cream Card Face: Solid border all around like SVG, 0 border-radius */
+  .rt-main-cream-face {
+    position: relative;
+    z-index: 2;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 2.2px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    padding: clamp(14px, 12px + 1vw, 22px);
+    width: 100%;
+    box-sizing: border-box;
+    transform: translate(0, 0);
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  /* When hover on main gallery: First card (.rt-main-cream-face) slides directly onto second card (.rt-main-brutalist-shadow) */
+  .rt-gallery-main:hover .rt-main-cream-face,
+  .rt-main-cream-face:hover {
+    transform: translate(18px, 16.8px);
+  }
+
+  [dir="rtl"] .rt-gallery-main:hover .rt-main-cream-face,
+  [dir="rtl"] .rt-main-cream-face:hover {
+    transform: translate(18px, 16.8px);
+  }
+
+  /* Stamp Container housing the Frame 26.svg Stamp Shape */
+  .rt-stamp-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 455 / 474;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  /* Base Salmon Fill Vector Layer */
+  .rt-stamp-base-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 0 !important;
+  }
+
+  .rt-stamp-base-svg path {
+    fill: var(--rt-stamp-fill, #EB987A);
+  }
+
+  /* Product Image Wrapper - Sits cleanly inside the salmon base, framed by the teeth */
+  .rt-stamp-image-wrap {
+    position: relative;
+    z-index: 2;
+    width: 82%;
+    height: 80%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .rt-stamp-main-img,
+  .rt-stamp-container img,
+  #glMainProductImage.rt-stamp-main-img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 20px color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 22%, transparent));
+    transition: transform 300ms ease, opacity 180ms ease;
+  }
+
+  .rt-stamp-main-video,
+  #glMainProductVideo.rt-stamp-main-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000000;
+    border-radius: 4px;
+  }
+
+  .rt-thumb-video-face {
+    position: relative;
+    background: #160803;
+  }
+
+  .rt-thumb-video-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .rt-thumb-play-badge {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(213, 70, 18, 0.92);
+    color: #ffffff;
+    border: 2px solid #160803;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .rt-gallery-main:hover .rt-stamp-main-img {
+    transform: scale(1.03);
+  }
+
+  /* Jagged Border Overlay from Frame 26.svg */
+  .rt-stamp-border-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 3;
+    border-radius: 0 !important;
+  }
+
+  .rt-stamp-border-svg path {
+    stroke: var(--rt-border, var(--text-color, #160803));
+  }
+
+  /* Floating Share Button */
+  #rtProductDetail-{{ section.id }} .rt-floating-share-wrap {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 14px;
+    z-index: 15;
+  }
+
+  #rtProductDetail-{{ section.id }} .rt-floating-share-btn {
+    width: 38px;
+    height: 38px;
+    background: var(--rt-primary, var(--color-primary, #D54612));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 3px;
+    box-shadow: 3px 3px 0px var(--rt-btn-shadow, var(--color-secondary, #529385));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #FFFFFF;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  [dir="rtl"] #rtProductDetail-{{ section.id }} .rt-floating-share-btn {
+    box-shadow: -3px 3px 0px var(--rt-btn-shadow, var(--color-secondary, #529385));
+  }
+
+  #rtProductDetail-{{ section.id }} .rt-floating-share-btn:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 transparent;
+    background-color: var(--rt-btn-shadow, var(--color-secondary, #529385));
+  }
+
+  [dir="rtl"] #rtProductDetail-{{ section.id }} .rt-floating-share-btn:hover {
+    transform: translate(-3px, 3px);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown {
+    position: absolute;
+    top: 46px;
+    inset-inline-start: 0;
+    margin-inline-start: 0;
+    background: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 2px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 4px;
+    box-shadow: 4px 4px 0px var(--rt-btn-shadow, var(--color-secondary, #529385));
+    padding: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 25;
+  }
+
+  [dir="rtl"] #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown {
+    box-shadow: -4px 4px 0px var(--rt-btn-shadow, var(--color-secondary, #529385));
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown.active {
+    display: flex;
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown a {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 3px;
+    background: var(--rt-cream, var(--color-background, #FFF9DD));
+    color: var(--rt-text, var(--text-color, #160803));
+    box-shadow: 2px 2px 0px var(--rt-primary, var(--color-primary, #D54612));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  [dir="rtl"] #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown a {
+    box-shadow: -2px 2px 0px var(--rt-primary, var(--color-primary, #D54612));
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown a:hover {
+    background-color: var(--rt-primary, var(--color-primary, #D54612));
+    color: #FFFFFF;
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  [dir="rtl"] #rtProductDetail-{{ section.id }} .gl-floating-share-wrapper .rt-share-dropdown a:hover {
+    transform: translate(-2px, 2px);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  /* ── Column 2: Product Info & Form ── */
+  .rt-product-info {
+    display: flex;
+    flex-direction: column;
+    padding-top: 4px;
+  }
+
+  /* Sale / Hot Badge */
+  .rt-sale-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--rt-primary, var(--color-primary, #D54612));
+    color: var(--text-color-secondary, #FFFFFF);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 12px;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 3px;
+    box-shadow: 2px 2px 0px var(--rt-border, var(--text-color, #160803));
+    width: fit-content;
+    margin-bottom: 12px;
+  }
+
+  /* Product Title */
+  .rt-product-title {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: clamp(1.4rem, 1.25rem + 1vw, 2rem);
+    font-weight: 800;
+    color: var(--rt-text, var(--text-color, #160803));
+    line-height: 1.35;
+    margin: 0 0 8px 0;
+    text-transform: none;
+  }
+
+  /* Product Price */
+  .rt-product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .rt-price-current {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: clamp(1.45rem, 1.3rem + 0.8vw, 1.95rem);
+    font-weight: 800;
+    color: var(--rt-primary, var(--color-primary, #D54612));
+  }
+
+  .rt-price-original {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 45%, transparent);
+    text-decoration: line-through;
+  }
+
+  /* Product Description */
+  .rt-product-desc {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--rt-text, var(--text-color, #160803));
+    margin-bottom: 20px;
+    max-width: 580px;
+  }
+
+  /* ── Dynamic Product Options from Dashboard (Matching SVG Styling) ── */
+  .gl-variant-attribute,
+  .gl-product-option-section {
+    margin-bottom: 20px;
+  }
+
+  .gl-variant-label-row,
+  .gl-option-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .gl-variant-label {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .gl-variant-value {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  /* Color Swatches (Exact Match to SVG: 28x28 circle, white active ring with border and 14px inner circle) */
+  .gl-variant-swatch-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .gl-variant-color-label {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gl-variant-color-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--rt-border, var(--text-color, #160803)) 20%, transparent);
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .gl-variant-color-btn:hover {
+    transform: scale(1.12);
+  }
+
+  .gl-variant-color-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: block;
+    transition: width 0.15s ease, height 0.15s ease;
+  }
+
+  /* Active Color Swatch matching SVG */
+  .gl-variant-color-btn[aria-pressed="true"],
+  .gl-variant-color-btn.active,
+  .rt-color-radio:checked + .gl-variant-color-btn {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803)) !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .gl-variant-color-btn[aria-pressed="true"] .gl-variant-color-circle,
+  .gl-variant-color-btn.active .gl-variant-color-circle,
+  .rt-color-radio:checked + .gl-variant-color-btn .gl-variant-color-circle {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Size & Text Pills */
+  .gl-size-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .gl-custom-radio-pill {
+    cursor: pointer;
+    display: inline-flex;
+    margin: 0;
+  }
+
+  .gl-size-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 38px;
+    padding: 0 14px;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 4px;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    box-shadow: 2.5px 2.5px 0px var(--rt-secondary, var(--color-secondary, #529385));
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    user-select: none;
+  }
+
+  .gl-size-pill:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0px var(--rt-secondary, var(--color-secondary, #529385));
+  }
+
+  .gl-size-pill.active,
+  .rt-size-radio:checked + .gl-size-pill,
+  .gl-custom-radio-pill input:checked + .gl-size-pill {
+    background-color: var(--rt-primary, var(--color-primary, #D54612)) !important;
+    color: var(--text-color-secondary, #FFFFFF) !important;
+    border-color: var(--rt-border, var(--text-color, #160803)) !important;
+    box-shadow: 2.5px 2.5px 0px var(--rt-secondary, var(--color-secondary, #529385)) !important;
+  }
+
+  /* Dropdowns & Customizable Inputs */
+  .gl-select {
+    width: 100%;
+    max-width: 320px;
+    height: 42px;
+    padding: 0 12px;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 4px;
+    box-shadow: 3px 3px 0px var(--rt-secondary, var(--color-secondary, #529385));
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Customizable Addons */
+  .gl-addons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .gl-addon-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--rt-text, var(--text-color, #160803));
+    cursor: pointer;
+  }
+
+  .gl-addon-native-checkbox {
+    display: none;
+  }
+
+  .gl-addon-checkbox-box {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 3px;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0px var(--rt-secondary, var(--color-secondary, #529385));
+    color: transparent;
+    transition: all 0.15s ease;
+  }
+
+  .gl-addon-native-checkbox:checked + .gl-addon-checkbox-box {
+    background-color: var(--rt-primary, var(--color-primary, #D54612));
+    color: var(--text-color-secondary, #FFFFFF);
+  }
+
+  .gl-addon-price {
+    font-weight: 700;
+    color: var(--rt-primary, var(--color-primary, #D54612));
+  }
+
+  /* Grouped Items List */
+  .gl-grouped-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .gl-grouped-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 4px;
+    box-shadow: 3px 3px 0px var(--rt-secondary, var(--color-secondary, #529385));
+  }
+
+  .gl-grouped-item-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gl-grouped-item-img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid var(--rt-border, var(--text-color, #160803));
+  }
+
+  .gl-grouped-item-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    text-decoration: none;
+  }
+
+  .gl-grouped-item-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rt-primary, var(--color-primary, #D54612));
+    display: block;
+  }
+
+  .gl-grouped-item-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    text-decoration: none;
+  }
+
+  .gl-grouped-item-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rt-primary, var(--color-primary, #D54612));
+    display: block;
+  }
+
+  .gl-quantity-mini {
+    width: 96px !important;
+    height: 34px !important;
+  }
+
+  .gl-quantity-mini .rt-stepper-btn {
+    font-size: 16px;
+    width: 26px;
+  }
+
+  .gl-quantity-mini .rt-stepper-input {
+    font-size: 14px;
+    width: 32px;
+  }
+
+  /* ── 5 Retro Feature Badges Row ── */
+  .rt-feature-badges-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(12px, 8px + 1vw, 24px);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .rt-feature-badges-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rt-feature-badge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    cursor: default;
+  }
+
+  .rt-feature-badge-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--rt-stamp-fill, #EB987A);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+  }
+
+  .rt-feature-badge-circle img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .rt-feature-badge-item:hover .rt-feature-badge-circle {
+    transform: scale(1.12) translateY(-2px);
+  }
+
+  .rt-feature-badge-label {
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* ── Product Form & Controls ── */
+  .rt-product-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* ── Stepper Pill matching Frame 2147224489.svg 127x42 ── */
+  .rt-stepper-wrap {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+    max-width: 304px;
+    width: 100%;
+  }
+
+  [dir="rtl"] .rt-stepper-wrap {
+    justify-content: flex-start;
+  }
+
+  .rt-stepper-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 127px;
+    height: 42px;
+    background-color: var(--rt-primary-light, #F2BAA6);
+    border: 1.2px solid var(--rt-primary-border, #E4764E);
+    border-radius: 7.5px;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  .rt-stepper-btn {
+    width: 28px;
+    height: 100%;
+    background: transparent;
+    border: none;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rt-primary-dark, #B1431B);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, color 0.15s ease;
+    padding: 0;
+  }
+
+  .rt-stepper-btn:hover {
+    color: var(--rt-primary, var(--color-primary, #D54612));
+    transform: scale(1.15);
+  }
+
+  .rt-stepper-input {
+    width: 40px;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    -moz-appearance: textfield;
+  }
+
+  .rt-stepper-input::-webkit-outer-spin-button,
+  .rt-stepper-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* ── Tactile CTA Action Buttons (Matching Frame 2147224489.svg 1:1) ── */
+  .rt-actions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 304px;
+    width: 100%;
+    margin-inline-end: 12px;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+
+  .rt-actions-row-1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Tactile Button Base */
+  .rt-btn-tactile {
+    position: relative !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 1. Add to Cart Button (Matching Frame 2147224489.svg: 245x39, dx=7px, dy=3px, 0 border-radius) */
+  .rt-btn-tactile-cart {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    height: 39px !important;
+    min-height: 39px !important;
+    position: relative !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .rt-btn-tactile-cart .rt-btn-shadow {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--rt-btn-shadow, var(--color-secondary, #529385)) !important;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    transform: translate(7px, 3px) !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-cart .rt-btn-shadow {
+    transform: translate(7px, 3px) !important;
+  }
+
+  .rt-btn-tactile-cart .rt-btn-face {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--rt-btn-face, var(--color-primary, #D54612)) !important;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    color: var(--text-color-secondary, #ffffff) !important;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif)) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transform: translate(0, 0) !important;
+    z-index: 2 !important;
+  }
+
+  .rt-btn-tactile-cart .rt-btn-face span,
+  .rt-btn-tactile-cart .rt-btn-face svg {
+    color: var(--text-color-secondary, #ffffff) !important;
+    stroke: var(--text-color-secondary, #ffffff) !important;
+    fill: none !important;
+  }
+
+  .rt-btn-tactile-cart:hover .rt-btn-face {
+    transform: translate(7px, 3px) !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-cart:hover .rt-btn-face {
+    transform: translate(7px, 3px) !important;
+  }
+
+  .rt-btn-tactile-cart:active .rt-btn-face {
+    transform: translate(7px, 3px) scale(0.99) !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-cart:active .rt-btn-face {
+    transform: translate(7px, 3px) scale(0.99) !important;
+  }
+
+  /* 2. Wishlist Button (Matching Frame 2147224489.svg: 39x39, dx=4px, dy=2px, 0 border-radius) */
+  .rt-btn-tactile-wishlist {
+    width: 39px !important;
+    min-width: 39px !important;
+    max-width: 39px !important;
+    height: 39px !important;
+    min-height: 39px !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .rt-btn-tactile-wishlist .rt-btn-shadow {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--rt-btn-shadow, var(--color-secondary, #529385)) !important;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    transform: translate(4px, 2px) !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-wishlist .rt-btn-shadow {
+    transform: translate(4px, 2px) !important;
+  }
+
+  .rt-btn-tactile-wishlist .rt-btn-face {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    background-color: var(--rt-btn-face, var(--color-primary, #D54612)) !important;
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803)) !important;
+    border-radius: 0 !important;
+    color: var(--text-color-secondary, #ffffff) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transform: translate(0, 0) !important;
+    z-index: 2 !important;
+  }
+
+  .rt-btn-tactile-wishlist .rt-btn-face svg {
+    color: var(--text-color-secondary, #ffffff) !important;
+    stroke: var(--text-color-secondary, #ffffff) !important;
+    fill: none !important;
+  }
+
+  .rt-btn-tactile-wishlist:hover .rt-btn-face {
+    transform: translate(4px, 2px) !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-wishlist:hover .rt-btn-face {
+    transform: translate(4px, 2px) !important;
+  }
+
+  .rt-btn-tactile-wishlist:active .rt-btn-face {
+    transform: translate(4px, 2px) scale(0.98) !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-wishlist:active .rt-btn-face {
+    transform: translate(4px, 2px) scale(0.98) !important;
+  }
+
+  /* 3. Order Now / Buy Now Button (Matching Frame 2147224489.svg: 295x38, dx=8px, dy=3px, 0 border-radius) */
+  .rt-btn-tactile-buy {
+    width: calc(100% - 8px) !important;
+    max-width: 295px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    position: relative !important;
+    display: block !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    margin-inline-end: 8px !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+  }
+
+  .rt-btn-tactile-buy .rt-btn-shadow {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 1.5px solid var(--rt-btn-shadow, var(--color-secondary, #529385)) !important;
+    border-radius: 0 !important;
+    transform: translate(8px, 3px) !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-buy .rt-btn-shadow {
+    transform: translate(8px, 3px) !important;
+  }
+
+  .rt-btn-tactile-buy .rt-btn-face {
+    position: relative !important;
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 1.5px solid var(--rt-btn-face, var(--color-primary, #D54612)) !important;
+    border-radius: 0 !important;
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif)) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transform: translate(0, 0) !important;
+    z-index: 2 !important;
+  }
+
+  .rt-btn-tactile-buy .rt-btn-face span {
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif)) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+  }
+
+  .rt-btn-tactile-buy:hover .rt-btn-face {
+    transform: translate(8px, 3px) !important;
+    border-color: var(--rt-btn-face, var(--color-primary, #D54612)) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-buy:hover .rt-btn-face {
+    transform: translate(8px, 3px) !important;
+  }
+
+  .rt-btn-tactile-buy:hover .rt-btn-face span {
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+  }
+
+  .rt-btn-tactile-buy:active .rt-btn-face {
+    transform: translate(8px, 3px) scale(0.99) !important;
+  }
+
+  [dir="rtl"] .rt-btn-tactile-buy:active .rt-btn-face {
+    transform: translate(8px, 3px) scale(0.99) !important;
+  }
+
+  .rt-btn-tactile:disabled,
+  .rt-btn-tactile[disabled] {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+  }
+
+  .wishlist-btn-tactile.is-active svg path,
+  .wishlist-btn-tactile[aria-pressed="true"] svg path {
+    fill: #FFFFFF !important;
+  }
+
+  /* ── Product Features & Description Section (Matches reference design) ── */
+  .rt-features-section {
+    position: relative;
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+    margin-bottom: clamp(2rem, 1.5rem + 1.5vw, 3.5rem);
+    width: 100%;
+  }
+
+  .rt-features-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(2rem, 5vw, 6rem);
+    padding: clamp(0.5rem, 1vw, 1.5rem) 0;
+  }
+
+  .rt-features-content {
+    flex: 1;
+    max-width: 720px;
+    text-align: right;
+  }
+
+  [dir="ltr"] .rt-features-content {
+    text-align: left;
+  }
+
+  .rt-features-heading {
+    font-size: clamp(1.5rem, 1.35rem + 0.8vw, 2.1rem);
+    font-weight: 800;
+    color: var(--rt-text, var(--text-color, #160803));
+    margin: 0 0 clamp(1.25rem, 1rem + 0.5vw, 1.75rem) 0;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .rt-features-list-body {
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.15rem);
+    line-height: 1.9;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .rt-features-bullets,
+  .rt-product-description-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.7rem, 0.55rem + 0.35vw, 1rem);
+  }
+
+  .rt-features-bullets li,
+  .rt-product-description-content ul li {
+    position: relative;
+    padding-inline-start: 1.75rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.15rem);
+    font-weight: 600;
+    line-height: 1.85;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .rt-features-bullets li::before,
+  .rt-product-description-content ul li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.25rem;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .rt-feature-label {
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803));
+    margin-inline-end: 0.35rem;
+  }
+
+  .rt-feature-value {
+    font-weight: 500;
+    color: var(--rt-text, var(--text-color, #160803));
+  }
+
+  .rt-has-additional-info {
+    margin-top: 1.25rem;
+  }
+
+  .rt-features-list-body p {
+    margin: 0 0 0.85rem 0;
+  }
+
+  .rt-features-list-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ── Collapse & Show More Animation Styles ── */
+  .rt-features-collapse-box {
+    position: relative;
+    overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .rt-features-fade {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 75px;
+    background: linear-gradient(to top, var(--color-background, var(--rt-bg-color, #FFF9DD)) 20%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .rt-features-collapse-box.is-collapsed .rt-features-fade {
+    opacity: 1;
+  }
+
+  .rt-features-toggle-wrap {
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  [dir="rtl"] .rt-features-toggle-wrap {
+    justify-content: flex-start;
+  }
+
+  .rt-features-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.35rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--rt-text, var(--text-color, #160803));
+    background-color: transparent;
+    border: 2px solid var(--rt-text, var(--text-color, #160803));
+    border-radius: 9999px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--rt-text, var(--text-color, #160803));
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rt-features-toggle-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--rt-text, var(--text-color, #160803));
+    background-color: rgba(22, 8, 3, 0.04);
+  }
+
+  .rt-features-toggle-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--rt-text, var(--text-color, #160803));
+  }
+
+  .rt-features-toggle-icon {
+    flex-shrink: 0;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .rt-features-collapse-box.is-expanded + .rt-features-toggle-wrap .rt-features-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  /* ── Star Sticker on the opposite side ── */
+  .rt-features-sticker-wrap {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .rt-features-retro-star {
+    width: clamp(90px, 8.5vw, 125px);
+    height: clamp(90px, 8.5vw, 125px);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 4px 8px rgba(22, 8, 3, 0.1));
+    display: block;
+    user-select: none;
+  }
+
+  .rt-features-retro-star:hover {
+    transform: scale(1.08) rotate(4deg);
+  }
+
+  @media (max-width: 768px) {
+    .rt-features-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.75rem;
+    }
+    .rt-features-sticker-wrap {
+      align-self: center;
+      padding: 0;
+    }
+  }
+
+
+  /* ── Responsive Mobile Rules matching media_1795337351953_f709f737.png ── */
+  @media (max-width: 991px) {
+    .rt-product-detail-layout {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .rt-product-gallery {
+      flex-direction: column;
+      position: static;
+      gap: 0;
+    }
+
+    /* Main image stays on top */
+    .rt-gallery-main {
+      order: 1;
+      width: 100%;
+      padding: 0 !important;
+      margin-bottom: 16px;
+      margin-inline-end: 16px;
+    }
+
+    .rt-main-brutalist-shadow {
+      border: 2.2px solid var(--rt-border, var(--text-color, #160803)) !important;
+      border-radius: 0 !important;
+      transform: translate(12px, 11px);
+    }
+
+    [dir="rtl"] .rt-main-brutalist-shadow {
+      transform: translate(12px, 11px);
+    }
+
+    .rt-gallery-main:hover .rt-main-cream-face,
+    .rt-main-cream-face:hover {
+      transform: translate(12px, 11px);
+    }
+
+    [dir="rtl"] .rt-gallery-main:hover .rt-main-cream-face,
+    [dir="rtl"] .rt-main-cream-face:hover {
+      transform: translate(12px, 11px);
+    }
+
+    .rt-main-cream-face {
+      border: 2.2px solid var(--rt-border, var(--text-color, #160803)) !important;
+      border-radius: 0 !important;
+      padding: 10px;
+    }
+
+    .rt-stamp-container {
+      border-radius: 0 !important;
+      border: none !important;
+      min-height: auto;
+      aspect-ratio: 455 / 474;
+    }
+
+    /* Thumbnails arranged horizontally underneath main image - Centered row for <=4, Horizontal scroll for >4 */
+    .rt-gallery-thumbs,
+    .gl-product-gallery-thumbs {
+      order: 2 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      gap: 12px !important;
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      padding: 6px 10px 14px 10px !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    .rt-gallery-thumbs.rt-thumbs-scrollable,
+    .gl-product-gallery-thumbs.rt-thumbs-scrollable {
+      justify-content: flex-start !important;
+    }
+
+    .rt-gallery-thumbs .rt-thumb-card-wrapper,
+    .gl-product-gallery-thumbs .rt-thumb-card-wrapper {
+      scroll-snap-align: start;
+    }
+
+    .rt-gallery-thumbs::-webkit-scrollbar,
+    .gl-product-gallery-thumbs::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    .rt-thumb-card-wrapper {
+      width: 68px;
+      height: 70px;
+    }
+
+    .rt-thumb-shadow {
+      transform: translate(4px, 3px);
+    }
+
+    [dir="rtl"] .rt-thumb-shadow {
+      transform: translate(4px, 3px);
+    }
+
+    .rt-thumb-card-wrapper.active .rt-thumb-face,
+    .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+    .rt-thumb-card-wrapper:hover .rt-thumb-face,
+    .rt-thumb-card-wrapper:active .rt-thumb-face {
+      transform: translate(4px, 3px) !important;
+    }
+
+    .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+    .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+      transform: translate(4px, 3px) !important;
+    }
+
+    [dir="rtl"] .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+    [dir="rtl"] .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+      transform: translate(4px, 3px) !important;
+    }
+
+    [dir="rtl"] .rt-thumb-card-wrapper.active .rt-thumb-face,
+    [dir="rtl"] .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+    [dir="rtl"] .rt-thumb-card-wrapper:hover .rt-thumb-face,
+    [dir="rtl"] .rt-thumb-card-wrapper:active .rt-thumb-face {
+      transform: translate(4px, 3px) !important;
+    }
+
+    /* Stepper centered on mobile */
+    .rt-stepper-wrap {
+      display: flex;
+      justify-content: center;
+      width: 128px;
+      max-width: 128px;
+    }
+
+    .rt-stepper-pill {
+      width: 100%;
+      max-width: 304px;
+      height: 42px;
+      border-radius: 7.5px;
+    }
+
+    /* Actions take 304px max on mobile matching Frame 2147224489.svg */
+    .rt-actions-group {
+      max-width: 304px;
+      margin-inline: auto;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .rt-actions-row-1 {
+      width: 100%;
+      gap: 12px;
+    }
+
+    /* 5 Badges flex evenly on mobile */
+    .rt-feature-badges-row {
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rt-feature-badge-circle {
+      width: 44px;
+      height: 44px;
+    }
+
+    .rt-feature-badge-circle img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .rt-feature-badge-label {
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .rt-thumb-card-wrapper {
+      width: 62px;
+      height: 64px;
+    }
+
+    .rt-thumb-shadow {
+      transform: translate(3px, 2.5px);
+    }
+
+    [dir="rtl"] .rt-thumb-shadow {
+      transform: translate(3px, 2.5px);
+    }
+
+    .rt-thumb-card-wrapper.active .rt-thumb-face,
+    .rt-thumb-card-wrapper.active:hover .rt-thumb-face,
+    .rt-thumb-card-wrapper:has(img.active) .rt-thumb-face,
+    .rt-thumb-card-wrapper:has(img.active):hover .rt-thumb-face {
+      transform: translate(0, 0) !important;
+    }
+
+    .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+    .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+      transform: translate(3px, 2.5px) !important;
+    }
+
+    [dir="rtl"] .rt-thumb-card-wrapper.active .rt-thumb-shadow,
+    [dir="rtl"] .rt-thumb-card-wrapper:has(img.active) .rt-thumb-shadow {
+      transform: translate(3px, 2.5px) !important;
+    }
+
+    .rt-thumb-card-wrapper:not(.active):hover .rt-thumb-face {
+      transform: translate(3px, 2.5px);
+    }
+
+    [dir="rtl"] .rt-thumb-card-wrapper:not(.active):hover .rt-thumb-face {
+      transform: translate(3px, 2.5px);
+    }
+
+    .rt-feature-badge-circle {
+      width: 40px;
+      height: 40px;
+    }
+
+    .rt-feature-badge-circle img {
+      width: 24px;
+      height: 24px;
+    }
+
+    .rt-stamp-container {
+      min-height: auto;
+      aspect-ratio: 455 / 474;
+    }
+  }
+
+  /* ===================================================================
+     Retro Dedicated Reviews Section Styling
+     Matches Frame 1618872706.svg (Desktop) & Frame 1618873771.svg (Mobile)
+     =================================================================== */
+  .rt-reviews-section {
+    --rt-primary: var(--color-primary, #D54612);
+    --rt-secondary: var(--color-secondary, #529385);
+    --rt-accent: var(--color-discrimination, #FFC266);
+    --rt-text: var(--text-color, #160803);
+    --rt-border: var(--text-color, #160803);
+    --rt-cream: var(--color-background, #FFF9DD);
+    --rt-primary-light: color-mix(in srgb, var(--color-primary, #D54612) 20%, var(--color-background, #FFF9DD));
+    width: 100%;
+    max-width: 1280px;
+    margin: 4rem auto 2.5rem;
+    padding: 0 1rem;
+    box-sizing: border-box;
+    font-family: var(--rt-font, var(--font-body, 'Baloo Bhaijaan 2', 'Cairo', sans-serif));
+  }
+
+  .rt-reviews-container {
+    display: flex !important;
+    gap: clamp(24px, 20px + 2vw, 48px) !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    width: 100%;
+  }
+
+  /* ── Right Column: Reviews List ── */
+  .rt-reviews-main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rt-reviews-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .rt-reviews-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    font-weight: 700;
+    color: var(--rt-primary, var(--color-primary, #D54612)) !important;
+    letter-spacing: -0.01em;
+  }
+
+  .rt-reviews-sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 60%, transparent);
+    font-size: 0.875rem;
+  }
+
+  .rt-reviews-sort-label {
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 60%, transparent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .rt-sort-select-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .rt-reviews-sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 1.25rem 0 0 !important;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 70%, transparent) !important;
+    cursor: pointer;
+    outline: none;
+    box-shadow: none !important;
+  }
+
+  [dir="rtl"] .rt-reviews-sort-select {
+    padding: 0 0 0 1.25rem !important;
+  }
+
+  .rt-sort-arrow {
+    position: absolute;
+    inset-inline-end: 0;
+    pointer-events: none;
+  }
+
+  /* ── Review Cards List: Transparent list items separated by lines ── */
+  .rt-reviews-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-product-review-card,
+  .rt-reviews-section .gl-product-review-card,
+  .rt-reviews-section .rt-review-card {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--rt-primary-light, #F2BAA6) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 22px 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+
+  #rtProductDetail-{{ section.id }} .gl-product-review-card:last-child,
+  .rt-reviews-section .gl-product-review-card:last-child {
+    border-bottom: none !important;
+  }
+
+  .rt-review-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .rt-review-avatar {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px;
+    min-height: 50px;
+    border-radius: 50% !important;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--rt-primary-light, #F2BAA6);
+    background: var(--rt-cream, var(--color-background, #FFF9DD));
+    margin: 0;
+  }
+
+  .rt-review-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .rt-review-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rt-secondary, var(--color-secondary, #529385));
+    color: var(--text-color-secondary, #ffffff);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .rt-review-content-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rt-review-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .rt-review-name-stars {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .rt-review-author-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+    line-height: 1.3;
+  }
+
+  .rt-review-stars {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    font-size: 13px !important;
+    line-height: 1;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 20%, transparent) !important;
+  }
+
+  .rt-review-stars .is-filled,
+  .rt-review-stars .rt-star.is-filled {
+    color: var(--rt-accent, var(--color-discrimination, #FFC266)) !important;
+  }
+
+  .rt-review-date {
+    font-size: 0.825rem;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 50%, transparent) !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .rt-review-title {
+    margin: 4px 0 0 0;
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+  }
+
+  .rt-review-comment {
+    margin: 6px 0 0 0;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 70%, transparent) !important;
+  }
+
+  /* ── Left Column: Sidebar (385px on desktop) ── */
+  .rt-reviews-sidebar-col {
+    width: 385px;
+    max-width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 1. Score Summary Box */
+  #rtProductDetail-{{ section.id }} .rt-reviews-score-card,
+  .rt-reviews-section .rt-reviews-score-card {
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD)) !important;
+    border: 1px solid var(--rt-primary-light, #F2BAA6) !important;
+    border-radius: 4px !important;
+    padding: 16px 20px !important;
+    min-height: 91px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    box-shadow: none !important;
+    box-sizing: border-box;
+  }
+
+  .rt-score-top-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    direction: rtl;
+  }
+
+  .rt-reviews-big-score {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--rt-primary, var(--color-primary, #D54612)) !important;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .rt-reviews-stars-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 18%, transparent);
+  }
+
+  .rt-reviews-stars-row .is-filled,
+  .rt-reviews-stars-row .rt-star.is-filled {
+    color: var(--rt-accent, var(--color-discrimination, #FFC266)) !important;
+  }
+
+  .rt-reviews-feedback-text {
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 50%, transparent) !important;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  /* 2. Quick Form & Comment Box */
+  #rtProductDetail-{{ section.id }} .rt-reviews-quick-form,
+  .rt-reviews-section .rt-reviews-quick-form {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .rt-quick-comment-box {
+    background-color: var(--rt-cream, var(--color-background, #FFF9DD)) !important;
+    border: 1px solid var(--rt-primary-light, #F2BAA6) !important;
+    border-radius: 4px !important;
+    padding: 14px 16px !important;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+
+  .rt-quick-textarea {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    width: 100%;
+    color: var(--rt-text, var(--text-color, #160803)) !important;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    resize: none !important;
+    padding: 0 !important;
+    min-height: 48px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+
+  .rt-quick-textarea::placeholder {
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 45%, transparent) !important;
+  }
+
+  .rt-quick-rating-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .rt-quick-rating-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    direction: ltr;
+  }
+
+  .rt-quick-rating-star {
+    background: none;
+    border: none;
+    padding: 0 2px;
+    font-size: 1.25rem;
+    color: color-mix(in srgb, var(--rt-text, var(--text-color, #160803)) 18%, transparent);
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+
+  .rt-quick-rating-star.is-selected {
+    color: var(--rt-accent, var(--color-discrimination, #FFC266)) !important;
+  }
+
+  .rt-quick-rating-star:hover {
+    transform: scale(1.15);
+    color: var(--rt-accent, var(--color-discrimination, #FFC266));
+  }
+
+  .rt-reviews-file-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: transparent !important;
+    border: none !important;
+    color: var(--rt-primary, var(--color-primary, #D54612)) !important;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .rt-reviews-file-label:hover {
+    opacity: 0.8;
+  }
+
+  .rt-reviews-extra-fields {
+    display: none;
+  }
+
+  /* 3. Retro Tactile Submit Button ("إنشر الآن") */
+  .rt-review-submit-wrap {
+    position: relative;
+    width: 100%;
+    height: 51px;
+    box-sizing: border-box;
+  }
+
+  .rt-review-submit-btn {
+    position: relative;
+    width: 100%;
+    height: 51px;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    cursor: pointer;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  .rt-review-btn-shadow {
+    position: absolute;
+    inset: 0;
+    top: 4px;
+    left: 11px;
+    width: calc(100% - 11px);
+    height: 51px;
+    background: var(--rt-secondary, var(--color-secondary, #529385));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 2px;
+    z-index: 1;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  .rt-review-btn-face {
+    position: relative;
+    width: calc(100% - 11px);
+    height: 51px;
+    background: var(--rt-primary, var(--color-primary, #D54612));
+    border: 1.5px solid var(--rt-border, var(--text-color, #160803));
+    border-radius: 2px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-color-secondary, #FFFFFF) !important;
+    font-size: 1rem;
+    font-weight: 700;
+    box-sizing: border-box;
+    transition: transform 0.15s ease;
+  }
+
+  .rt-review-submit-btn:hover .rt-review-btn-face {
+    transform: translate(4px, 2px);
+  }
+
+  .rt-review-submit-btn:active .rt-review-btn-face {
+    transform: translate(8px, 4px);
+  }
+
+  /* ── Responsive Mobile (max-width: 860px) ── */
+  @media (max-width: 860px) {
+    .rt-reviews-section {
+      margin: 2.5rem auto 1.5rem;
+      padding: 0 1rem;
+    }
+
+    .rt-reviews-container {
+      flex-direction: column !important;
+      gap: 2rem !important;
+    }
+
+    .rt-reviews-main-col {
+      order: 1 !important;
+      width: 100% !important;
+    }
+
+    .rt-reviews-sidebar-col {
+      order: 2 !important;
+      width: 100% !important;
+      gap: 16px !important;
+    }
+
+    .rt-reviews-score-card {
+      border-radius: 7.5px !important;
+      min-height: 91px !important;
+    }
+
+    .rt-quick-comment-box {
+      border-radius: 7.5px !important;
+      min-height: 117px !important;
+    }
+
+    .rt-review-submit-wrap {
+      height: 51px;
+    }
+  }
+</style>
+
+<!-- ===================================================================
+     Product Detail Interactive Scripts
+     - Thumbnail switcher (updates main image with active styling)
+     - Color swatch switcher (interactive label and active ring)
+     - Tabs switching
+     - Swiper sliders initialization
+     =================================================================== -->
+<script>
+  (function () {
+    function initRetroProductDetail() {
+      var root = document.getElementById('rtProductDetail-{{ section.id }}');
+      if (!root) return;
+
+      // ── 0. Live Price Update with Quantity ──
+      (function setupLiveQuantityPrice() {
+        var priceEl = root.querySelector('[data-product-price-current]');
+        var origPriceEl = root.querySelector('.rt-price-original');
+        var qtyInput = root.querySelector('.gl-product-quantity input[name="quantity"]');
+        if (!priceEl || !qtyInput) return;
+
+        var baseCurrentText = priceEl.textContent.trim();
+        var baseOrigText = origPriceEl ? origPriceEl.textContent.trim() : '';
+        var obsConfig = { childList: true, characterData: true, subtree: true };
+        var priceObserver = null;
+        var origObserver = null;
+
+        function toAsciiDigits(str) {
+          return str.replace(/[٠-٩]/g, function (d) {
+            return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          });
+        }
+
+        function formatMultipliedPrice(baseText, qty) {
+          if (!baseText || qty <= 1) return baseText;
+          var ascii = toAsciiDigits(baseText);
+          var match = ascii.match(/[\d,]+(?:\.\d+)?/);
+          if (!match) return baseText;
+          var rawNumStr = match[0].replace(/,/g, '');
+          var unitVal = parseFloat(rawNumStr);
+          if (isNaN(unitVal)) return baseText;
+
+          var decimals = (rawNumStr.indexOf('.') !== -1) ? rawNumStr.split('.')[1].length : 0;
+          var totalVal = unitVal * qty;
+          var formattedNum = decimals > 0
+            ? totalVal.toFixed(decimals)
+            : (Number.isInteger(totalVal) ? String(totalVal) : totalVal.toFixed(2));
+
+          return baseText.replace(/[0-9٠-٩,]+(?:\.[0-9٠-٩]+)?/, formattedNum);
+        }
+
+        function updatePriceForQuantity() {
+          var qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+          if (priceObserver) priceObserver.disconnect();
+          if (origObserver) origObserver.disconnect();
+
+          priceEl.textContent = formatMultipliedPrice(baseCurrentText, qty);
+          if (origPriceEl && baseOrigText) {
+            origPriceEl.textContent = formatMultipliedPrice(baseOrigText, qty);
+          }
+
+          if (priceObserver) {
+            priceObserver.takeRecords();
+            priceObserver.observe(priceEl, obsConfig);
+          }
+          if (origObserver && origPriceEl) {
+            origObserver.takeRecords();
+            origObserver.observe(origPriceEl, obsConfig);
+          }
+        }
+
+        if (typeof MutationObserver !== 'undefined') {
+          priceObserver = new MutationObserver(function () {
+            baseCurrentText = priceEl.textContent.trim();
+            updatePriceForQuantity();
+          });
+          priceObserver.observe(priceEl, obsConfig);
+
+          if (origPriceEl) {
+            origObserver = new MutationObserver(function () {
+              baseOrigText = origPriceEl.textContent.trim();
+              updatePriceForQuantity();
+            });
+            origObserver.observe(origPriceEl, obsConfig);
+          }
+        }
+
+        qtyInput.addEventListener('input', updatePriceForQuantity);
+        qtyInput.addEventListener('change', updatePriceForQuantity);
+        root.addEventListener('click', function (e) {
+          if (e.target.closest('.gl-product-quantity [data-qty-minus], .gl-product-quantity [data-qty-plus]')) {
+            setTimeout(updatePriceForQuantity, 0);
+          }
+        });
+      })();
+
+      // ── 1. Thumbnail Switcher (Images & Videos) ──
+      var thumbCards = root.querySelectorAll('.rt-thumb-card-wrapper');
+      var mainImg = root.querySelector('#glMainProductImage');
+      var mainVideo = root.querySelector('#glMainProductVideo');
+
+      function switchThumbnail(targetCard) {
+        if (!targetCard) return;
+        if (targetCard.classList.contains('active')) return;
+
+        var mediaType = targetCard.getAttribute('data-media-type') || 'image';
+        var img = targetCard.querySelector('img');
+        var videoSrc = targetCard.getAttribute('data-video-src');
+        if (mediaType === 'image' && !img) return;
+        if (mediaType === 'video' && !videoSrc) return;
+
+        // Toggle active class on all thumb cards and images
+        thumbCards.forEach(function (c) {
+          c.classList.remove('active');
+          var ci = c.querySelector('img');
+          if (ci) ci.classList.remove('active');
+        });
+        targetCard.classList.add('active');
+        if (img) img.classList.add('active');
+
+        if (mediaType === 'video' && mainVideo) {
+          if (mainImg) mainImg.style.display = 'none';
+          if (mainVideo.getAttribute('src') !== videoSrc) {
+            mainVideo.setAttribute('src', videoSrc);
+          }
+          mainVideo.style.display = 'block';
+          mainVideo.play().catch(function () {});
+        } else if (mainImg) {
+          if (mainVideo) {
+            mainVideo.pause();
+            mainVideo.style.display = 'none';
+          }
+          mainImg.style.display = 'block';
+          var targetSrc = img.getAttribute('data-full') || img.src;
+          mainImg.style.opacity = '0.35';
+          mainImg.style.transform = 'scale(0.96)';
+          setTimeout(function () {
+            mainImg.src = targetSrc;
+            mainImg.setAttribute('data-full', targetSrc);
+            mainImg.style.opacity = '1';
+            mainImg.style.transform = 'scale(1)';
+          }, 120);
+        }
+      }
+
+      thumbCards.forEach(function (card) {
+        card.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          switchThumbnail(card);
+        });
+      });
+
+      // ── 2. Dynamic Option Switcher (Fallback Radio Inputs) ──
+      var colorRadios = root.querySelectorAll('.rt-color-radio');
+      colorRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          var parentAttr = radio.closest('.gl-variant-attribute');
+          if (!parentAttr) return;
+
+          var allBtns = parentAttr.querySelectorAll('.gl-variant-color-btn');
+          allBtns.forEach(function (b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+
+          var btn = radio.nextElementSibling;
+          if (btn && btn.classList.contains('gl-variant-color-btn')) {
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+          }
+
+          var labelVal = parentAttr.querySelector('.gl-variant-value');
+          if (labelVal) {
+            labelVal.textContent = radio.getAttribute('data-label') || '';
+          }
+        });
+      });
+
+      var sizeRadios = root.querySelectorAll('.rt-size-radio');
+      sizeRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          var parentGroup = radio.closest('.gl-size-pills') || radio.closest('.gl-variant-attribute');
+          if (!parentGroup) return;
+
+          var allPills = parentGroup.querySelectorAll('.gl-size-pill');
+          allPills.forEach(function (p) { p.classList.remove('active'); });
+
+          var pill = radio.nextElementSibling;
+          if (pill && pill.classList.contains('gl-size-pill')) {
+            pill.classList.add('active');
+          }
+
+          var labelVal = parentGroup.querySelector('.gl-variant-value');
+          if (labelVal) {
+            labelVal.textContent = radio.getAttribute('data-label') || '';
+          }
+        });
+      });
+
+      // ── 3. Tabs Switcher ──
+      var tabBtns = root.querySelectorAll('.rt-tab-nav-btn');
+      var tabPanels = root.querySelectorAll('.rt-tab-panel');
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabBtns.forEach(function (b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          tabPanels.forEach(function (p) {
+            p.setAttribute('hidden', 'true');
+            p.style.display = 'none';
+          });
+
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+
+          var targetId = btn.getAttribute('aria-controls');
+          var targetPanel = targetId ? document.getElementById(targetId) : null;
+          if (targetPanel) {
+            targetPanel.removeAttribute('hidden');
+            targetPanel.style.display = 'block';
+          }
+        });
+      });
+
+      // ── 5. Product Features & Description Collapse / Show More ──
+      var collapseBox = root.querySelector('[data-features-box]');
+      var contentBody = root.querySelector('[data-features-body]');
+      var toggleWrap = root.querySelector('[data-features-toggle-wrap]');
+      var toggleBtn = root.querySelector('[data-features-toggle-btn]');
+      var toggleText = root.querySelector('[data-features-toggle-text]');
+      var isRtlLocale = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar' || {% if is_rtl %}true{% else %}false{% endif %};
+      var moreLabel = isRtlLocale ? 'عرض المزيد' : 'Show more';
+      var lessLabel = isRtlLocale ? 'عرض أقل' : 'Show less';
+      var COLLAPSED_HEIGHT = 450;
+
+      function checkFeaturesHeight() {
+        if (!collapseBox || !contentBody || !toggleWrap) return;
+
+        var isCurrentlyExpanded = collapseBox.classList.contains('is-expanded');
+        if (isCurrentlyExpanded) {
+          collapseBox.style.maxHeight = contentBody.scrollHeight + 'px';
+          return;
+        }
+
+        var naturalHeight = contentBody.scrollHeight;
+        if (naturalHeight > COLLAPSED_HEIGHT + 30) {
+          collapseBox.classList.add('is-collapsed');
+          collapseBox.style.maxHeight = COLLAPSED_HEIGHT + 'px';
+          toggleWrap.style.display = 'flex';
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+          if (toggleText) {
+            toggleText.textContent = moreLabel;
+          }
+        } else {
+          collapseBox.classList.remove('is-collapsed', 'is-expanded');
+          collapseBox.style.maxHeight = 'none';
+          toggleWrap.style.display = 'none';
+        }
+      }
+
+      if (toggleBtn && collapseBox && contentBody) {
+        toggleBtn.addEventListener('click', function () {
+          var isExpanded = collapseBox.classList.contains('is-expanded');
+          if (!isExpanded) {
+            var fullHeight = contentBody.scrollHeight;
+            collapseBox.classList.remove('is-collapsed');
+            collapseBox.classList.add('is-expanded');
+            collapseBox.style.maxHeight = fullHeight + 'px';
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            if (toggleText) toggleText.textContent = lessLabel;
+
+            var onTransitionEnd = function () {
+              if (collapseBox.classList.contains('is-expanded')) {
+                collapseBox.style.maxHeight = 'none';
+              }
+              collapseBox.removeEventListener('transitionend', onTransitionEnd);
+            };
+            collapseBox.addEventListener('transitionend', onTransitionEnd);
+          } else {
+            collapseBox.style.maxHeight = contentBody.scrollHeight + 'px';
+            void collapseBox.offsetHeight;
+            collapseBox.style.maxHeight = COLLAPSED_HEIGHT + 'px';
+            collapseBox.classList.add('is-collapsed');
+            collapseBox.classList.remove('is-expanded');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            if (toggleText) toggleText.textContent = moreLabel;
+
+            var boxRect = collapseBox.getBoundingClientRect();
+            if (boxRect.top < 60) {
+              collapseBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        });
+
+        checkFeaturesHeight();
+
+        var descImgs = contentBody.querySelectorAll('img');
+        if (descImgs.length > 0) {
+          descImgs.forEach(function (img) {
+            if (img.complete) {
+              checkFeaturesHeight();
+            } else {
+              img.addEventListener('load', checkFeaturesHeight);
+              img.addEventListener('error', checkFeaturesHeight);
+            }
+          });
+        }
+
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(checkFeaturesHeight, 150);
+        });
+      }
+
+      // ── 4. Sliders Initializer ──
+      function setupRelatedSliders() {
+        if (typeof Swiper === 'undefined') return;
+
+        var isRtl = document.documentElement.dir === 'rtl' || document.documentElement.lang === 'ar' || {% if is_rtl %}true{% else %}false{% endif %};
+
+        function initSwiper(containerId, prevClass, nextClass) {
+          var container = document.getElementById(containerId);
+          if (!container) return;
+          if (container.swiper && typeof container.swiper.destroy === 'function') {
+            container.swiper.destroy(true, true);
+          }
+
+          try {
+            return new Swiper(container, {
+              slidesPerView: 1.25,
+              spaceBetween: 16,
+              rtl: isRtl,
+              watchSlidesProgress: true,
+              grabCursor: true,
+              navigation: {
+                nextEl: nextClass,
+                prevEl: prevClass
+              },
+              breakpoints: {
+                0: { slidesPerView: 1.25, spaceBetween: 16 },
+                640: { slidesPerView: 2, spaceBetween: 16 },
+                768: { slidesPerView: 3, spaceBetween: 24 },
+                1024: { slidesPerView: 4, spaceBetween: 24 }
+              }
+            });
+          } catch (e) {
+            console.error('Error initializing product slider:', e);
+          }
+        }
+
+        initSwiper('related-products-slider-{{ section.id }}', '.ta-fp-prev-related-{{ section.id }}', '.ta-fp-next-related-{{ section.id }}');
+        initSwiper('upsell-products-slider-{{ section.id }}', '.ta-fp-prev-upsell-{{ section.id }}', '.ta-fp-next-upsell-{{ section.id }}');
+      }
+
+      if (typeof Swiper !== 'undefined') {
+        setupRelatedSliders();
+      } else {
+        var retries = 0;
+        var interval = setInterval(function () {
+          retries++;
+          if (typeof Swiper !== 'undefined') {
+            clearInterval(interval);
+            setupRelatedSliders();
+          } else if (retries > 40) {
+            clearInterval(interval);
+          }
+        }, 80);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initRetroProductDetail);
+    } else {
+      initRetroProductDetail();
+    }
+  })();
+</script>

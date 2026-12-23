@@ -1,0 +1,284 @@
+{% comment %}
+  Not Found Section — Retro Theme
+  - 1:1 implementation of active-designe/Page not found.svg
+  - Uses global theme CSS variables (--color-primary, --color-secondary, --text-color, --text-color-secondary)
+{% endcomment %}
+
+{% assign is_rtl = request.is_rtl %}
+{% if shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign section_id = section.id | default: 'retro-404' %}
+
+{% if is_rtl %}
+  {% assign heading = section.settings.heading_ar | default: 'عفواً! الصفحة غير موجودة.' %}
+  {% assign subtitle = section.settings.subtitle_ar | default: 'الصفحة التي تبحث عنها ربما تم نقلها أو لم تعد متوفرة.' %}
+  {% assign primary_text = section.settings.primary_button_text_ar | default: 'العودة للرئيسية' %}
+{% else %}
+  {% assign heading = section.settings.heading | default: 'Oops! Page not found.' %}
+  {% assign subtitle = section.settings.subtitle | default: 'The page you are looking for may have moved or no longer exists.' %}
+  {% assign primary_text = section.settings.primary_button_text | default: 'Back to Home' %}
+{% endif %}
+
+{% assign primary_url = section.settings.primary_button_url | default: '/' %}
+{% assign status_code = section.settings.status_code | default: '404' %}
+
+<section
+  id="rt-404-{{ section_id }}"
+  class="gl-section rt-404-section"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+>
+  <div class="gl-container">
+    <div class="rt-404-inner">
+      {% if status_code != blank %}
+        <div class="rt-404-code-wrap" aria-label="{{ status_code }}">
+          {% if status_code == '404' %}
+            <svg class="rt-404-code-svg" viewBox="535 110 540 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path
+                d="M562.116 241.7L644.916 131.9C647.116 131.3 649.716 130.8 652.716 130.4C655.716 130 658.416 129.8 660.816 129.8C664.416 129.8 667.816 130.3 671.016 131.3C674.216 132.3 676.816 134.1 678.816 136.7C681.016 139.1 682.116 142.8 682.116 147.8V246.5H710.616C711.216 247.7 711.916 249.4 712.716 251.6C713.516 253.8 713.916 256.2 713.916 258.8C713.916 263 712.816 266.2 710.616 268.4C708.616 270.6 705.916 271.7 702.516 271.7H682.116V314.3C680.916 314.5 679.016 314.9 676.416 315.5C673.816 316.1 671.216 316.4 668.616 316.4C663.216 316.4 659.116 315.5 656.316 313.7C653.516 311.7 652.116 308.2 652.116 303.2V271.7H569.316C566.716 270.3 564.416 268.1 562.416 265.1C560.416 261.9 559.416 258.3 559.416 254.3C559.416 251.9 559.616 249.7 560.016 247.7C560.616 245.5 561.316 243.5 562.116 241.7ZM653.016 246.5L653.316 161.3H652.716L593.616 246.5H653.016ZM852.902 222.8C852.902 206.4 851.002 193.1 847.202 182.9C843.402 172.7 838.302 165.2 831.902 160.4C825.702 155.6 818.602 153.2 810.602 153.2C802.802 153.2 795.702 155.7 789.302 160.7C782.902 165.5 777.802 173.1 774.002 183.5C770.402 193.7 768.602 206.8 768.602 222.8C768.602 245.4 772.302 262.7 779.702 274.7C787.102 286.7 797.402 292.7 810.602 292.7C824.002 292.7 834.402 286.7 841.802 274.7C849.202 262.7 852.902 245.4 852.902 222.8ZM810.602 318.2C796.202 318.2 783.402 314.7 772.202 307.7C761.202 300.7 752.602 290.2 746.402 276.2C740.202 262 737.102 244.2 737.102 222.8C737.102 200.4 740.502 182.3 747.302 168.5C754.102 154.5 763.102 144.2 774.302 137.6C785.502 131 797.602 127.7 810.602 127.7C823.802 127.7 836.002 131.1 847.202 137.9C858.402 144.5 867.402 154.8 874.202 168.8C881.002 182.6 884.402 200.6 884.402 222.8C884.402 244 881.202 261.7 874.802 275.9C868.602 289.9 860.002 300.5 849.002 307.7C838.002 314.7 825.202 318.2 810.602 318.2ZM911.627 241.7L994.427 131.9C996.627 131.3 999.227 130.8 1002.23 130.4C1005.23 130 1007.93 129.8 1010.33 129.8C1013.93 129.8 1017.33 130.3 1020.53 131.3C1023.73 132.3 1026.33 134.1 1028.33 136.7C1030.53 139.1 1031.63 142.8 1031.63 147.8V246.5H1060.13C1060.73 247.7 1061.43 249.4 1062.23 251.6C1063.03 253.8 1063.43 256.2 1063.43 258.8C1063.43 263 1062.33 266.2 1060.13 268.4C1058.13 270.6 1055.43 271.7 1052.03 271.7H1031.63V314.3C1030.43 314.5 1028.53 314.9 1025.93 315.5C1023.33 316.1 1020.73 316.4 1018.13 316.4C1012.73 316.4 1008.63 315.5 1005.83 313.7C1003.03 311.7 1001.63 308.2 1001.63 303.2V271.7H918.827C916.227 270.3 913.927 268.1 911.927 265.1C909.927 261.9 908.927 258.3 908.927 254.3C908.927 251.9 909.127 249.7 909.527 247.7C910.127 245.5 910.827 243.5 911.627 241.7ZM1002.53 246.5L1002.83 161.3H1002.23L943.127 246.5H1002.53Z"
+                fill="var(--color-secondary, #529385)"
+              />
+              <path
+                d="M552.116 231.7L634.916 121.9C637.116 121.3 639.716 120.8 642.716 120.4C645.716 120 648.416 119.8 650.816 119.8C654.416 119.8 657.816 120.3 661.016 121.3C664.216 122.3 666.816 124.1 668.816 126.7C671.016 129.1 672.116 132.8 672.116 137.8V236.5H700.616C701.216 237.7 701.916 239.4 702.716 241.6C703.516 243.8 703.916 246.2 703.916 248.8C703.916 253 702.816 256.2 700.616 258.4C698.616 260.6 695.916 261.7 692.516 261.7H672.116V304.3C670.916 304.5 669.016 304.9 666.416 305.5C663.816 306.1 661.216 306.4 658.616 306.4C653.216 306.4 649.116 305.5 646.316 303.7C643.516 301.7 642.116 298.2 642.116 293.2V261.7H559.316C556.716 260.3 554.416 258.1 552.416 255.1C550.416 251.9 549.416 248.3 549.416 244.3C549.416 241.9 549.616 239.7 550.016 237.7C550.616 235.5 551.316 233.5 552.116 231.7ZM643.016 236.5L643.316 151.3H642.716L583.616 236.5H643.016ZM842.902 212.8C842.902 196.4 841.002 183.1 837.202 172.9C833.402 162.7 828.302 155.2 821.902 150.4C815.702 145.6 808.602 143.2 800.602 143.2C792.802 143.2 785.702 145.7 779.302 150.7C772.902 155.5 767.802 163.1 764.002 173.5C760.402 183.7 758.602 196.8 758.602 212.8C758.602 235.4 762.302 252.7 769.702 264.7C777.102 276.7 787.402 282.7 800.602 282.7C814.002 282.7 824.402 276.7 831.802 264.7C839.202 252.7 842.902 235.4 842.902 212.8ZM800.602 308.2C786.202 308.2 773.402 304.7 762.202 297.7C751.202 290.7 742.602 280.2 736.402 266.2C730.202 252 727.102 234.2 727.102 212.8C727.102 190.4 730.502 172.3 737.302 158.5C744.102 144.5 753.102 134.2 764.302 127.6C775.502 121 787.602 117.7 800.602 117.7C813.802 117.7 826.002 121.1 837.202 127.9C848.402 134.5 857.402 144.8 864.202 158.8C871.002 172.6 874.402 190.6 874.402 212.8C874.402 234 871.202 251.7 864.802 265.9C858.602 279.9 850.002 290.5 839.002 297.7C828.002 304.7 815.202 308.2 800.602 308.2ZM901.627 231.7L984.427 121.9C986.627 121.3 989.227 120.8 992.227 120.4C995.227 120 997.927 119.8 1000.33 119.8C1003.93 119.8 1007.33 120.3 1010.53 121.3C1013.73 122.3 1016.33 124.1 1018.33 126.7C1020.53 129.1 1021.63 132.8 1021.63 137.8V236.5H1050.13C1050.73 237.7 1051.43 239.4 1052.23 241.6C1053.03 243.8 1053.43 246.2 1053.43 248.8C1053.43 253 1052.33 256.2 1050.13 258.4C1048.13 260.6 1045.43 261.7 1042.03 261.7H1021.63V304.3C1020.43 304.5 1018.53 304.9 1015.93 305.5C1013.33 306.1 1010.73 306.4 1008.13 306.4C1002.73 306.4 998.627 305.5 995.827 303.7C993.027 301.7 991.627 298.2 991.627 293.2V261.7H908.827C906.227 260.3 903.927 258.1 901.927 255.1C899.927 251.9 898.927 248.3 898.927 244.3C898.927 241.9 899.127 239.7 899.527 237.7C900.127 235.5 900.827 233.5 901.627 231.7ZM992.527 236.5L992.827 151.3H992.227L933.127 236.5H992.527Z"
+                fill="var(--color-primary, #D54612)"
+              />
+            </svg>
+          {% else %}
+            <span class="rt-404-code-text" data-text="{{ status_code }}">{{ status_code }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if heading != blank %}
+        <h1 class="rt-404-title">{{ heading }}</h1>
+      {% endif %}
+
+      {% if subtitle != blank %}
+        <p class="rt-404-subtitle">{{ subtitle }}</p>
+      {% endif %}
+
+      {% if primary_text != blank %}
+        <div class="rt-404-actions">
+          <a href="{{ primary_url }}" class="rt-404-btn-wrap" role="button">
+            <span class="rt-404-btn-shadow" aria-hidden="true"></span>
+            <span class="rt-404-btn-face">
+              <span class="rt-404-btn-text">{{ primary_text }}</span>
+            </span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #rt-404-{{ section_id }} {
+    position: relative;
+    padding: clamp(4rem, 8vw, 7rem) 0;
+    background: transparent;
+    text-align: center;
+    font-family: var(--font-body, 'Cairo', sans-serif);
+  }
+
+  #rt-404-{{ section_id }} .rt-404-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-code-wrap {
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-code-svg {
+    width: clamp(230px, 34vw, 440px);
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-code-text {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-heading, var(--font-body, 'Cairo', sans-serif));
+    font-size: clamp(6.5rem, 15vw, 11.5rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--color-primary, #D54612);
+    text-shadow: 10px 10px 0 var(--color-secondary, #529385);
+    user-select: none;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-title {
+    margin: 0 0 12px 0;
+    font-family: var(--font-heading, var(--font-body, 'Cairo', sans-serif));
+    font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--text-color, #160803);
+  }
+
+  #rt-404-{{ section_id }} .rt-404-subtitle {
+    margin: 0 0 28px 0;
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    font-weight: 500;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--text-color, #160803) 75%, transparent);
+    max-width: 520px;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-wrap {
+    position: relative;
+    display: inline-block;
+    min-width: 148px;
+    height: 44px;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-shadow {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-secondary, #529385);
+    border: 1.5px solid var(--text-color, #160803);
+    border-radius: 2px;
+    box-sizing: border-box;
+    z-index: 1;
+  }
+
+  [dir="rtl"] #rt-404-{{ section_id }} .rt-404-btn-shadow {
+    left: auto;
+    right: 4px;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0 24px;
+    background-color: var(--color-primary, #D54612);
+    border: 1.5px solid var(--text-color, #160803);
+    border-radius: 2px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transform: translate(0, 0);
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-text {
+    color: var(--text-color-secondary, #FFFFFF);
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-wrap:hover .rt-404-btn-face {
+    transform: translate(4px, 3px);
+  }
+
+  [dir="rtl"] #rt-404-{{ section_id }} .rt-404-btn-wrap:hover .rt-404-btn-face {
+    transform: translate(-4px, 3px);
+  }
+
+  #rt-404-{{ section_id }} .rt-404-btn-wrap:active .rt-404-btn-face {
+    transform: translate(4px, 3px) scale(0.98);
+  }
+
+  [dir="rtl"] #rt-404-{{ section_id }} .rt-404-btn-wrap:active .rt-404-btn-face {
+    transform: translate(-4px, 3px) scale(0.98);
+  }
+</style>
+
+{% schema %}
+{
+  "name": {
+    "en": "Not Found - Retro",
+    "ar": "صفحة غير موجودة - ريترو"
+  },
+  "category": "utility",
+  "page_types": [
+    "404"
+  ],
+  "reusable": false,
+  "settings": [
+    {
+      "type": "text",
+      "id": "status_code",
+      "label": "Status Code",
+      "label_ar": "رمز الحالة",
+      "default": "404"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (English)",
+      "label_ar": "العنوان الرئيسي (إنجليزي)",
+      "default": "Oops! Page not found."
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Heading (Arabic)",
+      "label_ar": "العنوان الرئيسي (عربي)",
+      "default": "أوه! الصفحة غير موجودة."
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "النص التوضيحي (إنجليزي)",
+      "default": "The page you are looking for may have moved or no longer exists."
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "النص التوضيحي (عربي)",
+      "default": "الصفحة التي تبحث عنها ربما تم نقلها أو لم تعد متوفرة."
+    },
+    {
+      "type": "text",
+      "id": "primary_button_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر (إنجليزي)",
+      "default": "Back to Home"
+    },
+    {
+      "type": "text",
+      "id": "primary_button_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر (عربي)",
+      "default": "العودة للرئيسية"
+    },
+    {
+      "type": "url",
+      "id": "primary_button_url",
+      "label": "Button URL",
+      "label_ar": "رابط الزر",
+      "default": "/"
+    }
+  ]
+}
+{% endschema %}

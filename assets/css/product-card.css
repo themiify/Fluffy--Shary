@@ -1,0 +1,2105 @@
+/* -----------------------------------------------
+   Conventional Line Clamp Utilities
+   ----------------------------------------------- */
+.line-clamp-1 {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 1 !important;
+    line-clamp: 1 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.line-clamp-2 {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.line-clamp-3 {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    line-clamp: 3 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+
+/* -----------------------------------------------
+   Global Font & Shared Base
+   ----------------------------------------------- */
+
+.gl-product-card-rating .gl-star {
+    color: #ddd;
+    /* gray for empty stars */
+}
+
+.gl-product-card-rating .gl-star.filled {
+    color: #FDD264;
+}
+
+.gl-product-card-rating .rating-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color, #1B1B1B);
+    line-height: 1;
+}
+
+.gl-product-card-rating .count {
+    font-size: 12px;
+    color: var(--text-color-secondary, #737373);
+    line-height: 1;
+}
+
+.gl-product-card-vertical-custom,
+.gl-product-card-horizontal-custom {
+    font-family: var(--font-body);
+}
+
+.gl-product-card-price {
+    display: flex;
+    align-items: center;
+}
+
+
+
+.gl-product-card-price .price-value {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+}
+
+.gl-product-card-price .price-currency,
+.gl-product-card-price .currency {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: baseline;
+    opacity: 0.85;
+}
+
+.gl-product-card-price .original .price-currency,
+.gl-product-card-price .original .currency {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.gl-product-card-vertical-custom .horizontal-price {
+    display: none;
+}
+
+.gl-product-card-horizontal-custom .vertical-price {
+    display: none;
+}
+
+/* ===================================================================
+   VERTICAL CARD
+   =================================================================== */
+
+/* Container */
+.gl-product-card-vertical-custom {
+    width: 100%;
+    box-sizing: border-box;
+    height: stretch;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    padding: 1rem clamp(1rem, 0.8469rem + 0.6531vw, 1.5rem) clamp(1rem, 0.8469rem + 0.6531vw, 1.5rem);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: stretch;
+}
+
+/* Card Background Pseudo-Element (Theme Subtle BG, 60% height default, 100% on hover for vertical cards) */
+.gl-product-card-vertical-custom::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 60%;
+    background-color: var(--color-background-subtle, var(--color-background-card, #FFFFFF));
+    border-radius: 24px;
+    z-index: -1;
+    transition: height 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+    pointer-events: none;
+}
+
+.gl-product-card-vertical-custom:hover::before,
+.gl-product-card-vertical-custom.gl-product-card-bg-partial:hover::before,
+.gl-product-card-vertical-custom[data-bg-style="partial"]:hover::before {
+    height: 100%;
+}
+
+/* Option: Full Card Background (100% height) */
+.gl-product-card-vertical-custom.gl-product-card-bg-full::before,
+.gl-product-card-vertical-custom[data-bg-style="full"]::before,
+[data-bg-style="full"] .gl-product-card-vertical-custom::before {
+    height: 100%;
+}
+
+/* Skeleton Loading Card Background (100% height) */
+.gl-product-card--loading::before,
+.gl-product-card-vertical-custom.gl-product-card--loading::before,
+.gl-product-card[data-gl-hydrate-product-id]::before,
+.gl-product-card-vertical-custom[data-gl-hydrate-product-id]::before,
+.gl-product-card-skeleton::before {
+    height: 100%;
+}
+
+/* Option: No Card Background (Transparent / None) */
+.gl-product-card-vertical-custom.gl-product-card-bg-none::before,
+.gl-product-card-vertical-custom[data-bg-style="none"]::before,
+[data-bg-style="none"] .gl-product-card-vertical-custom::before {
+    display: none;
+    background: transparent;
+}
+
+.gl-product-card-horizontal-custom.gl-product-card-bg-none,
+.gl-product-card-horizontal-custom[data-bg-style="none"],
+[data-bg-style="none"] .gl-product-card-horizontal-custom {
+    background-color: transparent;
+}
+
+.gl-product-card-horizontal-custom::before {
+    display: none;
+}
+
+
+
+
+/* Image */
+.gl-product-card-vertical-custom .gl-product-card-image {
+    position: relative;
+    overflow: hidden;
+    height: clamp(9.25rem, 8.2358rem + 4.3272vw, 12.563rem);
+    min-height: clamp(9.25rem, 8.2358rem + 4.3272vw, 12.563rem);
+    width: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-body {
+    height: calc(100% - clamp(9.25rem, 8.2358rem + 4.3272vw, 12.563rem));
+}
+
+.gl-product-card-vertical-custom .gl-product-card-image a {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-image img {
+    width: 100%;
+    height: 100%;
+    min-height: clamp(9.25rem, 8.2358rem + 4.3272vw, 12.563rem);
+    object-fit: var(--product-img-fit, cover);
+    border-radius: 6px;
+    transition: transform 0.3s ease;
+}
+
+/* Image Object-Fit Variants (cover, contain, fill) */
+.gl-product-card[data-image-fit="cover"] .gl-product-card-image img,
+.gl-product-card.gl-product-card-img-fit-cover .gl-product-card-image img,
+.gl-product-card-img-fit-cover img {
+    object-fit: cover;
+}
+
+.gl-product-card[data-image-fit="contain"] .gl-product-card-image img,
+.gl-product-card.gl-product-card-img-fit-contain .gl-product-card-image img,
+.gl-product-card-img-fit-contain img {
+    object-fit: contain;
+}
+
+.gl-product-card[data-image-fit="fill"] .gl-product-card-image img,
+.gl-product-card.gl-product-card-img-fit-fill .gl-product-card-image img,
+.gl-product-card-img-fit-fill img {
+    object-fit: fill;
+}
+
+
+/* Brand Logo */
+.gl-product-card-vertical-custom .gl-product-card-brand-logo {
+    position: absolute;
+    top: clamp(0.5rem, 0.3469rem + 0.6531vw, 1rem);
+    right: clamp(0.5rem, 0.3469rem + 0.6531vw, 1rem);
+    left: auto;
+    width: clamp(2.188rem, 1.988rem + 0.85vw, 2.813rem);
+    height: clamp(2.188rem, 1.988rem + 0.85vw, 2.813rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    background-color: transparent;
+    transition: transform 0.3s ease;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-brand-logo img {
+    object-fit: contain;
+}
+
+
+[dir="rtl"] .gl-product-card-vertical-custom .gl-product-card-brand-logo {
+    right: auto;
+    left: clamp(0.5rem, 0.3469rem + 0.6531vw, 1rem);
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-brand-logo {
+    display: none;
+}
+
+
+/* Badges & Tags (placed on top of product card title) */
+.gl-product-card-tags,
+.gl-product-card-vertical-badges,
+.gl-product-card-horizontal-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: static;
+    z-index: auto;
+    width: fit-content;
+    margin-bottom: 2px;
+}
+
+.gl-product-card-tags .gl-badge,
+.gl-product-card-vertical-custom .gl-badge,
+.gl-product-card-horizontal-custom .gl-badge,
+.gl-badge {
+    padding-block: 4px;
+    padding-inline: 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+}
+
+.gl-badge-new {
+    background: var(--color-primary, #00833E);
+    color: var(--color-background-subtle, #FFFFFF);
+}
+
+.gl-badge-sale {
+    background: var(--color-secondary, #FD9D3E);
+    color: var(--color-background-subtle, #FFFFFF);
+}
+
+/* Hover Icons (quick view, wishlist, compare) */
+.gl-product-card-vertical-custom .gl-product-card-hover-icons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 4;
+}
+
+.gl-product-card-vertical-custom:hover .gl-product-card-hover-icons {
+    opacity: 1;
+    visibility: visible;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn,
+.gl-hover-icon-btn,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+    border-radius: 8px;
+    background: var(--color-secondary, #FD9D3E);
+    color: var(--color-background-light, #FFFFFF);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--color-secondary, #FD9D3E);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s ease;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn {
+    transition: all 0.3s ease-in-out;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn svg,
+.gl-hover-icon-btn svg,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn svg {
+    position: relative;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    color: var(--color-background-light, #FFFFFF);
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn::before,
+.gl-hover-icon-btn::before,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    background-color: var(--color-background-light, #FFFFFF);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn::after,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn::after,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn::after,
+.gl-hover-icon-btn::after,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    background-color: var(--color-background-light, #FFFFFF);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn:hover::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn:hover::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn:hover::before,
+.gl-hover-icon-btn:hover::before,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn:hover::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn:hover::after,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn:hover::after,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn:hover::after,
+.gl-hover-icon-btn:hover::after,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn:hover::after {
+    width: 100%;
+    height: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn:hover,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn:hover,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn:hover,
+.gl-hover-icon-btn:hover,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn:hover {
+    color: var(--color-secondary, #FD9D3E);
+    border-color: var(--color-secondary, #FD9D3E);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn:hover svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn:hover svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn:hover svg,
+.gl-hover-icon-btn:hover svg,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn:hover svg {
+    stroke: var(--color-secondary, #FD9D3E);
+    color: var(--color-secondary, #FD9D3E);
+}
+
+/* Wishlist Active State: BG stays the same, icon filled with red color and red stroke */
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn.is-active,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn[aria-pressed="true"],
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn.is-active,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn[aria-pressed="true"],
+.gl-product-card-action-btn.wishlist-btn.is-active,
+.gl-product-card-action-btn.wishlist-btn[aria-pressed="true"],
+[data-gl-action="wishlist-toggle"].is-active,
+[data-gl-action="wishlist-toggle"][aria-pressed="true"] {
+    background: var(--color-secondary, #FD9D3E);
+    border-color: var(--color-secondary, #FD9D3E);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn.is-active svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn[aria-pressed="true"] svg,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn.is-active svg,
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons__wishlist-btn.horizontal-btn[aria-pressed="true"] svg,
+.gl-product-card-action-btn.wishlist-btn.is-active svg,
+.gl-product-card-action-btn.wishlist-btn[aria-pressed="true"] svg,
+[data-gl-action="wishlist-toggle"].is-active svg,
+[data-gl-action="wishlist-toggle"][aria-pressed="true"] svg {
+    fill: #ef4444;
+    stroke: #ef4444;
+    color: #ef4444;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-short-description {
+    display: -webkit-box;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-color, #160803);
+    width: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-short-description:empty {
+    display: none;
+}
+
+/* Action Buttons — slide-in panel (vertical) */
+.gl-product-card-vertical-custom .gl-product-card-add-to-cart {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: unset;
+    padding: clamp(0.5rem, 0.3469rem + 0.6531vw, 1rem);
+    transform: translate(100%, -50%);
+    transition: transform 0.3s ease;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+[dir='rtl'] .gl-product-card-vertical-custom .gl-product-card-add-to-cart {
+    left: 0;
+    right: unset;
+    align-items: flex-start;
+    transform: translate(-100%, -50%);
+}
+
+.gl-product-card-vertical-custom:hover .gl-product-card-add-to-cart {
+    transform: translate(0%, -50%);
+}
+
+
+/* Add to Cart — button (vertical): 48px square with cart icon only */
+.gl-product-card-vertical-custom .gl-add-to-cart-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
+    padding: 0;
+    background: var(--color-primary);
+    color: var(--color-background-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+/* Add to Cart — shared border, corner-fill animation & hover inversion (both card types) */
+.gl-product-card-vertical-custom .gl-add-to-cart-btn,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn {
+    border: 1.5px solid var(--color-primary);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.4s ease,
+        transform 0.2s ease;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn>*,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn>*,
+.gl-product-card-vertical-custom .gl-add-to-cart-btn svg,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn svg,
+.gl-product-card-vertical-custom .gl-add-to-cart-btn i,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn i {
+    position: relative;
+    z-index: 2;
+    transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        fill 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        stroke 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn::before,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    background-color: var(--color-background-light, #FFFFFF);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn::after,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    background-color: var(--color-background-light, #FFFFFF);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn:hover::before,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn:hover::before,
+.gl-product-card-vertical-custom .gl-add-to-cart-btn:hover::after,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn:hover::after {
+    width: 100%;
+    height: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn:hover,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn:hover svg,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn:hover svg {
+    fill: var(--color-primary);
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn:hover i,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn:hover i {
+    color: var(--color-primary);
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn svg,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn svg {
+    width: 20px;
+    height: 18px;
+    stroke: none;
+    fill: currentColor;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn i,
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Body & Title (vertical) */
+.gl-product-card-vertical-custom .gl-product-card-body {
+    padding: clamp(0.313rem, 0.1410rem + 0.7340vw, 0.875rem) 0 0 0;
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(0.25rem, 0.1352rem + 0.4898vw, 0.625rem);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-title a,
+.gl-product-card-vertical-custom .gl-product-card-title,
+.gl-product-card--vertical .gl-product-card-title a,
+.gl-product-card--vertical .gl-product-card-title {
+    font-size: clamp(14px, 0.6rem + 1.2vw, 24px);
+    font-weight: 700;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+}
+
+/* Price (vertical) */
+.gl-product-card-vertical-custom .gl-product-card-price,
+.gl-product-card--vertical .gl-product-card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 0;
+    transition: all 0.3s ease-in-out;
+    width: fit-content;
+    flex-wrap: wrap;
+}
+
+.gl-product-card-vertical-custom .button-price-wrap,
+.gl-product-card--vertical .button-price-wrap {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-background, #F6F2EF);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.gl-product-card-vertical-custom .gl-skeleton-button,
+.gl-product-card-horizontal-custom .gl-skeleton-button {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+/* Default price (no discount) */
+.gl-product-card-vertical-custom .gl-product-card-price .current,
+.gl-product-card--vertical .gl-product-card-price .current {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-color-light, #1B1B1B);
+    line-height: 1.1;
+}
+
+/* Original price when discounted */
+.gl-product-card-vertical-custom .gl-product-card-price .original,
+.gl-product-card--vertical .gl-product-card-price .original {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-color, var(--text-color-light, #1B1B1B));
+    opacity: 0.6;
+    text-decoration: line-through;
+    line-height: 1;
+}
+
+
+/* Hide rating & offer timer on vertical cards */
+.gl-product-card-vertical-custom .gl-product-card-rating,
+.gl-product-card-vertical-custom .gl-skeleton-rating {
+    display: none;
+}
+
+.gl-product-card-vertical-custom .offer-timer {
+    display: none;
+}
+
+/* Cross-hide wrappers that belong to the other layout */
+.gl-product-card-vertical-custom .action-horizontal-wrapper,
+.gl-product-card-horizontal-custom .gl-product-card-vertical-badges {
+    display: none;
+}
+
+/* ===================================================================
+   HORIZONTAL CARD (3-Column Layout)
+   Col 1: Image
+   Col 2: Body (Tags, Title, Rating, Price)
+   Col 3: Add to Cart button ONLY
+   =================================================================== */
+
+.gl-product-card-horizontal-custom {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-background-subtle, var(--color-background-card, #FFFFFF));
+    border: none;
+    border-radius: 24px;
+    padding: clamp(0.75rem, 0.6735rem + 0.3265vw, 1rem);
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: clamp(0.75rem, 0.5rem + 0.65vw, 1.25rem);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+    min-height: 110px;
+}
+
+/* Col 1: Image */
+.gl-product-card-horizontal-custom .gl-product-card-image {
+    width: 123px;
+    height: 116px;
+    min-width: 123px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-image a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: var(--product-img-fit, cover);
+    border-radius: 12px;
+    transition: transform 0.3s ease;
+}
+
+.gl-product-card-horizontal-custom:hover .gl-product-card-image img {
+    transform: scale(1.05);
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-hover-icons,
+.gl-product-card-horizontal-custom .gl-product-card-add-to-cart {
+    display: none;
+}
+
+/* Col 2: Body (Tags, Title, Rating, Price) */
+.gl-product-card-horizontal-custom .gl-product-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: start;
+    gap: 6px;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+}
+
+[dir="rtl"] .gl-product-card-horizontal-custom .gl-product-card-body {
+    align-items: flex-start;
+    text-align: right;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-tags {
+    display: none;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-title,
+.gl-product-card--horizontal .gl-product-card-title {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    display: block;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-title a,
+.gl-product-card-horizontal-custom .gl-product-card-title,
+.gl-product-card--horizontal .gl-product-card-title a,
+.gl-product-card--horizontal .gl-product-card-title {
+    font-size: clamp(0.95rem, 0.85rem + 0.35vw, 1.15rem);
+    font-weight: 700;
+    color: var(--text-color-light, #1B1B1B);
+    text-decoration: none;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    transition: color 0.2s ease;
+    white-space: normal;
+    text-align: start;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-title a:hover {
+    color: var(--color-primary);
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-short-description,
+.gl-product-card--horizontal .gl-product-card-short-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-color, #160803);
+    width: 100%;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-short-description:empty {
+    display: none;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    line-height: 1;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating .star {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating .star svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating .star svg path {
+    fill: #FDD264;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating .rating-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color, #1B1B1B);
+    line-height: 1;
+}
+
+.gl-product-card-horizontal-custom .gl-product-card-rating .count {
+    font-size: 12px;
+    color: var(--text-color-secondary, #737373);
+    line-height: 1;
+}
+
+/* Price (horizontal) */
+.gl-product-card-horizontal-custom .gl-product-card-price,
+.gl-product-card--horizontal .gl-product-card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0;
+    flex-wrap: wrap;
+    margin-top: auto;
+}
+
+/* Default price (no discount) */
+.gl-product-card-horizontal-custom .gl-product-card-price .current,
+.gl-product-card--horizontal .gl-product-card-price .current {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-color-light, #1B1B1B);
+    line-height: 1.1;
+}
+
+/* Original price when discounted */
+.gl-product-card-horizontal-custom .gl-product-card-price .original,
+.gl-product-card--horizontal .gl-product-card-price .original {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-color, var(--text-color-light, #1B1B1B));
+    opacity: 0.6;
+    text-decoration: line-through;
+    line-height: 1;
+}
+
+/* Current price when discounted */
+.gl-product-card-horizontal-custom .gl-product-card-price:has(.original) .current,
+.gl-product-card--horizontal .gl-product-card-price:has(.original) .current,
+.gl-product-card-horizontal-custom .gl-product-card-price.has-discount .current,
+.gl-product-card--horizontal .gl-product-card-price.has-discount .current {
+    font-size: 24px;
+}
+
+/* Col 3: Actions Column (Add to Cart button ONLY - positioned at bottom) */
+.gl-product-card-horizontal-custom .gl-product-card-actions-col {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
+    padding: 0;
+    background: var(--color-primary);
+    color: var(--color-background-light, #FFFFFF);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: all 0.3s ease-in-out;
+}
+
+
+
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn svg {
+    width: 20px;
+    height: 18px;
+    stroke: none;
+    fill: currentColor;
+}
+
+.gl-product-card-horizontal-custom .gl-add-to-cart-btn i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.gl-product-card--horizontal.gl-product-card-horizontal-custom .vertical-btn {
+    display: none;
+}
+
+.gl-product-card--horizontal.gl-product-card-horizontal-custom .horizontal-btn {
+    display: flex;
+}
+
+/* Skeleton Loading for Horizontal Cards */
+.gl-product-card-horizontal-custom.gl-product-card--loading .gl-skeleton-title {
+    height: 18px;
+    width: 75%;
+    border-radius: 4px;
+}
+
+.gl-product-card-horizontal-custom.gl-product-card--loading .gl-skeleton-rating {
+    display: flex;
+    gap: 3px;
+    margin: 2px 0;
+}
+
+.gl-product-card-horizontal-custom.gl-product-card--loading .gl-skeleton-star {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.gl-product-card-horizontal-custom.gl-product-card--loading .gl-skeleton-price {
+    height: 18px;
+    width: 65px;
+    border-radius: 4px;
+}
+
+/* ===================================================================
+   SHARED COMPONENTS: Header, Rating, Offer Timer, Category
+   =================================================================== */
+
+.gl-product-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+}
+
+.gl-product-card-rating .star {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gl-product-card-rating svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.gl-product-card-rating .star svg path {
+    fill: #FDD264;
+}
+
+.gl-product-card-rating .rating-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color, #1B1B1B);
+    line-height: 1;
+}
+
+.gl-product-card-rating .count {
+    font-size: 12px;
+    color: var(--text-color-secondary, #737373);
+    line-height: 1;
+}
+
+.btn-text-add-to-cart {
+    display: block;
+}
+
+.offer-timer,
+.offer-timer-values,
+.offer-labels {
+    display: flex;
+    margin-bottom: 8px;
+    width: 100%;
+    gap: 8px;
+}
+
+.offer-timer {
+    flex-wrap: wrap;
+}
+
+.offer-timer-values {
+    flex: 1;
+    border-inline-end: 1px solid color-mix(in srgb, var(--text-color-secondary, #737373) 30%, transparent);
+    padding-inline-end: 14px;
+}
+
+.offer-timer-col {
+    padding-inline-start: 14px;
+}
+
+.offer-timer-values-end,
+.timer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.offer-timer-label {
+    font-size: clamp(0.75rem, 0.7rem + 0.213vw, 0.875rem);
+    font-weight: 400;
+    color: var(--text-color-light);
+    opacity: 0.8;
+    margin-bottom: 8px;
+}
+
+
+
+.countdown-days,
+.countdown-hours,
+.countdown-minutes,
+.offer-timer-end-day {
+    font-size: clamp(1rem, 0.9rem + 0.426vw, 1.25rem);
+    font-weight: bold;
+    color: var(--text-color-light);
+}
+
+
+
+
+.offer-timer-end-month,
+.offer-timer-unit {
+    font-size: clamp(0.75rem, 0.7rem + 0.213vw, 0.875rem);
+    font-weight: 500;
+    color: var(--text-color-light);
+    opacity: 0.6;
+}
+
+.gl-product-card-category {
+    font-size: clamp(0.75rem, 0.7rem + 0.213vw, 0.875rem);
+    font-weight: 400;
+    color: var(--color-primary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+/* Global quick-view action button (generic, used outside the two card types) */
+.gl-product-card-action-btn.gl-product-card-hover-icons__quick-view-btn,
+.gl-product-card-action-btn.gl-product-card-hover-icons__wishlist-btn {
+    width: clamp(0.688rem, 0.5542rem + 0.5708vw, 1.125rem);
+    height: clamp(0.688rem, 0.5542rem + 0.5708vw, 1.125rem);
+    color: var(--color-background-light);
+    background-color: var(--color-primary);
+    border-radius: 50%;
+}
+
+
+
+
+/* -----------------------------------------------
+   Entrance Animation
+   ----------------------------------------------- */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================= */
+
+@media (max-width: 768px) {
+
+    /* Product title/name: line clamp 1 on mobile */
+    .gl-product-card-vertical-custom .gl-product-card-title,
+    .gl-product-card-vertical-custom .gl-product-card-title a,
+    .gl-product-card-horizontal-custom .gl-product-card-title,
+    .gl-product-card-horizontal-custom .gl-product-card-title a,
+    .gl-product-card--vertical .gl-product-card-title,
+    .gl-product-card--vertical .gl-product-card-title a,
+    .gl-product-card--horizontal .gl-product-card-title,
+    .gl-product-card--horizontal .gl-product-card-title a,
+    .gl-product-card .gl-product-card-title,
+    .gl-product-card .gl-product-card-title a,
+    .s-product-card-title,
+    .product-card-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* Product short description: line clamp 2 on mobile */
+    .gl-product-card-vertical-custom .gl-product-card-short-description,
+    .gl-product-card-horizontal-custom .gl-product-card-short-description,
+    .gl-product-card--vertical .gl-product-card-short-description,
+    .gl-product-card--horizontal .gl-product-card-short-description,
+    .gl-product-card .gl-product-card-short-description,
+    .gl-product-card .product-description,
+    .gl-product-card-short-description {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
+        font-size: 14px;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-price:has(.original) .current,
+    .gl-product-card--vertical .gl-product-card-price:has(.original) .current,
+    .gl-product-card-vertical-custom .gl-product-card-price.has-discount .current,
+    .gl-product-card--vertical .gl-product-card-price.has-discount .current,
+    .gl-product-card-horizontal-custom .gl-product-card-price:has(.original) .current,
+    .gl-product-card--horizontal .gl-product-card-price:has(.original) .current,
+    .gl-product-card-horizontal-custom .gl-product-card-price.has-discount .current,
+    .gl-product-card--horizontal .gl-product-card-price.has-discount .current {
+        font-size: 18px;
+    }
+
+    /* Background Pseudo-Element fully covers card on mobile (unless none) */
+    .gl-product-card-vertical-custom:not(.gl-product-card-bg-none):not([data-bg-style="none"])::before {
+        height: 100%;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons {
+        visibility: visible;
+        opacity: 1;
+        gap: 6px;
+    }
+
+    /* Vertical Card - Action buttons panel becomes visible on mobile */
+    .gl-product-card-vertical-custom .gl-product-card-add-to-cart {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        left: unset;
+        padding: 6px;
+        transform: translate(0%, -50%);
+        opacity: 1;
+        gap: 6px;
+    }
+
+    [dir="rtl"] .gl-product-card-vertical-custom .gl-product-card-add-to-cart {
+        left: 0;
+        right: unset;
+        transform: translate(0%, -50%);
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn {
+        transform: none;
+        opacity: 1;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        max-width: 36px;
+        max-height: 36px;
+        padding: 0;
+        border-radius: 7px;
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn svg,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn svg {
+        width: 16px;
+        height: 14px;
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn i,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn i {
+        font-size: 15px;
+    }
+
+    .gl-hover-icon-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        max-width: 32px;
+        max-height: 32px;
+        border-radius: 6px;
+    }
+
+    .gl-hover-icon-btn svg,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .gl-product-card-horizontal-custom .gl-product-card-price .current,
+    .gl-product-card-vertical-custom .gl-product-card-price .current {
+        font-size: 18px;
+    }
+
+    .btn-text-add-to-cart {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .gl-product-card-vertical-custom .gl-product-card-brand-logo {
+        width: clamp(1.5rem, 1.4rem + 0.5vw, 1.875rem);
+        height: clamp(1.5rem, 1.4rem + 0.5vw, 1.875rem);
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-brand-logo svg {
+        width: clamp(1.5rem, 1.4rem + 0.5vw, 1.875rem);
+        height: clamp(1.5rem, 1.4rem + 0.5vw, 1.875rem);
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-add-to-cart {
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons {
+        gap: 4px;
+    }
+
+    .gl-hover-icon-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__quick-view-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__wishlist-btn,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        min-height: 28px;
+        max-width: 28px;
+        max-height: 28px;
+        border-radius: 6px;
+    }
+
+    .gl-hover-icon-btn svg,
+    .gl-product-card-vertical-custom .gl-product-card-hover-icons svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        max-width: 32px;
+        max-height: 32px;
+        padding: 0;
+        border-radius: 6px;
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn svg,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn svg {
+        width: 14px;
+        height: 13px;
+    }
+
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn i,
+    .gl-product-card-horizontal-custom .gl-add-to-cart-btn i {
+        font-size: 13px;
+    }
+}
+
+
+
+
+
+
+
+/* ===== Compare button active state ===== */
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"],
+[data-gl-action="compare-toggle"][aria-pressed="true"] {
+    background: var(--color-background-light, #FFFFFF);
+    border-color: var(--color-secondary, #FD9D3E);
+    color: var(--color-secondary, #FD9D3E);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]::before,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active::after,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]::after,
+[data-gl-action="compare-toggle"][aria-pressed="true"]::before,
+[data-gl-action="compare-toggle"][aria-pressed="true"]::after {
+    background-color: var(--color-secondary, #FD9D3E);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"] svg,
+[data-gl-action="compare-toggle"][aria-pressed="true"] svg {
+    stroke: var(--color-secondary, #FD9D3E);
+    color: var(--color-secondary, #FD9D3E);
+    fill: none;
+    position: relative;
+    z-index: 2;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active svg path,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"] svg path,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active .compare-cancel-line,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"] .compare-cancel-line,
+[data-gl-action="compare-toggle"][aria-pressed="true"] svg path,
+[data-gl-action="compare-toggle"][aria-pressed="true"] .compare-cancel-line {
+    stroke: var(--color-secondary, #FD9D3E);
+    display: block;
+    position: relative;
+    z-index: 2;
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active:hover,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]:hover,
+[data-gl-action="compare-toggle"][aria-pressed="true"]:hover {
+    /* border-color: var(--color-secondary, #FD9D3E); */
+    color: var(--color-background-light, #FFFFFF);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active:hover svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]:hover svg,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active:hover svg path,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]:hover svg path,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn.is-active:hover .compare-cancel-line,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-hover-icons__compare-btn[aria-pressed="true"]:hover .compare-cancel-line,
+[data-gl-action="compare-toggle"][aria-pressed="true"]:hover svg,
+[data-gl-action="compare-toggle"][aria-pressed="true"]:hover svg path,
+[data-gl-action="compare-toggle"][aria-pressed="true"]:hover .compare-cancel-line {
+    stroke: var(--color-background-light, #FFFFFF);
+    color: var(--color-background-light, #FFFFFF);
+    fill: none;
+}
+
+/* -----------------------------------------------
+   Swiper Slide Full Width Card Rules
+   ----------------------------------------------- */
+.swiper-slide {
+    display: flex;
+    height: auto;
+    box-sizing: border-box;
+}
+
+.swiper-slide .gl-product-card,
+.swiper-slide .gl-product-card-vertical-custom,
+.swiper-slide .gl-product-card-horizontal-custom,
+.swiper-slide>.gl-product-card-vertical-custom,
+.swiper-slide>.gl-product-card-horizontal-custom,
+.swiper-slide>* {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   RETRO THEME PRODUCT CARD TACTILE & HOVER PHYSICS (Figma / active-designe)
+   ========================================================================== */
+.gl-product-card-vertical-custom .gl-product-card-image {
+    background-color: var(--color-background-secondary, #FDF2D2);
+    border: 2px solid var(--color-border, #160803);
+    border-radius: 4px;
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 300ms ease,
+                box-shadow 300ms ease;
+    transform-origin: center center;
+}
+
+.gl-product-card-vertical-custom:hover .gl-product-card-image {
+    background-color: var(--color-secondary, #529385);
+    transform: rotate(-2.5deg) scale(1.02);
+    box-shadow: 0 10px 24px rgba(22, 8, 3, 0.18);
+}
+
+.gl-product-card-vertical-custom .gl-product-card-image img {
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gl-product-card-vertical-custom:hover .gl-product-card-image img {
+    transform: scale(1.08);
+}
+
+/* Tactile 3D Buttons for Global Product Cards (2-layer system matching TA-featured-products & Product Detail) */
+.gl-product-card-vertical-custom .rt-card-actions,
+.gl-product-card-vertical-custom .button-price-wrap {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile,
+.gl-product-card-vertical-custom .rt-btn-tactile:hover,
+.gl-product-card-vertical-custom .rt-btn-tactile:active,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:hover,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:active {
+    position: relative !important;
+    height: 39px !important;
+    min-height: 39px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    border: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.gl-product-card-vertical-custom .gl-add-to-cart-btn.rt-btn-tactile::before,
+.gl-product-card-vertical-custom .gl-add-to-cart-btn.rt-btn-tactile::after {
+    display: none !important;
+    content: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-cart {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 39px !important;
+    max-height: 39px !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist,
+.gl-product-card-vertical-custom .rt-btn-tactile-compare {
+    width: 39px !important;
+    min-width: 39px !important;
+    max-width: 39px !important;
+    height: 39px !important;
+    min-height: 39px !important;
+    flex-shrink: 0 !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile .rt-btn-shadow {
+    position: absolute !important;
+    inset: 0 !important;
+    background-color: var(--color-secondary, #529385) !important;
+    border: 2px solid var(--color-border, #160803) !important;
+    border-radius: 2px !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    transform: translate(4px, 3px);
+}
+
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-shadow {
+    transform: translate(-5px, 3px);
+}
+
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile-wishlist .rt-btn-shadow,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile-compare .rt-btn-shadow {
+    transform: translate(-4px, 2px);
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile .rt-btn-face {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-color: var(--color-primary, #D54612) !important;
+    border: 2px solid var(--color-border, #160803) !important;
+    border-radius: 2px !important;
+    color: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    font-family: var(--font-heading, 'Cairo', sans-serif) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-sizing: border-box !important;
+    z-index: 2 !important;
+    padding: 0 12px !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-face {
+    white-space: nowrap !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist .rt-btn-face,
+.gl-product-card-vertical-custom .rt-btn-tactile-compare .rt-btn-face,
+.gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face {
+    padding: 0 !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile:hover .rt-btn-face {
+    transform: translate(3px, 2px) !important;
+}
+
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:hover .rt-btn-face {
+    transform: translate(-3px, 2px) !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile:active .rt-btn-face {
+    transform: translate(4px, 3px) !important;
+}
+
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:active .rt-btn-face {
+    transform: translate(-4px, 2px) !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist .rt-btn-face svg,
+.gl-product-card-vertical-custom .rt-btn-tactile-compare .rt-btn-face svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-face span,
+.gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-face svg,
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist .rt-btn-face svg,
+.gl-product-card-vertical-custom .rt-btn-tactile-compare .rt-btn-face svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none;
+    pointer-events: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-compare.is-active .rt-btn-face,
+.gl-product-card-vertical-custom .rt-btn-tactile-compare[aria-pressed="true"] .rt-btn-face {
+    background-color: var(--color-secondary, #529385) !important;
+}
+
+.gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face svg {
+    color: var(--color-primary, #D54612) !important;
+    stroke: var(--color-primary, #D54612) !important;
+    fill: none;
+    pointer-events: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist.is-active .rt-btn-face svg,
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist[aria-pressed="true"] .rt-btn-face svg,
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist.is-active .rt-btn-face svg path,
+.gl-product-card-vertical-custom .rt-btn-tactile-wishlist[aria-pressed="true"] .rt-btn-face svg path {
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+/* Quick View Circular Outline Button on Product Card */
+.gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view,
+.gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:hover,
+.gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:active,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:hover,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:active {
+    position: absolute !important;
+    top: 19px !important;
+    left: 21px !important;
+    right: auto !important;
+    width: 35px !important;
+    min-width: 35px !important;
+    max-width: 35px !important;
+    height: 35px !important;
+    min-height: 35px !important;
+    z-index: 10 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    border-radius: 50% !important;
+    backdrop-filter: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-shadow,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-shadow {
+    display: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face {
+    width: 35px !important;
+    height: 35px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 1.5px solid var(--color-primary, #D54612) !important;
+    background-color: transparent !important;
+    color: var(--color-primary, #D54612) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    transition: background-color 200ms ease, color 200ms ease, transform 200ms ease !important;
+}
+
+.gl-product-card:hover .rt-card-quick-view.rt-btn-tactile .rt-btn-face,
+.rt-product-card:hover .rt-card-quick-view.rt-btn-tactile .rt-btn-face,
+.gl-product-card-vertical-custom:hover .rt-card-quick-view.rt-btn-tactile .rt-btn-face {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    border-color: var(--color-primary, #D54612) !important;
+    color: var(--color-primary, #D54612) !important;
+    transform: none !important;
+}
+
+.gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile:hover .rt-btn-face,
+[dir="rtl"] .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile:hover .rt-btn-face {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    transform: scale(1.1) !important;
+}
+
+/* Quick View & Wishlist Buttons in Hover Icons */
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-action-btn {
+    border: 1.5px solid var(--color-primary, #D54612) !important;
+    border-radius: 50% !important;
+    background-color: transparent !important;
+    color: var(--color-primary, #D54612) !important;
+    transition: transform 200ms ease, background-color 200ms ease !important;
+}
+
+.gl-product-card:hover .gl-product-card-hover-icons .gl-product-card-action-btn,
+.rt-product-card:hover .gl-product-card-hover-icons .gl-product-card-action-btn,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons .gl-product-card-action-btn:hover {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    transform: scale(1.1);
+}
+
+/* ==========================================================================
+   Retro Brutalist Stepped SVG Frame & Physics (active-designe SVGs)
+   ========================================================================== */
+.gl-product-card-vertical-custom .gl-product-card-image.rt-card-img-wrap,
+.rt-card-img-wrap {
+    position: relative !important;
+    width: 100% !important;
+    aspect-ratio: 318 / 325 !important;
+    height: auto !important;
+    min-height: auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    transform-origin: center center;
+    z-index: 2;
+}
+
+.gl-product-card-vertical-custom:hover .gl-product-card-image.rt-card-img-wrap,
+.gl-product-card:hover .rt-card-img-wrap,
+.rt-product-card:hover .rt-card-img-wrap {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    transform: rotate(var(--rt-card-hover-rotate, -2.5deg)) scale(1.02) !important;
+}
+
+.rt-card-svg-frame {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    pointer-events: none !important;
+    overflow: visible !important;
+    z-index: 1 !important;
+}
+
+.rt-card-frame-shadow {
+    fill: var(--rt-card-shadow, var(--color-secondary, #529385)) !important;
+    stroke: var(--rt-card-border, #160803) !important;
+    stroke-width: 3.5px !important;
+}
+
+.rt-card-frame-face {
+    fill: var(--rt-card-img-bg, var(--color-background-secondary, #FDF2D2)) !important;
+    stroke: var(--rt-card-border, #160803) !important;
+    stroke-width: 3.5px !important;
+    transition: fill 250ms ease !important;
+}
+
+.gl-product-card:hover .rt-card-frame-face,
+.gl-product-card-vertical-custom:hover .rt-card-frame-face,
+.rt-product-card:hover .rt-card-frame-face {
+    fill: var(--rt-card-hover-bg, var(--color-secondary, #529385)) !important;
+}
+
+.rt-card-img-inner {
+    position: absolute !important;
+    top: 14% !important;
+    left: 18.5% !important;
+    right: 18.5% !important;
+    bottom: 14% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 2 !important;
+    pointer-events: auto !important;
+}
+
+.rt-card-img-inner img,
+.rt-card-img-wrap img.rt-product-img,
+.gl-product-card-image.rt-card-img-wrap img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    display: block !important;
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.gl-product-card:hover .rt-card-img-inner img,
+.gl-product-card:hover .rt-product-img,
+.gl-product-card-vertical-custom:hover .gl-product-card-image.rt-card-img-wrap img,
+.rt-product-card:hover .rt-product-img {
+    transform: scale(1.08) !important;
+}
+
+/* Quick View Circular Button at Top Corner */
+.rt-quick-view-btn {
+    position: absolute !important;
+    top: 19px !important;
+    left: 21px !important;
+    right: auto !important;
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid var(--color-primary, #D54612) !important;
+    background: transparent !important;
+    color: var(--color-primary, #D54612) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+    transition: transform 200ms ease, background-color 200ms ease, color 200ms ease !important;
+}
+
+.gl-product-card:hover .rt-quick-view-btn,
+.rt-product-card:hover .rt-quick-view-btn {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    color: var(--color-primary, #D54612) !important;
+}
+
+.rt-quick-view-btn:hover {
+    background-color: var(--text-color-secondary, #FFFFFF) !important;
+    color: var(--color-primary, #D54612) !important;
+    transform: scale(1.1) !important;
+}
+
+/* Tactile 2-Layer Wishlist Button (40x40 Square) */
+.wishlist-btn-tactile {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border: 2px solid var(--color-border, #160803) !important;
+    border-radius: 2px !important;
+    background-color: var(--color-primary, #D54612) !important;
+    color: #ffffff !important;
+    box-shadow: 4px 3px 0 var(--color-secondary, #529385) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    flex-shrink: 0 !important;
+}
+
+[dir="rtl"] .wishlist-btn-tactile {
+    box-shadow: -4px 3px 0 var(--color-secondary, #529385) !important;
+}
+
+.wishlist-btn-tactile:hover {
+    transform: translate(4px, 3px) !important;
+    box-shadow: 0 0 0 transparent !important;
+}
+
+[dir="rtl"] .wishlist-btn-tactile:hover {
+    transform: translate(-4px, 3px) !important;
+    box-shadow: 0 0 0 transparent !important;
+}
+
+.wishlist-btn-tactile:active {
+    transform: translate(4px, 3px) scale(0.96) !important;
+}
+
+[dir="rtl"] .wishlist-btn-tactile:active {
+    transform: translate(-4px, 3px) scale(0.96) !important;
+}
+
+
+/* ==========================================================================
+   QUICK VIEW BUTTON: ALWAYS VISIBLE & PINNED TO THE LEFT (SVG x=21.3)
+   ========================================================================== */
+.rt-quick-view-btn,
+.rt-quick-view-wrap,
+.gl-product-card-hover-icons,
+.gl-product-card-vertical-custom .gl-product-card-hover-icons,
+[dir="rtl"] .rt-quick-view-btn,
+[dir="rtl"] .rt-quick-view-wrap,
+[dir="rtl"] .gl-product-card-hover-icons,
+[dir="rtl"] .gl-product-card-vertical-custom .gl-product-card-hover-icons {
+    position: absolute !important;
+    top: 19px !important;
+    left: 21px !important;
+    right: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    z-index: 10 !important;
+}
+
+/* Image inside SVG hover scale */
+.rt-card-svg-img {
+    transform-origin: 158px 161px;
+    transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.gl-product-card:hover .rt-card-svg-img,
+.rt-product-card:hover .rt-card-svg-img {
+    transform: scale(1.08) !important;
+}
+
+.rt-card-img-inner-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+}
+
+/* -------------------------------------------------------------
+   Retro Theme Overrides for Vertical Product Cards
+   ------------------------------------------------------------- */
+.gl-product-card-vertical-custom {
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+}
+
+.gl-product-card-image {
+    height: auto !important;
+    aspect-ratio: 318 / 325 !important;
+    background: transparent !important;
+    overflow: visible !important;
+}
+
+.rt-card-frame-shadow {
+    fill: var(--rt-card-shadow, var(--color-primary, #D54612)) !important;
+    stroke: var(--rt-prod-border, #160803) !important;
+    stroke-width: 4px !important;
+}
+
+.rt-card-frame-face {
+    fill: var(--rt-card-img-bg, #FDF2D2) !important;
+    stroke: var(--rt-prod-border, #160803) !important;
+    stroke-width: 4px !important;
+    transition: fill 250ms ease !important;
+}
+
+.gl-product-card:hover .rt-card-frame-face,
+.rt-product-card:hover .rt-card-frame-face {
+    fill: var(--rt-card-hover-bg, #529385) !important;
+}
+
+.rt-card-front-group {
+    transform-origin: 159px 162px;
+    transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.gl-product-card:hover .rt-card-front-group,
+.rt-product-card:hover .rt-card-front-group {
+    transform: rotate(var(--rt-card-hover-rotate, -2.5deg)) scale(1.02) !important;
+}
+
+@media (max-width: 768px) {
+    .gl-product-card-vertical-custom,
+    .gl-product-card.gl-product-card-vertical-custom {
+        gap: 10px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-body {
+        gap: 6px !important;
+        min-width: 0 !important;
+        height: auto !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-header {
+        gap: 6px !important;
+        font-size: 14px !important;
+        min-width: 0 !important;
+        flex-wrap: wrap !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-title {
+        font-size: 14px !important;
+        line-height: 1.3 !important;
+        min-width: 0 !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-price {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-price .current {
+        font-size: 14px !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-price .original {
+        font-size: 11px !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-price .price-currency,
+    .gl-product-card-vertical-custom .gl-product-card-price .currency {
+        font-size: 11px !important;
+    }
+
+    .gl-product-card-vertical-custom .gl-product-card-short-description {
+        font-size: 10.5px !important;
+        line-height: 1.4 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-card-actions,
+    .gl-product-card-vertical-custom .button-price-wrap {
+        gap: 6px !important;
+        margin-top: auto !important;
+        padding-top: 2px !important;
+        min-width: 0 !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile,
+    .gl-product-card-vertical-custom .rt-btn-tactile:hover,
+    .gl-product-card-vertical-custom .rt-btn-tactile:active,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:hover,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile:active {
+        height: 31px !important;
+        min-height: 31px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile-cart,
+    .gl-product-card-vertical-custom .gl-add-to-cart-btn.rt-btn-tactile {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 31px !important;
+        min-height: 31px !important;
+        max-height: 31px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile-wishlist,
+    .gl-product-card-vertical-custom .rt-btn-tactile-compare,
+    .gl-product-card-vertical-custom .wishlist-btn-tactile {
+        width: 31px !important;
+        min-width: 31px !important;
+        max-width: 31px !important;
+        height: 31px !important;
+        min-height: 31px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile .rt-btn-face {
+        font-size: 12px !important;
+        gap: 5px !important;
+        padding: 0 8px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-face span {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile-cart .rt-btn-face svg,
+    .gl-product-card-vertical-custom .rt-btn-tactile-wishlist .rt-btn-face svg,
+    .gl-product-card-vertical-custom .rt-btn-tactile-compare .rt-btn-face svg {
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view,
+    .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:hover,
+    .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:active,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:hover,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view:active,
+    .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face {
+        width: 25px !important;
+        min-width: 25px !important;
+        max-width: 25px !important;
+        height: 25px !important;
+        min-height: 25px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view,
+    [dir="rtl"] .gl-product-card-vertical-custom .rt-btn-tactile.rt-card-quick-view {
+        top: 12px !important;
+        left: 14px !important;
+    }
+
+    .gl-product-card-vertical-custom .rt-card-quick-view.rt-btn-tactile .rt-btn-face svg {
+        width: 13px !important;
+        height: 13px !important;
+    }
+}

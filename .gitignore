@@ -1,0 +1,30 @@
+active-designe/
+.agent/skills/schema-section-builder/
+
+
+# Dependencies
+node_modules/
+
+# Generated js (output of npm run pack)
+assets/js/counsel.js
+assets/css/tailwind.css
+# Local preview state/config
+preview/.env
+preview/state.json
+
+# Images
+assets/images/
+
+
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+
+
+scratch/
+
+*.zip
+*.swp

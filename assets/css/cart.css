@@ -1,0 +1,1022 @@
+/* ================================================================
+   RETRO THEME — CART PAGE STYLES
+   Matches active-designe/cart-desktop.svg & cart-mobile.svg
+   ================================================================ */
+
+:root,
+#gl-cart-page,
+.cart-page {
+  /* -----------------------------------------------------------------
+     Theme Colors from theme.json (lines 140-174)
+     - primary_color:   لون الثيم الأساسي (default: #D54612)
+     - secondary_color: لون الثيم الثانوي (default: #529385)
+     - discrimination:  التمييز (default: #FFC266)
+     - text_color:      لون النص (default: #160803)
+     - text_secondary:  لون النص الثانوي (default: #FFFFFF)
+     ----------------------------------------------------------------- */
+  --primary_color: var(--color-primary, var(--primary-color, var(--gl-primary, #D54612)));
+  --secondary_color: var(--color-secondary, var(--secondary-color, var(--gl-secondary, #529385)));
+  --discrimination: var(--color-discrimination, var(--discrimination, var(--color-accent, var(--gl-accent, #FFC266))));
+  --text_color: var(--text-color, var(--text-color-light, var(--gl-text, #160803)));
+  --text_secondary: var(--text-color-secondary, var(--text-secondary, var(--gl-text-secondary, #FFFFFF)));
+
+  /* Standard Theme Variables */
+  --color-primary: var(--primary_color);
+  --color-secondary: var(--secondary_color);
+  --color-discrimination: var(--discrimination);
+  --color-accent: var(--discrimination);
+  --text-color: var(--text_color);
+  --text-color-secondary: var(--text_secondary);
+
+  /* Retro Theme Tokens (aligned with product-detail & RT-hero) */
+  --rt-primary: var(--color-primary);
+  --rt-secondary: var(--color-secondary);
+  --rt-accent: var(--color-discrimination);
+  --rt-discrimination: var(--color-discrimination);
+  --rt-text: var(--text-color);
+  --rt-border: var(--text-color);
+  --rt-text-light: var(--text-color-secondary);
+  --rt-card-bg: var(--color-background-subtle, var(--text-color-secondary, #FFFFFF));
+
+  /* Cart-Specific Semantic Tokens */
+  --rt-cart-primary: var(--color-primary);
+  --rt-cart-secondary: var(--color-secondary);
+  --rt-cart-green: var(--color-secondary);
+  --rt-cart-discrimination: var(--color-discrimination);
+  --rt-cart-accent: var(--color-discrimination);
+  --rt-cart-text: var(--text-color);
+  --rt-cart-text-secondary: var(--text-color-secondary);
+
+  /* Base Fallbacks */
+  --rt-cart-border: #F2BAA6;
+  --rt-cart-card-border: #F8DDD3;
+  --rt-cart-bg-subtle: #F8DDD3;
+  --rt-cart-img-bg: #FCEEE9;
+  --rt-cart-muted: #898484;
+  --rt-cart-disabled-bg: #D7CDC9;
+  --rt-cart-disabled-border: #C0BDBA;
+  --rt-cart-disabled-text: #665454;
+}
+
+/* Dynamically derive subtle tints & shades from active theme colors */
+@supports (color: color-mix(in srgb, red 50%, white)) {
+  :root,
+  #gl-cart-page,
+  .cart-page {
+    --rt-cart-border: color-mix(in srgb, var(--rt-cart-primary) 35%, #ffffff);
+    --rt-cart-card-border: color-mix(in srgb, var(--rt-cart-primary) 18%, #ffffff);
+    --rt-cart-bg-subtle: color-mix(in srgb, var(--rt-cart-primary) 18%, #ffffff);
+    --rt-cart-img-bg: color-mix(in srgb, var(--rt-cart-primary) 9%, #ffffff);
+    --rt-cart-muted: color-mix(in srgb, var(--rt-cart-text) 50%, #ffffff);
+    --rt-cart-disabled-bg: color-mix(in srgb, var(--rt-cart-text) 18%, #ffffff);
+    --rt-cart-disabled-border: color-mix(in srgb, var(--rt-cart-text) 25%, #ffffff);
+    --rt-cart-disabled-text: color-mix(in srgb, var(--rt-cart-text) 60%, #ffffff);
+  }
+}
+
+/* -------------------------------------------------------------
+   1. Main Layout Grid (Items on right, Summary on left in RTL)
+   ------------------------------------------------------------- */
+#gl-cart-page .gl-cart-layout,
+.cart-page .gl-cart-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  padding: 1rem 0 3rem 0;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  #gl-cart-page .gl-cart-layout,
+  .cart-page .gl-cart-layout {
+    grid-template-columns: 1fr 385px;
+    gap: 2.5rem;
+    padding: 1.5rem 0 3.5rem 0;
+  }
+}
+
+/* -------------------------------------------------------------
+   2. Cart Items Column
+   ------------------------------------------------------------- */
+#gl-cart-page .gl-cart-items-wrapper,
+.cart-page .gl-cart-items-wrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+#gl-cart-page .gl-cart-items,
+.cart-page .gl-cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* -------------------------------------------------------------
+   3. Single Cart Item Card (Desktop)
+   ------------------------------------------------------------- */
+#gl-cart-page .gl-cart-item,
+.cart-page .gl-cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-background-card, #ffffff);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+  box-sizing: border-box;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  width: 100%;
+}
+
+#gl-cart-page .gl-cart-item:hover,
+.cart-page .gl-cart-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--text-color, #171717);
+}
+
+/* Image Column */
+#gl-cart-page .gl-cart-item-image-col,
+.cart-page .gl-cart-item-image-col {
+  flex-shrink: 0;
+}
+
+#gl-cart-page .gl-cart-item-image,
+.cart-page .gl-cart-item-image {
+  width: 136px;
+  height: 118px;
+  background-color: var(--color-background-subtle, #F8F6F0);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#gl-cart-page .gl-cart-item-image img,
+.cart-page .gl-cart-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+#gl-cart-page .gl-cart-item-image-placeholder,
+.cart-page .gl-cart-item-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: var(--rt-cart-img-bg);
+}
+
+/* Details Column */
+#gl-cart-page .gl-cart-item-details-col,
+.cart-page .gl-cart-item-details-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+#gl-cart-page .gl-cart-item-name,
+.cart-page .gl-cart-item-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rt-cart-text);
+  text-decoration: none;
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+#gl-cart-page .gl-cart-item-name:hover,
+.cart-page .gl-cart-item-name:hover {
+  color: var(--rt-cart-primary);
+}
+
+#gl-cart-page .gl-cart-item-pricing,
+.cart-page .gl-cart-item-pricing {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+#gl-cart-page .gl-cart-item-unit-price,
+.cart-page .gl-cart-item-unit-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--rt-cart-primary);
+  white-space: nowrap;
+}
+
+#gl-cart-page .gl-cart-item-old-price,
+.cart-page .gl-cart-item-old-price {
+  font-size: 0.875rem;
+  color: var(--rt-cart-muted);
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+/* Actions Column */
+#gl-cart-page .gl-cart-item-actions-col,
+.cart-page .gl-cart-item-actions-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 126px;
+  flex-shrink: 0;
+}
+
+#gl-cart-page .gl-cart-item-top-actions,
+.cart-page .gl-cart-item-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+#gl-cart-page .btn-remove,
+.cart-page .btn-remove {
+  background: transparent !important;
+  border: none !important;
+  color: var(--rt-cart-text) !important;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+#gl-cart-page .btn-remove:hover,
+.cart-page .btn-remove:hover {
+  color: var(--rt-cart-primary) !important;
+  transform: scale(1.15);
+}
+
+#gl-cart-page .gl-cart-item-total-price,
+.cart-page .gl-cart-item-total-price {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--rt-cart-primary);
+  white-space: nowrap;
+}
+
+/* Quantity Selector */
+#gl-cart-page .gl-cart-item-qty,
+.cart-page .gl-cart-item-qty {
+  display: flex;
+  align-items: center;
+}
+
+#gl-cart-page .gl-product-quantity,
+.cart-page .gl-product-quantity {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--text-color, #171717) !important;
+  background: var(--color-background-subtle, #F8F6F0);
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--text-color, #171717);
+  margin: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+}
+
+#gl-cart-page .gl-product-quantity .qty-btn,
+.cart-page .gl-product-quantity .qty-btn {
+  background: transparent;
+  border: none;
+  color: var(--rt-cart-primary);
+  font-size: 16px;
+  font-weight: 700;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  user-select: none;
+  transition: opacity 0.2s ease;
+}
+
+#gl-cart-page .gl-product-quantity .qty-btn:hover,
+.cart-page .gl-product-quantity .qty-btn:hover {
+  opacity: 0.7;
+}
+
+#gl-cart-page .gl-product-quantity .qty-divider,
+.cart-page .gl-product-quantity .qty-divider {
+  width: 1px;
+  height: 14px;
+  background-color: var(--rt-cart-primary);
+  margin: 0 4px;
+  display: block;
+}
+
+#gl-cart-page .gl-product-quantity .qty-input,
+.cart-page .gl-product-quantity .qty-input {
+  width: 32px;
+  border: none;
+  background: transparent;
+  color: var(--rt-cart-primary);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+#gl-cart-page .gl-product-quantity .qty-input::-webkit-outer-spin-button,
+#gl-cart-page .gl-product-quantity .qty-input::-webkit-inner-spin-button,
+.cart-page .gl-product-quantity .qty-input::-webkit-outer-spin-button,
+.cart-page .gl-product-quantity .qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* -------------------------------------------------------------
+   3.1 Mobile Responsiveness for Cart Item Card (< 768px)
+   Matches active-designe/cart-mobile.svg
+   ------------------------------------------------------------- */
+@media (max-width: 767px) {
+  #gl-cart-page,
+  .cart-page {
+    overflow-x: hidden;
+  }
+
+  #gl-cart-page .gl-container,
+  .cart-page.gl-container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  #gl-cart-page .gl-cart-item,
+  .cart-page .gl-cart-item {
+    padding: 10px 12px;
+    border-color: var(--rt-cart-border);
+    border-radius: 9.25px;
+    gap: 8px;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  #gl-cart-page .gl-cart-item-image,
+  .cart-page .gl-cart-item-image {
+    width: 86px;
+    height: 98px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  #gl-cart-page .gl-cart-item-details-col,
+  .cart-page .gl-cart-item-details-col {
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  #gl-cart-page .gl-cart-item-name,
+  .cart-page .gl-cart-item-name {
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  #gl-cart-page .gl-cart-item-pricing,
+  .cart-page .gl-cart-item-pricing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    margin-top: 0.2rem;
+  }
+
+  #gl-cart-page .gl-cart-item-unit-price,
+  .cart-page .gl-cart-item-unit-price {
+    font-size: 0.9rem;
+    line-height: 1.2;
+  }
+
+  #gl-cart-page .gl-cart-item-old-price,
+  .cart-page .gl-cart-item-old-price {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  #gl-cart-page .gl-cart-item-actions-col,
+  .cart-page .gl-cart-item-actions-col {
+    height: 98px;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  #gl-cart-page .gl-cart-item-top-actions,
+  .cart-page .gl-cart-item-top-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  #gl-cart-page .gl-cart-item-total-price,
+  .cart-page .gl-cart-item-total-price {
+    font-size: 0.95rem;
+  }
+
+  #gl-cart-page .gl-product-quantity,
+  .cart-page .gl-product-quantity {
+    height: 24px;
+    padding: 0 1px;
+  }
+
+  #gl-cart-page .gl-product-quantity .qty-btn,
+  .cart-page .gl-product-quantity .qty-btn {
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
+  }
+
+  #gl-cart-page .gl-product-quantity .qty-divider,
+  .cart-page .gl-product-quantity .qty-divider {
+    height: 11px;
+    margin: 0 3px;
+  }
+
+  #gl-cart-page .gl-product-quantity .qty-input,
+  .cart-page .gl-product-quantity .qty-input {
+    width: 24px;
+    font-size: 12px;
+  }
+}
+
+/* -------------------------------------------------------------
+   4. Order Summary Column (Desktop & Mobile)
+   Matches active-designe/cart-desktop.svg & cart-mobile.svg
+   ------------------------------------------------------------- */
+#gl-cart-page .gl-cart-summary,
+.cart-page .gl-cart-summary {
+  width: 100%;
+  background: var(--color-background-card, #ffffff);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 24px;
+  box-shadow: 4px 4px 0 var(--text-color, #171717);
+  padding: 24px;
+  position: sticky;
+  top: 7.5rem;
+  height: fit-content;
+  box-sizing: border-box;
+}
+
+[dir="rtl"] #gl-cart-page .gl-cart-summary,
+[dir="rtl"] .cart-page .gl-cart-summary {
+  box-shadow: -4px 4px 0 var(--text-color, #171717);
+}
+
+#gl-cart-page .gl-cart-summary-title,
+.cart-page .gl-cart-summary-title {
+  font-family: var(--font-heading, var(--font-body));
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-color, #171717);
+  margin: 0 0 0.5rem 0;
+  padding-bottom: 0;
+  border: none;
+}
+
+#gl-cart-page .gl-summary-divider,
+.cart-page .gl-summary-divider {
+  height: 0;
+  border-top: 1.5px dashed color-mix(in srgb, var(--text-color, #171717) 25%, transparent);
+  margin: 14px 0;
+  width: 100%;
+}
+
+/* Summary Rows */
+#gl-cart-page .gl-cart-summary-row,
+.cart-page .gl-cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+#gl-cart-page .gl-cart-summary-row .summary-label,
+.cart-page .gl-cart-summary-row .summary-label {
+  color: var(--text-color, #171717);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#gl-cart-page .gl-cart-summary-row .summary-value,
+.cart-page .gl-cart-summary-row .summary-value {
+  color: var(--text-color, #171717);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+#gl-cart-page .gl-cart-summary-row.discount .summary-label,
+#gl-cart-page .gl-cart-summary-row.discount .summary-value,
+.cart-page .gl-cart-summary-row.discount .summary-label,
+.cart-page .gl-cart-summary-row.discount .summary-value {
+  color: var(--rt-cart-green);
+}
+
+/* Coupon Section */
+#gl-cart-page .gl-cart-coupon-section,
+.cart-page .gl-cart-coupon-section {
+  margin: 14px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#gl-cart-page .gl-coupon-title,
+.cart-page .gl-coupon-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-color, #171717);
+  margin: 0 0 10px 0;
+  text-align: start;
+}
+
+#gl-cart-page .gl-cart-coupon-input-wrap,
+#gl-cart-page .gl-coupon-input-group,
+.cart-page .gl-cart-coupon-input-wrap,
+.cart-page .gl-coupon-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  background: var(--color-background-subtle, #F8F6F0);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  box-sizing: border-box;
+  margin-bottom: 1.25rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#gl-cart-page .gl-cart-coupon-input-wrap:focus-within,
+#gl-cart-page .gl-coupon-input-group:focus-within,
+.cart-page .gl-cart-coupon-input-wrap:focus-within,
+.cart-page .gl-coupon-input-group:focus-within {
+  border-color: var(--rt-cart-primary);
+  box-shadow: 0 3px 0 var(--text-color, #171717);
+}
+
+#gl-cart-page .gl-coupon-field,
+.cart-page .gl-coupon-field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--rt-cart-text);
+  box-sizing: border-box;
+}
+
+#gl-cart-page .gl-coupon-field::placeholder,
+.cart-page .gl-coupon-field::placeholder {
+  color: var(--rt-cart-muted);
+}
+
+#gl-cart-page .gl-coupon-check-btn,
+.cart-page .gl-coupon-check-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--rt-cart-primary);
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+#gl-cart-page .gl-coupon-check-btn:hover,
+.cart-page .gl-coupon-check-btn:hover {
+  color: var(--rt-cart-secondary);
+  transform: scale(1.1);
+}
+
+#gl-cart-page .gl-coupon-check-btn svg,
+.cart-page .gl-coupon-check-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+#gl-cart-page .gl-cart-coupon-applied,
+.cart-page .gl-cart-coupon-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  padding: 0 18px;
+  background: var(--color-discrimination, #F7D84B);
+  box-shadow: 0 3px 0 var(--text-color, #171717);
+  box-sizing: border-box;
+  margin-bottom: 1.25rem;
+}
+
+#gl-cart-page .gl-cart-coupon-applied .coupon-badge,
+.cart-page .gl-cart-coupon-applied .coupon-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#gl-cart-page .gl-cart-coupon-applied .coupon-code,
+.cart-page .gl-cart-coupon-applied .coupon-code {
+  font-weight: 700;
+  color: var(--rt-cart-primary);
+  font-size: 0.95rem;
+}
+
+#gl-cart-page .gl-cart-coupon-applied .coupon-remove,
+.cart-page .gl-cart-coupon-applied .coupon-remove {
+  background: transparent;
+  border: none;
+  color: var(--rt-cart-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Grand Total */
+#gl-cart-page .gl-cart-summary-row.total,
+.cart-page .gl-cart-summary-row.total {
+  margin-top: 4px;
+  border: none;
+  padding: 0;
+}
+
+#gl-cart-page .gl-cart-summary-row.total .summary-total-label,
+.cart-page .gl-cart-summary-row.total .summary-total-label {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-color, #171717);
+}
+
+#gl-cart-page .gl-cart-summary-row.total .summary-total-value,
+.cart-page .gl-cart-summary-row.total .summary-total-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--rt-cart-primary);
+}
+
+#gl-cart-page .gl-cart-tax-note,
+.cart-page .gl-cart-tax-note {
+  font-size: 0.85rem;
+  color: var(--rt-cart-muted);
+  margin: 6px 0 20px 0;
+  text-align: start;
+  line-height: 1.4;
+}
+
+/* Complete Purchase Button (Checkout - Qimmah Pill) */
+#gl-cart-page .gl-btn-checkout,
+.cart-page .gl-btn-checkout,
+#gl-cart-checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  background-color: var(--color-secondary, var(--rt-cart-secondary, #A58BFA));
+  color: var(--text-color, #171717);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+  font-family: var(--font-heading, var(--font-body));
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background-color 0.2s ease, color 0.2s ease;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 1024px) {
+  #gl-cart-page .gl-btn-checkout,
+  .cart-page .gl-btn-checkout,
+  #gl-cart-checkout-btn {
+    height: 54px;
+  }
+}
+
+#gl-cart-page .gl-btn-checkout:hover,
+.cart-page .gl-btn-checkout:hover,
+#gl-cart-checkout-btn:hover {
+  background-color: var(--color-primary, var(--rt-cart-primary, #FF6B55));
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--text-color, #171717);
+}
+
+#gl-cart-page .gl-btn-checkout .checkout-icon,
+.cart-page .gl-btn-checkout .checkout-icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+#gl-cart-page .gl-btn-checkout.is-disabled,
+#gl-cart-page .gl-btn-checkout[aria-disabled="true"],
+.cart-page .gl-btn-checkout.is-disabled,
+.cart-page .gl-btn-checkout[aria-disabled="true"] {
+  background-color: var(--rt-cart-disabled-bg) !important;
+  border-color: var(--rt-cart-disabled-border) !important;
+  color: var(--rt-cart-disabled-text) !important;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Terms Checkbox */
+#gl-cart-page .gl-cart-terms-wrapper,
+.cart-page .gl-cart-terms-wrapper {
+  margin: 14px 0 18px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#gl-cart-page .gl-terms-label,
+.cart-page .gl-terms-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--rt-cart-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+#gl-cart-page .gl-terms-checkbox,
+.cart-page .gl-terms-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--rt-cart-border);
+  border-radius: 3px;
+  accent-color: var(--rt-cart-primary);
+  cursor: pointer;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+#gl-cart-page .gl-terms-link,
+.cart-page .gl-terms-link {
+  color: var(--rt-cart-primary);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* Continue Shopping Button (Qimmah Secondary Pill) */
+#gl-cart-page .gl-btn-continue-shopping,
+.cart-page .gl-btn-continue-shopping {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  background-color: var(--color-background-subtle, #F8F6F0);
+  color: var(--text-color, #171717);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--text-color, #171717);
+  font-family: var(--font-heading, var(--font-body));
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background-color 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  #gl-cart-page .gl-btn-continue-shopping,
+  .cart-page .gl-btn-continue-shopping {
+    height: 54px;
+  }
+}
+
+#gl-cart-page .gl-btn-continue-shopping:hover,
+.cart-page .gl-btn-continue-shopping:hover {
+  background-color: var(--color-secondary, #A58BFA);
+  color: var(--text-color, #171717);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--text-color, #171717);
+}
+
+#gl-cart-page .gl-btn-continue-shopping .cart-icon,
+.cart-page .gl-btn-continue-shopping .cart-icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------
+   5. Empty Cart State
+   ------------------------------------------------------------- */
+#gl-cart-page .empty-cart,
+.cart-page .empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3.5rem 1rem 5rem;
+  width: 100%;
+}
+
+#gl-cart-page .empty-cart-visual,
+.cart-page .empty-cart-visual {
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto 1.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#gl-cart-page .empty-cart-visual svg,
+.cart-page .empty-cart-visual svg,
+#gl-cart-page .empty-cart-visual img,
+.cart-page .empty-cart-visual img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+#gl-cart-page .empty-cart-custom-img,
+.cart-page .empty-cart-custom-img {
+  max-height: 320px;
+  border-radius: 12px;
+}
+
+#gl-cart-page .empty-cart .empty-cart-title,
+.cart-page .empty-cart .empty-cart-title {
+  font-family: var(--font-heading, var(--font-body));
+  font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-color, #171717);
+  margin: 0 0 0.5rem;
+}
+
+#gl-cart-page .empty-cart .empty-cart-desc,
+.cart-page .empty-cart .empty-cart-desc {
+  font-family: var(--font-body, inherit);
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text-color, #171717) 70%, transparent);
+  max-width: 500px;
+  margin: 0 0 1.25rem;
+}
+
+/* Tactile Pill CTA Button (Qimmah Style) */
+#gl-cart-page .rt-tactile-btn,
+.cart-page .rt-tactile-btn {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 8px;
+}
+
+#gl-cart-page .rt-tactile-btn-shadow,
+.cart-page .rt-tactile-btn-shadow {
+  position: absolute;
+  inset: 0;
+  background-color: var(--text-color, #171717);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  transform: translate(0, 4px);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[dir="rtl"] #gl-cart-page .rt-tactile-btn-shadow,
+[dir="rtl"] .cart-page .rt-tactile-btn-shadow {
+  transform: translate(0, 4px);
+}
+
+#gl-cart-page .rt-tactile-btn-face,
+.cart-page .rt-tactile-btn-face {
+  position: relative;
+  background-color: var(--color-primary, #FF6B55);
+  border: 1.5px solid var(--text-color, #171717);
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: var(--font-heading, var(--font-body));
+  font-size: 16px;
+  font-weight: 800;
+  padding: 12px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease;
+  transform: translate(0, 0);
+}
+
+#gl-cart-page .rt-tactile-btn-face svg,
+.cart-page .rt-tactile-btn-face svg {
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* Prototype Hover: Face presses directly into the shadow */
+#gl-cart-page .rt-tactile-btn:hover .rt-tactile-btn-face,
+.cart-page .rt-tactile-btn:hover .rt-tactile-btn-face {
+  transform: translate(4px, 3px);
+}
+
+[dir="rtl"] #gl-cart-page .rt-tactile-btn:hover .rt-tactile-btn-face,
+[dir="rtl"] .cart-page .rt-tactile-btn:hover .rt-tactile-btn-face {
+  transform: translate(-4px, 3px);
+}
+
+#gl-cart-page .rt-tactile-btn:active .rt-tactile-btn-face,
+.cart-page .rt-tactile-btn:active .rt-tactile-btn-face {
+  transform: translate(4px, 3px) scale(0.98);
+}
+
+[dir="rtl"] #gl-cart-page .rt-tactile-btn:active .rt-tactile-btn-face,
+[dir="rtl"] .cart-page .rt-tactile-btn:active .rt-tactile-btn-face {
+  transform: translate(-4px, 3px) scale(0.98);
+}
+
+/* -------------------------------------------------------------
+   6. Cart Banner (Header Banner)
+   ------------------------------------------------------------- */
+.cart_banner .gl-container {
+  min-height: 280px;
+}
+
+@media (min-width: 768px) {
+  .cart_banner .gl-container {
+    min-height: 438px;
+  }
+}
+
+.cart_banner h2 {
+  font-size: clamp(1.25rem, 1.3rem + 1.5vw, 2.75rem);
+  line-height: 1.35;
+}
+
+.cart_banner p {
+  font-size: clamp(0.95rem, 0.95rem + 0.4vw, 1.35rem);
+}
+
+.cart_banner .cart-banner-logo {
+  height: 2rem;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .cart_banner .cart-banner-logo {
+    height: 2.4375rem !important;
+  }
+}
+
+.cart_banner .cart-banner-divider {
+  width: 240px;
+  height: 3px;
+  background-color: #ffffff !important;
+}

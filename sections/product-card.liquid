@@ -1,0 +1,582 @@
+{% assign product_card = product_card_item %}
+{% assign product_card_orientation = product_card_orientation | default: 'vertical' %}
+{% if product_card_orientation != 'horizontal' %}
+  {% assign product_card_orientation = 'vertical' %}
+{% endif %}
+{% assign product_card_image_fit = product_card_image_fit | default: theme.product_image_fit | default: 'cover' %}
+{% if product_card_image_fit != 'contain' and product_card_image_fit != 'fill' and product_card_image_fit != 'cover' %}
+  {% assign product_card_image_fit = 'cover' %}
+{% endif %}
+{% if product_card_image_fit == 'contain' %}
+  {% assign svg_preserve_aspect = 'xMidYMid meet' %}
+{% elsif product_card_image_fit == 'fill' %}
+  {% assign svg_preserve_aspect = 'none' %}
+{% else %}
+  {% assign svg_preserve_aspect = 'xMidYMid slice' %}
+{% endif %}
+{% assign product_card_bg_style = product_card_bg_style | default: theme.product_card_bg_style | default: 'partial' %}
+{% if product_card_bg_style != 'full' and product_card_bg_style != 'none' and product_card_bg_style != 'partial' %}
+  {% if product_card_bg_style == 'true' or product_card_bg_style == true or product_card_bg_style == '60%' or product_card_bg_style == '60' %}
+    {% assign product_card_bg_style = 'partial' %}
+  {% elsif product_card_bg_style == '100%' or product_card_bg_style == '100' %}
+    {% assign product_card_bg_style = 'full' %}
+  {% elsif product_card_bg_style == 'false' or product_card_bg_style == false or product_card_bg_style == 'transparent' %}
+    {% assign product_card_bg_style = 'none' %}
+  {% else %}
+    {% assign product_card_bg_style = 'partial' %}
+  {% endif %}
+{% endif %}
+{% assign cart_icon_type = theme.cart_icon_type | default: 'custom_svg' %}
+{% assign product_card_actions = product_card_actions | default: 'view,addToCart,wishlist,compare' %}
+{% assign product_card_action_list = ',' | append: product_card_actions | append: ',' %}
+{% assign product_card_has_view = false %}
+{% assign product_card_has_add_to_cart = false %}
+{% assign product_card_has_wishlist = false %}
+{% assign product_card_has_compare = false %}
+{% if product_card_action_list contains ',view,' %}
+  {% assign product_card_has_view = true %}
+{% endif %}
+{% if product_card_action_list contains ',addToCart,' %}
+  {% assign product_card_has_add_to_cart = true %}
+{% endif %}
+{% if product_card_action_list contains ',wishlist,' %}
+  {% assign product_card_has_wishlist = true %}
+{% endif %}
+{% if product_card_action_list contains ',compare,' %}
+  {% assign product_card_has_compare = true %}
+{% endif %}
+{% if theme.show_quick_view == false %}
+  {% assign product_card_has_view = false %}
+{% endif %}
+{% if theme.show_quick_add == false %}
+  {% assign product_card_has_add_to_cart = false %}
+{% endif %}
+{% if theme.show_wishlist == false %}
+  {% assign product_card_has_wishlist = false %}
+{% endif %}
+{% if theme.show_compare == false %}
+  {% assign product_card_has_compare = false %}
+{% endif %}
+
+{% if product_card != blank %}
+  {% comment %} ── Mode A: item object passed directly — full server-rendered card ── {% endcomment %}
+  {% assign product_card_image = product_card.image %}
+  {% assign product_card_image_alt = product_card.images[0].alt | default: product_card.base_image.alt | default: product_card.name %}
+  {% if product_card_image == blank and product_card.base_image and product_card.base_image.medium_image_url != blank %}
+    {% assign product_card_image = product_card.base_image.medium_image_url %}
+  {% endif %}
+  {% if product_card_image == blank and product_card.base_image and product_card.base_image.url != blank %}
+    {% assign product_card_image = product_card.base_image.url %}
+  {% endif %}
+
+  {% assign product_card_new_label = translations.product.new | default: 'New' %}
+  {% assign product_card_sale_label = translations.product.sale | default: 'Sale' %}
+  {% assign product_card_quick_view_label = translations.product.quick_view | default: 'Quick View' %}
+  {% assign product_card_add_to_cart_label = translations.product.add_to_cart | default: 'Add to Cart' %}
+  {% assign product_card_book_now_label = translations.product.book_now | default: 'Book now' %}
+
+  {% comment %}
+    ═══════════════════════════════════════════════════════════
+    DETERMINE BUTTON LABEL BASED ON PRODUCT TYPE
+    ═══════════════════════════════════════════════════════════
+  {% endcomment %}
+  
+  {% assign product_card_donate_label = translations.product.donate_now | default: 'تبرّع الآن' %}
+  {% assign product_card_select_options_label = translations.product.select_options | default: 'تحديد الخيارات' %}
+  {% assign product_card_out_of_stock_label = translations.product.out_of_stock | default: 'نفدت الكمية' %}
+  {% assign product_card_buy_now_label = translations.product.buy_now | default: 'شراء الآن' %}
+
+  {% if product_card.in_stock == false or product_card.is_out_of_stock or product_card.status == 'out_of_stock' or product_card.quantity == 0 %}
+    {% assign product_card_action_label = product_card_out_of_stock_label %}
+    {% assign product_card_action_type = 'out-of-stock' %}
+  {% elsif product_card.type == 'booking' or product_card.booking != blank or product_card.type == 'appointment' %}
+    {% assign product_card_action_label = product_card_book_now_label %}
+    {% assign product_card_action_type = 'book-now' %}
+  {% elsif product_card.type == 'donating' or product_card.type == 'donation' %}
+    {% assign product_card_action_label = product_card_donate_label %}
+    {% assign product_card_action_type = 'donate' %}
+  {% elsif product_card.type == 'configurable' or product_card.configurable != blank or product_card.has_options or product_card.type == 'variants' %}
+    {% assign product_card_action_label = product_card_select_options_label %}
+    {% assign product_card_action_type = 'select-options' %}
+  {% elsif product_card.type == 'digital' or product_card.type == 'codes' or product_card.downloadable != blank %}
+    {% assign product_card_action_label = product_card_buy_now_label %}
+    {% assign product_card_action_type = 'buy-now' %}
+  {% else %}
+    {% assign product_card_action_label = product_card_add_to_cart_label %}
+    {% assign product_card_action_type = 'add-to-cart' %}
+  {% endif %}
+
+  {% assign product_card_add_to_wishlist_label = translations.product.add_to_wishlist | default: 'Add to Wishlist' %}
+  {% assign product_card_remove_from_wishlist_label = translations.product.remove_from_wishlist | default: 'Remove from Wishlist' %}
+  {% assign product_card_add_to_compare_label = translations.product.add_to_compare | default: 'Add to Compare' %}
+  {% assign product_card_remove_from_compare_label = translations.product.remove_from_compare | default: 'Remove from Compare' %}
+  {% assign product_card_compare_added_label = translations.product.compare_added | default: 'Product added to compare.' %}
+  {% assign product_card_compare_removed_label = translations.product.compare_removed | default: 'Product removed from compare.' %}
+  {% assign starting_offer = product_card.special_price_from %}
+  {% assign ending_offer = product_card.special_price_to %}
+  {% assign card_price_curr = product_card.formatted_price | default: product_card.price %}
+  {% if product_card.formatted_price == blank and product_card.currency != blank %}
+    {% assign card_price_curr = card_price_curr | append: ' ' | append: product_card.currency %}
+  {% endif %}
+  {% assign card_price_orig = product_card.formatted_regular_price | default: product_card.regular_price %}
+  {% if product_card.formatted_regular_price == blank and card_price_orig != blank and product_card.currency != blank %}
+    {% assign card_price_orig = card_price_orig | append: ' ' | append: product_card.currency %}
+  {% endif %}
+  {% assign product_card_title = product_card.name | default: product_card.title | default: product_card.name_ar | default: product_card.title_ar | default: product_card.ar.name | default: product_card.ar.title | default: product_card.name_default %}
+
+  {% if product_card_orientation == 'horizontal' %}
+    <div
+      class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--horizontal gl-product-card-horizontal-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card-bg-{{ product_card_bg_style }} md:py-6 py-4"
+      data-image-fit="{{ product_card_image_fit }}"
+      data-bg-style="{{ product_card_bg_style }}"
+      style="--product-img-fit: {{ product_card_image_fit }};"
+    >
+      <!-- Column 1: Product Image -->
+      <div class="gl-product-card-image">
+        <a href="{{ product_card.url }}">
+          {% if product_card_image != blank %}
+            <img src="{{ product_card_image }}" alt="{{ product_card_title }}" loading="lazy" style="object-fit: {{ product_card_image_fit }};">
+          {% else %}
+            <div class="gl-product-placeholder"></div>
+          {% endif %}
+        </a>
+      </div>
+
+      <!-- Column 2: Product Info (Title, Rating, Price) -->
+      <div class="gl-product-card-body">
+        <h3 class="gl-product-card-title line-clamp-2">
+          <a href="{{ product_card.url }}" class="line-clamp-2">{{ product_card_title }}</a>
+        </h3>
+
+        <div class="gl-product-card-rating">
+          <span class="star">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+              <path fill="#FDD264" d="M12 17.27L18.18 21 16.54 13.97 22 9.24 14.81 8.63 12 2 9.19 8.63 2 9.24 7.46 13.97 5.82 21z"/>
+            </svg>
+          </span>
+          <span class="rating-value">{{ product_card.avg_rating | default: 0 }}</span>
+          <span class="count">({{ product_card.reviews_count | default: 0 }})</span>
+        </div>
+
+        <div class="gl-product-card-price horizontal-price{% if product_card.special_price and card_price_orig != blank %} has-discount{% endif %}">
+          <span class="current">{{ card_price_curr }}</span>
+          {% if product_card.special_price and card_price_orig != blank %}
+            <span class="original">{{ card_price_orig }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Column 3: Add to Cart button ONLY -->
+      <div class="gl-product-card-actions-col">
+        {% if product_card_has_add_to_cart %}
+          {% if product_card.type == 'simple' or product_card.type == 'virtual' %}
+            <button
+              type="button"
+              class="gl-product-card-action-btn gl-add-to-cart-btn horizontal-btn"
+              aria-label="{{ product_card_action_label }}"
+              data-gl-action="quick-add"
+              data-product-id="{{ product_card.id }}"
+              data-add-to-cart-url="{{ product_card.actions.add_to_cart_url }}"
+            >
+              {% if cart_icon_type == 'fa_basket' %}
+                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+              {% elsif cart_icon_type == 'fa_cart' %}
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              {% elsif cart_icon_type == 'fa_bag' %}
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+              {% else %}
+                <svg width="20" height="18" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8.99101 0.111071C9.45721 0.404112 9.58375 0.797052 9.37063 1.28989L6.37363 7.10408H14.9451L11.9481 1.28989C11.7349 0.797052 11.8615 0.404112 12.3277 0.111071C12.8205 -0.11537 13.2135 0.00451088 13.5065 0.470713L16.9431 7.10408H20.4196C20.9657 7.15736 21.2654 7.4504 21.3187 7.9832C21.2654 8.52932 20.9657 8.82902 20.4196 8.8823H19.6803L17.6224 17.174C17.4759 17.6802 17.1895 18.0998 16.7632 18.4328C16.3636 18.7658 15.8841 18.9323 15.3247 18.9323H5.99401C5.42125 18.9323 4.94173 18.7658 4.55544 18.4328C4.1292 18.0998 3.84282 17.6802 3.6963 17.174L1.63836 8.8823H0.879121C0.34632 8.82902 0.0532801 8.52932 0 7.9832C0.0532801 7.4504 0.34632 7.15736 0.879121 7.10408H4.37562L7.81219 0.470713C8.10523 0.00451088 8.49817 -0.11537 8.99101 0.111071ZM3.47652 8.8823L5.43457 16.7145C5.51449 16.9942 5.70097 17.1474 5.99401 17.174H15.3247C15.6177 17.1474 15.8109 16.9942 15.9041 16.7145L17.8821 8.8823H3.47652ZM8.29171 11.5396V14.4967C8.23843 15.0428 7.93873 15.3425 7.39261 15.3958C6.85981 15.3425 6.56677 15.0428 6.51349 14.4967V11.5396C6.56677 10.9935 6.85981 10.7005 7.39261 10.6605C7.93873 10.7005 8.23843 10.9935 8.29171 11.5396ZM10.6494 10.6605C11.1955 10.7005 11.4952 10.9935 11.5485 11.5396V14.4967C11.4952 15.0428 11.1955 15.3425 10.6494 15.3958C10.1166 15.3425 9.82351 15.0428 9.77023 14.4967V11.5396C9.82351 10.9935 10.1166 10.7005 10.6494 10.6605ZM14.8052 11.5396V14.4967C14.7519 15.0428 14.4522 15.3425 13.9061 15.3958C13.3733 15.3425 13.0803 15.0428 13.027 14.4967V11.5396C13.0803 10.9935 13.3733 10.7005 13.9061 10.6605C14.4522 10.7005 14.7519 10.9935 14.8052 11.5396Z" fill="currentColor"/>
+                </svg>
+              {% endif %}
+            </button>
+          {% else %}
+            <a
+              href="{{ product_card.url }}"
+              class="gl-product-card-action-btn gl-add-to-cart-btn horizontal-btn"
+              aria-label="{{ product_card_action_label }}"
+            >
+              {% if cart_icon_type == 'fa_basket' %}
+                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+              {% elsif cart_icon_type == 'fa_cart' %}
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              {% elsif cart_icon_type == 'fa_bag' %}
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+              {% else %}
+                <svg width="20" height="18" viewBox="0 0 22 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8.99101 0.111071C9.45721 0.404112 9.58375 0.797052 9.37063 1.28989L6.37363 7.10408H14.9451L11.9481 1.28989C11.7349 0.797052 11.8615 0.404112 12.3277 0.111071C12.8205 -0.11537 13.2135 0.00451088 13.5065 0.470713L16.9431 7.10408H20.4196C20.9657 7.15736 21.2654 7.4504 21.3187 7.9832C21.2654 8.52932 20.9657 8.82902 20.4196 8.8823H19.6803L17.6224 17.174C17.4759 17.6802 17.1895 18.0998 16.7632 18.4328C16.3636 18.7658 15.8841 18.9323 15.3247 18.9323H5.99401C5.42125 18.9323 4.94173 18.7658 4.55544 18.4328C4.1292 18.0998 3.84282 17.6802 3.6963 17.174L1.63836 8.8823H0.879121C0.34632 8.82902 0.0532801 8.52932 0 7.9832C0.0532801 7.4504 0.34632 7.15736 0.879121 7.10408H4.37562L7.81219 0.470713C8.10523 0.00451088 8.49817 -0.11537 8.99101 0.111071ZM3.47652 8.8823L5.43457 16.7145C5.51449 16.9942 5.70097 17.1474 5.99401 17.174H15.3247C15.6177 17.1474 15.8109 16.9942 15.9041 16.7145L17.8821 8.8823H3.47652ZM8.29171 11.5396V14.4967C8.23843 15.0428 7.93873 15.3425 7.39261 15.3958C6.85981 15.3425 6.56677 15.0428 6.51349 14.4967V11.5396C6.56677 10.9935 6.85981 10.7005 7.39261 10.6605C7.93873 10.7005 8.23843 10.9935 8.29171 11.5396ZM10.6494 10.6605C11.1955 10.7005 11.4952 10.9935 11.5485 11.5396V14.4967C11.4952 15.0428 11.1955 15.3425 10.6494 15.3958C10.1166 15.3425 9.82351 15.0428 9.77023 14.4967V11.5396C9.82351 10.9935 10.1166 10.7005 10.6494 10.6605ZM14.8052 11.5396V14.4967C14.7519 15.0428 14.4522 15.3425 13.9061 15.3958C13.3733 15.3425 13.0803 15.0428 13.027 14.4967V11.5396C13.0803 10.9935 13.3733 10.7005 13.9061 10.6605C14.4522 10.7005 14.7519 10.9935 14.8052 11.5396Z" fill="currentColor"/>
+                </svg>
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <!-- Vertical card structure -->
+    <div class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--vertical gl-product-card-vertical-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card-bg-{{ product_card_bg_style }}" data-image-fit="{{ product_card_image_fit }}" data-bg-style="{{ product_card_bg_style }}" style="--product-img-fit: {{ product_card_image_fit }};">
+      <div class="gl-product-card-image rt-card-img-wrap">
+        <!-- Retro Stepped SVG Brutalist Frame with embedded Product Image -->
+        <svg class="rt-card-svg-frame" viewBox="0 0 318 325" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <path class="rt-card-frame-shadow" d="M237.626 12.5715H22.3313C21.2267 12.5715 20.3313 13.4669 20.3313 14.5715V272.472C20.3313 273.576 21.2267 274.472 22.3313 274.472H67.2024C68.307 274.472 69.2024 275.367 69.2024 276.472V316.331C69.2024 317.436 70.0978 318.331 71.2024 318.331H307.8C308.905 318.331 309.8 317.436 309.8 316.331V60.9367C309.8 59.8321 308.905 58.9367 307.8 58.9367H241.626C240.522 58.9367 239.626 58.0413 239.626 56.9367V14.5715C239.626 13.4669 238.731 12.5715 237.626 12.5715Z" fill="var(--rt-card-shadow, var(--color-primary, #D54612))" stroke="var(--rt-card-border, #160803)" stroke-width="4"/>
+          <g class="rt-card-front-group">
+            <path class="rt-card-frame-face" d="M225.095 3.79999H9.80005C8.69548 3.79999 7.80005 4.69542 7.80005 5.79999V263.7C7.80005 264.805 8.69548 265.7 9.80005 265.7H54.6711C55.7757 265.7 56.6711 266.596 56.6711 267.7V307.56C56.6711 308.664 57.5666 309.56 58.6711 309.56H295.269C296.373 309.56 297.269 308.664 297.269 307.56V52.1652C297.269 51.0607 296.373 50.1652 295.269 50.1652H229.095C227.99 50.1652 227.095 49.2698 227.095 48.1652V5.79999C227.095 4.69542 226.2 3.79999 225.095 3.79999Z" fill="var(--rt-card-img-bg, var(--color-background-secondary, #FDF2D2))" stroke="var(--rt-card-border, #160803)" stroke-width="4"/>
+            <!-- Product image placed directly inside SVG at exact design coordinates (59.8, 44.8, 197x233) -->
+            {% if product_card_image != blank %}
+              <image class="rt-product-img rt-card-svg-img" href="{{ product_card_image }}" xlink:href="{{ product_card_image }}" x="59.8" y="44.8" width="197" height="233" preserveAspectRatio="{{ svg_preserve_aspect }}" />
+            {% endif %}
+          </g>
+        </svg>
+
+        <a href="{{ product_card.url }}" class="rt-card-img-inner-link" aria-label="{{ product_card.name }}">
+          {% if product_card_image == blank %}
+            <div class="gl-product-placeholder"></div>
+          {% endif %}
+        </a>
+
+        {% if product_card_has_view %}
+          <!-- Quick view tactile button pinned to the LEFT corner (x=21.3 in desktop SVG) -->
+          <button
+            type="button"
+            class="gl-product-card-action-btn rt-btn-tactile rt-card-quick-view rt-quick-view-btn"
+            aria-label="{{ product_card_quick_view_label | default: 'عرض سريع' }}"
+            title="{{ product_card_quick_view_label | default: 'عرض سريع' }}"
+            data-gl-action="quick-view"
+            data-product-id="{{ product_card.id }}"
+            data-product-name="{{ product_card.name }}"
+            data-product-url="{{ product_card.url }}"
+            data-product-image="{{ product_card_image }}"
+            data-product-price="{{ card_price_current }}"
+            data-product-images="[{% for img in product_card.images %}'{{ img.url }}'{% unless forloop.last %},{% endunless %}{% endfor %}]"
+            data-product-videos="[{% for vid in product_card.videos %}{% assign v_url = vid.url | default: vid.video_url | default: vid.src | default: vid %}'{{ v_url }}'{% unless forloop.last %},{% endunless %}{% endfor %}]"
+            data-product-sku="{{ product_card.sku }}"
+            data-product-stock="{% if product_card.in_stock %}in-stock{% else %}out-of-stock{% endif %}"
+            data-product-rating="{{ product_card.avg_rating }}"
+            data-product-reviews="{{ product_card.reviews_count }}"
+            data-product-description="{{ product_card.description_text }}"
+            data-product-short-description="{{ product_card.short_description_text }}"
+            data-product-category-name="{{ product_card.category.name }}"
+            data-product-add-to-cart-url="{{ product_card.actions.add_to_cart_url }}"
+            data-product-type="{{ product_card.type }}"
+          >
+            <span class="rt-btn-shadow" aria-hidden="true"></span>
+            <span class="rt-btn-face">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </span>
+          </button>
+        {% endif %}
+      </div>
+
+
+      <div class="gl-product-card-body">
+        {% if product_card.is_new or product_card.special_price %}
+          <div class="gl-product-card-tags flex items-center gap-1.5 flex-wrap">
+            {% if product_card.is_new %}
+              <span class="gl-badge gl-badge-accent gl-badge-new">{{ product_card_new_label }}</span>
+            {% endif %}
+
+            {% if product_card.special_price %}
+              <span class="gl-badge gl-badge-hot gl-badge-sale">{{ product_card_sale_label }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="gl-product-card-header flex items-center justify-between gap-2">
+          <h3 class="gl-product-card-title line-clamp-2">
+            <a href="{{ product_card.url }}" class="line-clamp-2">{{ product_card_title }}</a>
+          </h3>
+          <div class="gl-product-card-price vertical-price{% if product_card.special_price and card_price_orig != blank %} has-discount{% endif %}">
+            <span class="current">{{ card_price_curr }}</span>
+            {% if product_card.special_price and card_price_orig != blank %}
+              <span class="original">{{ card_price_orig }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if product_card.short_description_text != blank %}
+          <span class="gl-product-card-short-description line-clamp-2 text-font-secondary">{{ product_card.short_description_text }}</span>
+        {% endif %}
+
+        <div class="rt-card-actions button-price-wrap flex items-center gap-2 w-full">
+          {% if product_card_has_add_to_cart %}
+            {% if product_card.type == 'simple' or product_card.type == 'virtual' %}
+              <button
+                type="button"
+                class="gl-product-card-action-btn rt-btn-tactile rt-btn-tactile-cart gl-add-to-cart-btn vertical-btn"
+                aria-label="{{ product_card_action_label }}"
+                data-gl-action="quick-add"
+                data-product-id="{{ product_card.id }}"
+                data-add-to-cart-url="{{ product_card.actions.add_to_cart_url }}"
+              >
+                <span class="rt-btn-shadow" aria-hidden="true"></span>
+                <span class="rt-btn-face">
+                  <span>{{ product_card_action_label | default: 'أضف للسلة' }}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                  </svg>
+                </span>
+              </button>
+            {% else %}
+              <a
+                href="{{ product_card.url }}"
+                class="gl-product-card-action-btn rt-btn-tactile rt-btn-tactile-cart gl-add-to-cart-btn vertical-btn"
+                aria-label="{{ product_card_action_label }}"
+              >
+                <span class="rt-btn-shadow" aria-hidden="true"></span>
+                <span class="rt-btn-face">
+                  <span>{{ product_card_action_label | default: 'أضف للسلة' }}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                  </svg>
+                </span>
+              </a>
+            {% endif %}
+          {% endif %}
+
+          {% if product_card_has_wishlist %}
+            <button
+              class="gl-product-card-action-btn rt-btn-tactile rt-btn-tactile-wishlist wishlist-btn-tactile"
+              aria-label="{{ product_card_add_to_wishlist_label | default: 'المفضلة' }}"
+              type="button"
+              data-gl-action="wishlist-toggle"
+              data-product-id="{{ product_card.id }}"
+              data-wishlist-url="{{ product_card.actions.wishlist_url }}"
+              data-wishlist-index-url="{{ product_card.actions.wishlist_index_url }}"
+              data-login-url="{{ product_card.actions.login_url }}"
+              data-active-label="{{ product_card_remove_from_wishlist_label }}"
+              data-inactive-label="{{ product_card_add_to_wishlist_label }}"
+              aria-pressed="false"
+            >
+              <span class="rt-btn-shadow" aria-hidden="true"></span>
+              <span class="rt-btn-face">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </span>
+            </button>
+          {% endif %}
+
+          {% if product_card_has_compare %}
+            <button
+              class="gl-product-card-action-btn rt-btn-tactile rt-btn-tactile-compare"
+              aria-label="{{ product_card_add_to_compare_label | default: 'مقارنة' }}"
+              title="{{ product_card_add_to_compare_label | default: 'مقارنة' }}"
+              type="button"
+              data-gl-action="compare-toggle"
+              data-product-id="{{ product_card.id }}"
+              data-compare-url="{{ product_card.actions.compare_url | default: '/api/compare' }}"
+              data-compare-index-url="{{ product_card.actions.compare_index_url | default: '/api/compare' }}"
+              data-compare-destroy-url="{{ product_card.actions.compare_destroy_url | default: product_card.actions.compare_url | default: '/api/compare' }}"
+              data-added-message="{{ product_card_compare_added_label }}"
+              data-removed-message="{{ product_card_compare_removed_label }}"
+              data-active-label="{{ product_card_remove_from_compare_label }}"
+              data-inactive-label="{{ product_card_add_to_compare_label }}"
+              aria-pressed="false"
+            >
+              <span class="rt-btn-shadow" aria-hidden="true"></span>
+              <span class="rt-btn-face">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                </svg>
+              </span>
+            </button>
+          {% endif %}
+        </div>
+
+        {% if ending_offer and ending_offer != blank and starting_offer and starting_offer != blank %}
+          {% assign months_ar = "يناير,فبراير,مارس,ابريل,مايو,يونيو,يوليو,اغسطس,سبتمبر,اكتوبر,نوفمبر,ديسمبر" | split: "," %}
+          {% assign end_parts = ending_offer | split: '-' %}
+          {% if end_parts.size == 3 %}
+            {% assign end_day = end_parts[2] %}
+            {% assign end_month = end_parts[1] | minus: 1 %}
+            {% assign end_month_name = months_ar[end_month] %}
+          {% endif %}
+
+          <div class="offer-timer offer-timer-grid" data-start="{{ starting_offer }}" data-end="{{ ending_offer }}">
+            <div class="offer-timer-col offer-timer-remaining">
+              <div class="offer-timer-label">الوقت المتبقي</div>
+              <div class="offer-timer-values">
+                <div class="timer-section">
+                  <span class="countdown-days">--</span>
+                  <span class="offer-timer-unit">يوم</span>
+                </div>
+                <span class="sep">:</span>
+                <div class="timer-section">
+                  <span class="countdown-hours">--</span>
+                  <span class="offer-timer-unit">ساعة</span>
+                </div>
+                <span class="sep">:</span>
+                <div class="timer-section">
+                  <span class="countdown-minutes">--</span>
+                  <span class="offer-timer-unit">دقيقة</span>
+                </div>
+              </div>
+            </div>
+            <div class="offer-timer-col offer-timer-end">
+              <div class="offer-timer-label">نهاية العرض</div>
+              <div class="offer-timer-values-end">
+                <span class="offer-timer-end-day">{{ end_day }}</span>
+                <span class="offer-timer-end-month">{{ end_month_name }}</span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+{% elsif product_card_loading %}
+  {% if product_card_orientation == 'horizontal' %}
+    <div
+      class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--horizontal gl-product-card-horizontal-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card--loading"
+      data-image-fit="{{ product_card_image_fit }}"
+      style="--product-img-fit: {{ product_card_image_fit }};"
+      aria-hidden="true"
+    >
+      <div class="gl-product-card-image">
+        <div class="gl-product-placeholder gl-skeleton"></div>
+      </div>
+      <div class="gl-product-card-body">
+        <div class="gl-skeleton gl-skeleton-title"></div>
+        <div class="gl-skeleton-rating">
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+        </div>
+        <div class="gl-product-card-price horizontal-price gl-product-card-price-skeleton">
+          <div class="gl-skeleton gl-skeleton-price"></div>
+          <div class="gl-skeleton gl-skeleton-price-original"></div>
+        </div>
+      </div>
+      <div class="gl-product-card-actions-col">
+        <div class="gl-skeleton gl-skeleton-button"></div>
+      </div>
+    </div>
+  {% else %}
+    <div
+      class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--vertical gl-product-card-vertical-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card--loading"
+      data-image-fit="{{ product_card_image_fit }}"
+      style="--product-img-fit: {{ product_card_image_fit }};"
+      aria-hidden="true"
+    >
+      <div class="gl-product-card-image">
+        <div class="gl-product-placeholder gl-skeleton"></div>
+      </div>
+      <div class="gl-product-card-body">
+        <div class="gl-product-card-header flex items-center justify-start gap-2">
+          <div class="gl-skeleton-rating">
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+          </div>
+        </div>
+        <div class="gl-skeleton gl-skeleton-title"></div>
+        <div class="gl-skeleton gl-skeleton-description"></div>
+
+        <div class="button-price-wrap flex items-center justify-between gap-2 w-full flex-wrap">
+          <div class="gl-skeleton gl-skeleton-button"></div>
+          <div class="gl-product-card-price vertical-price gl-product-card-price-skeleton">
+            <div class="gl-skeleton gl-skeleton-price"></div>
+            <div class="gl-skeleton gl-skeleton-price-original"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% elsif product_card_id != blank %}
+  {% comment %}
+    ── Mode B: only an ID was passed — render a loading skeleton with hydration attributes.
+    JS batches all IDs on the page and fires ONE request:
+      GET {product_card_api_url}?ids[]=1&ids[]=2&ids[]=3
+    Response: JSON { "data": { "1": "<html>", "2": "<html>" } }
+    The server renders product-card.liquid (Mode A) per ID via the Liquid engine.
+    Liquid team owns 100% of the card HTML — no card building in JS.
+
+    Required render args:
+      product_card_id       — integer product ID
+      product_card_api_url  — api_routes.product_card_html
+  {% endcomment %}
+  {% if product_card_orientation == 'horizontal' %}
+    <div
+      class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--horizontal gl-product-card-horizontal-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card-bg-{{ product_card_bg_style }} gl-product-card--loading"
+      data-gl-hydrate-product-id="{{ product_card_id }}"
+      data-product-cards-url="{{ product_card_api_url }}"
+      data-product-card-orientation="{{ product_card_orientation }}"
+      data-product-card-actions="{{ product_card_actions }}"
+      data-image-fit="{{ product_card_image_fit }}"
+      data-bg-style="{{ product_card_bg_style }}"
+      style="--product-img-fit: {{ product_card_image_fit }};"
+    >
+      <div class="gl-product-card-image">
+        <div class="gl-product-placeholder gl-skeleton"></div>
+      </div>
+      <div class="gl-product-card-body">
+        <div class="gl-skeleton gl-skeleton-title"></div>
+        <div class="gl-skeleton-rating">
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+          <div class="gl-skeleton gl-skeleton-star"></div>
+        </div>
+        <div class="gl-product-card-price horizontal-price gl-product-card-price-skeleton">
+          <div class="gl-skeleton gl-skeleton-price"></div>
+          <div class="gl-skeleton gl-skeleton-price-original"></div>
+        </div>
+      </div>
+      <div class="gl-product-card-actions-col">
+        <div class="gl-skeleton gl-skeleton-button"></div>
+      </div>
+    </div>
+  {% else %}
+    <div
+      class="gl-product-card rounded-3xl gl-product-card-custom gl-product-card--vertical gl-product-card-vertical-custom gl-product-card-img-fit-{{ product_card_image_fit }} gl-product-card-bg-{{ product_card_bg_style }} gl-product-card--loading"
+      data-gl-hydrate-product-id="{{ product_card_id }}"
+      data-product-cards-url="{{ product_card_api_url }}"
+      data-product-card-orientation="{{ product_card_orientation }}"
+      data-product-card-actions="{{ product_card_actions }}"
+      data-image-fit="{{ product_card_image_fit }}"
+      data-bg-style="{{ product_card_bg_style }}"
+      style="--product-img-fit: {{ product_card_image_fit }};"
+    >
+      <div class="gl-product-card-image">
+        <div class="gl-product-placeholder gl-skeleton"></div>
+      </div>
+      <div class="gl-product-card-body">
+        <div class="gl-product-card-header flex items-center justify-start gap-2">
+          <div class="gl-skeleton-rating">
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+            <div class="gl-skeleton gl-skeleton-star"></div>
+          </div>
+        </div>
+        <div class="gl-skeleton gl-skeleton-title"></div>
+        <div class="gl-skeleton gl-skeleton-description"></div>
+
+        <div class="button-price-wrap flex items-center justify-between gap-2 w-full flex-wrap">
+          <div class="gl-skeleton gl-skeleton-button"></div>
+          <div class="gl-product-card-price vertical-price gl-product-card-price-skeleton">
+            <div class="gl-skeleton gl-skeleton-price"></div>
+            <div class="gl-skeleton gl-skeleton-price-original"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

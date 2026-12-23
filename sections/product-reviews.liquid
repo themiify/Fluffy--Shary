@@ -1,0 +1,324 @@
+{% assign review_settings = product.review_settings %}
+{% assign is_rtl = false %}
+{% if request.is_rtl == true %}
+  {% assign is_rtl = true %}
+{% elsif shop.locale == 'ar' or request.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% elsif shop.locale == nil and request.is_rtl %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign review_ratings = product.ratings %}
+{% assign review_average = review_ratings.average | default: 0 %}
+{% assign review_total = review_ratings.total_reviews | default: product.reviews_count | default: 0 %}
+{% if review_total == 0 and product.reviews.size > 0 %}
+  {% assign review_total = product.reviews.size %}
+  {% assign total_score = 0 %}
+  {% for r in product.reviews %}
+    {% assign r_score = r.rating | default: 5 %}
+    {% assign total_score = total_score | plus: r_score %}
+  {% endfor %}
+  {% assign review_average = total_score | times: 1.0 | divided_by: review_total | round: 1 %}
+{% endif %}
+{% assign review_feedback = review_ratings.total_feedback | default: review_total %}
+{% assign customer_reviews_label = translations.product.customer_reviews %}
+{% if customer_reviews_label == blank %}
+  {% if is_rtl %}{% assign customer_reviews_label = 'تعليقات المستخدمين' %}{% else %}{% assign customer_reviews_label = 'User Reviews' %}{% endif %}
+{% endif %}
+{% assign empty_review_label = translations.product.empty_review | default: 'لا توجد تقييمات بعد.' %}
+{% assign failed_upload_label = translations.product.failed_to_upload | default: 'فشل تحميل المرفق.' %}
+{% assign review_error_label = translations.product.review_error | default: 'تعذر إرسال تقييمك.' %}
+{% assign review_load_error_label = translations.product.review_load_error | default: 'تعذر تحميل التقييمات.' %}
+{% assign review_translation_error_label = translations.product.review_translation_error | default: 'تعذر ترجمة التقييم.' %}
+{% assign load_more_label = translations.product.load_more | default: 'المزيد من التقييمات' %}
+{% assign loading_label = translations.product.loading | default: 'جاري التحميل...' %}
+{% assign name_label = translations.product.name | default: 'الاسم' %}
+{% assign rating_label = translations.product.rating | default: 'التقييم' %}
+{% assign ratings_label = translations.product.ratings | default: 'التقييمات' %}
+{% assign submit_review_label = translations.product.submit_review %}
+{% if submit_review_label == blank %}
+  {% if is_rtl %}{% assign submit_review_label = 'إنشر الآن' %}{% else %}{% assign submit_review_label = 'Submit Review' %}{% endif %}
+{% endif %}
+{% assign success_label = translations.product.review_success | default: 'تم إرسال التقييم بنجاح.' %}
+{% assign title_label = translations.product.title | default: 'العنوان' %}
+{% assign comment_label = translations.product.comment %}
+{% if comment_label == blank %}
+  {% if is_rtl %}{% assign comment_label = 'أضف تعليقك......' %}{% else %}{% assign comment_label = 'Add your comment...' %}{% endif %}
+{% endif %}
+{% assign attachments_label = translations.product.attachments | default: 'إرفاق صور أو فيديو' %}
+{% assign translate_label = translations.product.translate | default: 'Translate' %}
+{% assign translating_label = translations.product.translating | default: 'Translating...' %}
+{% assign write_review_label = translations.product.write_a_review | default: 'Write a Review' %}
+{% assign cancel_label = translations.product.cancel | default: 'Cancel' %}
+{% assign sort_by_label = translations.product.sort_by | default: translations.category.sort_by %}
+{% if sort_by_label == blank %}
+  {% if is_rtl %}{% assign sort_by_label = 'فرز حسب :' %}{% else %}{% assign sort_by_label = 'Sort by:' %}{% endif %}
+{% endif %}
+{% assign newest_label = 'الأحدث' %}
+{% assign highest_rating_label = translations.product.highest_rating %}
+{% if highest_rating_label == blank %}
+  {% if is_rtl %}{% assign highest_rating_label = 'الأعلى تقييمًا' %}{% else %}{% assign highest_rating_label = 'Highest Rating' %}{% endif %}
+{% endif %}
+{% assign lowest_rating_label = translations.product.lowest_rating %}
+{% if lowest_rating_label == blank %}
+  {% if is_rtl %}{% assign lowest_rating_label = 'الأقل تقييمًا' %}{% else %}{% assign lowest_rating_label = 'Lowest Rating' %}{% endif %}
+{% endif %}
+{% assign product_reviews_label = translations.product.product_reviews %}
+{% if product_reviews_label == blank %}
+  {% if is_rtl %}{% assign product_reviews_label = 'تقييمات للمنتج' %}{% else %}{% assign product_reviews_label = 'product reviews' %}{% endif %}
+{% endif %}
+
+{% assign review_enabled = true %}
+{% if review_settings != blank and review_settings.enabled == false %}
+  {% assign review_enabled = false %}
+{% endif %}
+{% assign guest_enabled = false %}
+{% if review_settings.guest_enabled == true or review_settings.guest_reviews == true %}
+  {% assign guest_enabled = true %}
+{% endif %}
+
+{% assign default_review_store_url = '/api/product/' | append: product.id | append: '/review' %}
+{% assign default_review_index_url = '/api/product/' | append: product.id | append: '/reviews' %}
+{% assign reviews_store_url = product.actions.reviews_store_url | default: default_review_store_url %}
+{% assign reviews_index_url = product.actions.reviews_index_url | default: default_review_index_url %}
+{% assign login_url = product.actions.login_url | default: '/customer/login' %}
+
+  <div
+  id="product-reviews"
+  class="gl-product-reviews"
+  data-product-reviews
+  data-product-id="{{ product.id }}"
+  data-login-url="{{ login_url }}"
+  data-review-index-url="{{ reviews_index_url }}"
+  data-review-store-url="{{ reviews_store_url }}"
+  data-review-translate-url="{{ product.actions.reviews_translate_url }}"
+  data-review-enabled="{% if review_enabled %}true{% else %}false{% endif %}"
+  data-review-guest-enabled="{% if guest_enabled %}true{% else %}false{% endif %}"
+  data-review-translation-enabled="false"
+  data-review-empty-label="{{ empty_review_label }}"
+  data-review-failed-upload-label="{{ failed_upload_label }}"
+  data-review-error-label="{{ review_error_label }}"
+  data-review-load-error-label="{{ review_load_error_label }}"
+  data-review-translation-error-label="{{ review_translation_error_label }}"
+  data-review-success-label="{{ success_label }}"
+  data-review-loading-label="{{ loading_label }}"
+  data-review-load-more-label="{{ load_more_label }}"
+  data-review-translate-label="{{ translate_label }}"
+  data-review-translating-label="{{ translating_label }}"
+  data-review-rating-label="{{ rating_label }}"
+  data-review-feedback-label="{{ product_reviews_label }}">
+  <div class="rt-reviews-container gl-reviews-two-col" data-review-content>
+    <!-- ── Main Column: Reviews Header & List (RTL Right / Start) ── -->
+    <div class="rt-reviews-main-col gl-reviews-main-col">
+      <div class="rt-reviews-header">
+        <h2 class="rt-reviews-title">{{ customer_reviews_label }}</h2>
+        <div class="rt-reviews-sort-bar gl-reviews-sort-bar">
+          <span class="rt-reviews-sort-label gl-reviews-sort-label">{{ sort_by_label }}</span>
+          <div class="rt-sort-select-wrapper">
+            <select
+              id="gl-reviews-sort-select"
+              class="rt-reviews-sort-select gl-reviews-sort-select"
+              data-review-sort-select>
+              <option value="newest">{{ newest_label }}</option>
+              <option value="highest">{{ highest_rating_label }}</option>
+              <option value="lowest">{{ lowest_rating_label }}</option>
+            </select>
+            <svg class="rt-sort-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none">
+              <path d="M1 1L5 5L9 1" stroke="#666666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="rt-reviews-list gl-product-review-list" data-review-list>
+        {% if product.reviews.size > 0 %}
+          {% for review in product.reviews %}
+            {% assign r_rating = review.rating | default: 5 %}
+            <article
+              class="rt-review-card gl-product-review-card"
+              data-review-server-card
+              data-review-id="{{ review.id }}"
+              data-rating="{{ r_rating }}"
+              data-date="{{ review.created_at }}"
+              data-index="{{ forloop.index0 }}">
+              <div class="rt-review-layout gl-product-review-card-layout">
+                <div class="rt-review-avatar gl-review-avatar">
+                  {% if review.avatar != blank %}
+                    <img src="{{ review.avatar }}" alt="{{ review.name }}" loading="lazy">
+                  {% elsif review.profile != blank %}
+                    <img src="{{ review.profile }}" alt="{{ review.name }}" loading="lazy">
+                  {% else %}
+                    <div class="rt-review-avatar-placeholder gl-review-avatar-placeholder">{{ review.name | slice: 0, 1 }}</div>
+                  {% endif %}
+                </div>
+                <div class="rt-review-content-col gl-review-content-col">
+                  <div class="rt-review-top-row gl-product-review-card-top">
+                    <div class="rt-review-name-stars gl-review-name-rating">
+                      <h4 class="rt-review-author-name gl-review-author-name">{{ review.name }}</h4>
+                      <div class="rt-review-stars gl-product-review-card-stars" aria-label="{{ r_rating }} {{ rating_label }}">
+                        {% for i in (1..5) %}
+                          <span class="rt-star {% if r_rating >= i %}is-filled{% endif %}" aria-hidden="true">★</span>
+                        {% endfor %}
+                      </div>
+                    </div>
+                    {% if review.created_at != blank %}
+                      <time class="rt-review-date gl-review-date">{{ review.created_at }}</time>
+                    {% endif %}
+                  </div>
+                  {% if review.title != blank and review.title != review.comment %}
+                    <h5 class="rt-review-title gl-review-address">{{ review.title }}</h5>
+                  {% endif %}
+                  <p class="rt-review-comment gl-review-comment">{{ review.comment }}</p>
+                  {% if review.images != blank and review.images.size > 0 %}
+                    <div class="rt-review-attachments gl-product-review-attachments-list">
+                      {% for img in review.images %}
+                        <a href="{{ img.url }}" target="_blank" rel="noopener noreferrer">
+                          {% if img.type == 'video' %}
+                            <video src="{{ img.url }}" controls preload="metadata"></video>
+                          {% else %}
+                            <img src="{{ img.url }}" alt="{{ review.name }}" loading="lazy">
+                          {% endif %}
+                        </a>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <p class="gl-product-review-state rt-review-state" data-review-loading hidden>{{ loading_label }}</p>
+      <p class="gl-product-review-state rt-review-state" data-review-empty {% if product.reviews.size > 0 %}hidden{% endif %}>{{ empty_review_label }}</p>
+
+      <div class="gl-product-review-load-more-wrap rt-review-load-more-wrap">
+        <button type="button" class="gl-btn gl-btn-outline rt-btn-load-more" data-review-load-more hidden>
+          {{ load_more_label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Left Column: Rating Summary & Comment Box (RTL Left / End) ── -->
+    <div class="rt-reviews-sidebar-col gl-reviews-sidebar-col">
+      <!-- 1. Score Summary Box -->
+      <div class="rt-reviews-score-card gl-reviews-score-card">
+        <div class="rt-score-top-line">
+          <span class="rt-reviews-big-score gl-reviews-big-score" data-review-average>{{ review_average }}</span>
+          <div class="rt-reviews-stars-row gl-reviews-stars-row" aria-label="{{ review_average }} {{ rating_label }}">
+            {% assign rounded_avg = review_average | round %}
+            {% for i in (1..5) %}
+              <span class="rt-star {% if rounded_avg >= i %}is-filled{% endif %}" aria-hidden="true">★</span>
+            {% endfor %}
+          </div>
+        </div>
+        <span class="rt-reviews-feedback-text gl-reviews-feedback-text" data-review-feedback>
+          <span data-review-count>{{ review_feedback }}</span>
+          {{ product_reviews_label }}
+        </span>
+      </div>
+
+      <!-- 2. Comment Form Box -->
+      <form
+        class="rt-reviews-quick-form gl-reviews-quick-form"
+        action="{{ reviews_store_url }}"
+        method="POST"
+        enctype="multipart/form-data"
+        data-review-quick-form>
+        <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <input type="hidden" name="rating" value="5" data-review-quick-rating-input>
+
+        <div class="rt-quick-comment-box">
+          <textarea
+            name="comment"
+            class="rt-quick-textarea gl-reviews-quick-textarea"
+            rows="3"
+            placeholder="{{ comment_label }}"
+            data-review-quick-textarea
+            required></textarea>
+
+          <div class="rt-quick-rating-bar">
+            <div
+              class="rt-quick-rating-picker gl-quick-rating-picker"
+              role="radiogroup"
+              aria-label="{{ rating_label }}"
+              data-quick-rating-picker>
+              {% for i in (1..5) %}
+                <button
+                  type="button"
+                  class="rt-quick-rating-star gl-quick-rating-star is-selected"
+                  data-rating-value="{{ i }}"
+                  role="radio"
+                  aria-checked="{% if i == 5 %}true{% else %}false{% endif %}"
+                  aria-label="{{ i }} {{ rating_label }}">★</button>
+              {% endfor %}
+            </div>
+
+            <label class="rt-reviews-file-label gl-reviews-file-label" for="rt-review-file-input-{{ product.id }}" title="{{ attachments_label }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+            </label>
+            <input
+              id="rt-review-file-input-{{ product.id }}"
+              type="file"
+              name="attachments[]"
+              accept="image/*,video/*"
+              multiple
+              class="gl-reviews-file-input"
+              data-review-attachments>
+          </div>
+        </div>
+
+        <div class="rt-reviews-extra-fields">
+          <div class="gl-reviews-quick-field" data-review-guest-name-field hidden>
+            <input
+              type="text"
+              name="name"
+              class="rt-reviews-input gl-reviews-quick-input"
+              placeholder="{{ name_label | default: 'الاسم' }}"
+              data-review-guest-name-input>
+          </div>
+          <div class="gl-reviews-files-preview" data-review-files-preview></div>
+        </div>
+
+        <!-- 3. Retro Tactile Submit Button -->
+        <div class="rt-review-submit-wrap">
+          <button
+            type="submit"
+            class="rt-review-submit-btn"
+            data-review-quick-submit>
+            <span class="rt-review-btn-shadow" aria-hidden="true"></span>
+            <span class="rt-review-btn-face">
+              <span>{{ submit_review_label }}</span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden Fallback Form for JS API compatibility -->
+  <form
+    class="gl-product-review-form"
+    action="{{ product.actions.reviews_store_url }}"
+    method="POST"
+    enctype="multipart/form-data"
+    data-review-form
+    hidden>
+    <input
+      type="hidden"
+      name="_token"
+      value="{{ csrf_token }}">
+    <input
+      type="hidden"
+      name="rating"
+      value="5"
+      data-review-rating-input>
+    <input
+      type="text"
+      name="title">
+    <textarea name="comment"></textarea>
+    <button type="submit" data-review-submit>Submit</button>
+  </form>
+</div>
