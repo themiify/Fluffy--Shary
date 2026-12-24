@@ -335,5 +335,9 @@
     "fl_why_us": {
         "play_video": "Play video",
         "close_video": "Close video"
+    },
+    "fl_testimonials": {
+        "prev": "Previous testimonial",
+        "next": "Next testimonial"
     }
 }

@@ -1,0 +1,1417 @@
+{% assign section_id = section.id | default: 'fl-categories' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+{% assign data_source = section.settings.data_source | default: 'manual' %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = true %}
+{% if section.settings.show_subtitle == false %}
+  {% assign show_subtitle = false %}
+{% endif %}
+
+{% assign show_curve_line = true %}
+{% if section.settings.show_curve_line == false %}
+  {% assign show_curve_line = false %}
+{% endif %}
+
+{% assign show_cta = true %}
+{% if section.settings.show_cta == false %}
+  {% assign show_cta = false %}
+{% endif %}
+
+{% assign show_decorations = true %}
+{% if section.settings.show_decorations == false %}
+  {% assign show_decorations = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: '**Pets** We Care For' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: '**أصدقاؤنا** الذين نرعاهم' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: 'Dedicated care, wholesome food, and playful essentials tailored for every kind of companion.' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'رعاية مخصصة، تغذية متوازنة، ومستلزمات مرحة تناسب كل نوع من الحيوانات الأليفة.' %}
+{% endif %}
+
+{% assign cta_text = section.settings.cta_text | default: 'Explore All Pets' %}
+{% if shop.locale == 'ar' %}
+  {% assign cta_text = section.settings.cta_text_ar | default: 'استكشف جميع الفئات' %}
+{% endif %}
+{% assign cta_url = section.settings.cta_url | default: '/collections/all' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign surface_bg_type = section.settings.surface_bg_type | default: 'color' %}
+{% assign surface_img_raw = section.settings.surface_bg_image %}
+{% assign surface_img_url = '' %}
+{% if surface_img_raw != blank %}
+  {% if surface_img_raw.url != blank %}
+    {% assign surface_img_url = surface_img_raw.url %}
+  {% elsif surface_img_raw.src != blank %}
+    {% assign surface_img_url = surface_img_raw.src %}
+  {% else %}
+    {% assign surface_img_url = surface_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 56 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 32 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 40 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign has_custom_bg = false %}
+{% if bg_type == 'color' or bg_type == 'image' or bg_type == 'video' %}
+  {% assign has_custom_bg = true %}
+{% endif %}
+
+{% assign manual_items = section.settings.pets %}
+{% assign picked_cats = section.settings.category_ids %}
+{% assign global_cats = categories %}
+{% assign use_picked = false %}
+{% if data_source == 'category_picker' %}
+  {% if picked_cats != blank and picked_cats.size > 0 %}
+    {% assign use_picked = true %}
+  {% elsif global_cats != blank and global_cats.size > 0 %}
+    {% assign use_picked = true %}
+    {% assign picked_cats = global_cats %}
+  {% endif %}
+{% endif %}
+
+<section
+  id="fl-categories-{{ section_id }}"
+  class="fl-cats{% if has_custom_bg %} fl-cats--has-bg{% endif %}{% if sec_width == 'full_width' %} fl-cats--full{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-source="{{ data_source }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  {% if bg_type == 'color' and section.settings.section_bg != blank %}
+    style="background-color: {{ section.settings.section_bg }};"
+  {% endif %}
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-cats__bg-layer" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" class="fl-cats__bg-img" loading="lazy">
+    </div>
+  {% endif %}
+
+  {% if bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-cats__bg-layer" aria-hidden="true">
+      <video class="fl-cats__bg-video" autoplay muted loop playsinline>
+        <source src="{{ section.settings.section_bg_video }}">
+      </video>
+    </div>
+  {% endif %}
+
+  <div class="fl-cats__inner">
+    <div
+      class="fl-cats__surface"
+      {% if surface_bg_type == 'color' %}
+        style="background-color: {{ section.settings.surface_bg_color | default: '#F1F8FE' }};"
+      {% elsif surface_bg_type == 'none' %}
+        style="background-color: transparent;"
+      {% endif %}
+    >
+      {% if surface_bg_type == 'image' and surface_img_url != blank %}
+        <div class="fl-cats__surface-bg" aria-hidden="true">
+          <img src="{{ surface_img_url }}" alt="" class="fl-cats__bg-img" loading="lazy">
+        </div>
+      {% elsif surface_bg_type == 'video' and section.settings.surface_bg_video != blank %}
+        <div class="fl-cats__surface-bg" aria-hidden="true">
+          <video class="fl-cats__bg-video" autoplay muted loop playsinline>
+            <source src="{{ section.settings.surface_bg_video }}">
+          </video>
+        </div>
+      {% endif %}
+      {% if show_decorations %}
+        <span class="fl-cats__deco fl-cats__deco--1" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="60" height="60" fill="currentColor">
+            <ellipse cx="19" cy="45" rx="9.5" ry="13" transform="rotate(-22 19 45)"/>
+            <ellipse cx="38" cy="26" rx="9.5" ry="13.5" transform="rotate(-8 38 26)"/>
+            <ellipse cx="58" cy="26" rx="9.5" ry="13.5" transform="rotate(8 58 26)"/>
+            <ellipse cx="77" cy="45" rx="9.5" ry="13" transform="rotate(22 77 45)"/>
+            <path d="M48 42c-15 0-25 12-25 22 0 9 7 14 15 14 4 0 7-2.5 10-2.5s6 2.5 10 2.5c8 0 15-5 15-14 0-10-10-22-25-22z"/>
+          </svg>
+        </span>
+        <span class="fl-cats__deco fl-cats__deco--2" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="96" height="96" fill="currentColor">
+            <ellipse cx="19" cy="45" rx="9.5" ry="13" transform="rotate(-22 19 45)"/>
+            <ellipse cx="38" cy="26" rx="9.5" ry="13.5" transform="rotate(-8 38 26)"/>
+            <ellipse cx="58" cy="26" rx="9.5" ry="13.5" transform="rotate(8 58 26)"/>
+            <ellipse cx="77" cy="45" rx="9.5" ry="13" transform="rotate(22 77 45)"/>
+            <path d="M48 42c-15 0-25 12-25 22 0 9 7 14 15 14 4 0 7-2.5 10-2.5s6 2.5 10 2.5c8 0 15-5 15-14 0-10-10-22-25-22z"/>
+          </svg>
+        </span>
+        <span class="fl-cats__deco fl-cats__deco--3" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="46" height="46" fill="currentColor">
+            <ellipse cx="19" cy="45" rx="9.5" ry="13" transform="rotate(-22 19 45)"/>
+            <ellipse cx="38" cy="26" rx="9.5" ry="13.5" transform="rotate(-8 38 26)"/>
+            <ellipse cx="58" cy="26" rx="9.5" ry="13.5" transform="rotate(8 58 26)"/>
+            <ellipse cx="77" cy="45" rx="9.5" ry="13" transform="rotate(22 77 45)"/>
+            <path d="M48 42c-15 0-25 12-25 22 0 9 7 14 15 14 4 0 7-2.5 10-2.5s6 2.5 10 2.5c8 0 15-5 15-14 0-10-10-22-25-22z"/>
+          </svg>
+        </span>
+      {% endif %}
+
+      {% render 'fl-section-header',
+        class_name: 'fl-cats__header',
+        show_divider: show_paw_divider,
+        divider_icon_type: section.settings.divider_icon_type,
+        divider_icon_class: section.settings.divider_icon_class,
+        divider_icon_image: section.settings.divider_icon_image,
+        divider_icon_svg: section.settings.divider_icon_svg,
+        heading: heading_text,
+        show_subtitle: show_subtitle,
+        subtitle: subtitle_text,
+        show_curve_line: show_curve_line
+      %}
+
+      <div class="fl-cats__track">
+        {% if use_picked %}
+          {% for cat_ref in picked_cats limit: 5 %}
+            {% assign cat_obj = blank %}
+            {% if cat_ref.name != blank or cat_ref.title != blank %}
+              {% assign cat_obj = cat_ref %}
+            {% elsif global_cats != blank and global_cats.size > 0 %}
+              {% assign cat_ref_str = cat_ref | append: '' %}
+              {% for gcat in global_cats %}
+                {% assign gcat_id_str = gcat.id | append: '' %}
+                {% if gcat_id_str == cat_ref_str %}
+                  {% assign cat_obj = gcat %}
+                  {% break %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {% if cat_obj != blank %}
+              {% assign c_title = cat_obj.name | default: cat_obj.title | default: '' %}
+              {% assign c_url = cat_obj.url | default: '/collections/all' %}
+              {% assign c_img = cat_obj.image | default: '' %}
+              {% if c_img == blank and cat_obj.logo_path != blank %}
+                {% assign c_img = cat_obj.logo_path %}
+              {% endif %}
+              <a href="{{ c_url }}" class="fl-cats__card">
+                <div class="fl-cats__media">
+                  {% if c_img != blank %}
+                    <img src="{{ c_img }}" alt="{{ c_title }}" loading="lazy">
+                  {% else %}
+                    <img src="/assets/images/fl-category-fallback.png" alt="{{ c_title }}" loading="lazy">
+                  {% endif %}
+                </div>
+                <div class="fl-cats__body">
+                  <span class="fl-cats__badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="5.5" cy="10.5" rx="1.6" ry="2.2"/>
+                      <ellipse cx="9.6" cy="6.8" rx="1.6" ry="2.3"/>
+                      <ellipse cx="14.4" cy="6.8" rx="1.6" ry="2.3"/>
+                      <ellipse cx="18.5" cy="10.5" rx="1.6" ry="2.2"/>
+                      <path d="M12 11.8c-2.8 0-5 2.4-5 4.4 0 1.5 1.3 2.5 2.7 2.5.8 0 1.5-.4 2.3-.4s1.5.4 2.3.4c1.4 0 2.7-1 2.7-2.5 0-2-2.2-4.4-5-4.4z"/>
+                    </svg>
+                  </span>
+                  {% if c_title != blank %}
+                    <h3 class="fl-cats__title">{{ c_title }}</h3>
+                  {% endif %}
+                </div>
+              </a>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% assign default_pet_imgs = '/assets/images/fl-cat-5.png,/assets/images/fl-cat-4.png,/assets/images/fl-cat-3.png,/assets/images/fl-cat-2.png,/assets/images/fl-cat-1.png' | split: ',' %}
+          {% for item in manual_items %}
+            {% assign p_title = item.title %}
+            {% if shop.locale == 'ar' and item.title_ar != blank %}
+              {% assign p_title = item.title_ar %}
+            {% endif %}
+            {% assign p_url = item.url | default: '/collections/all' %}
+            {% assign p_icon = item.icon | default: 'cat' %}
+            {% assign p_img_raw = item.image %}
+            {% assign p_img_url = '' %}
+            {% if p_img_raw != blank %}
+              {% if p_img_raw.url != blank %}
+                {% assign p_img_url = p_img_raw.url %}
+              {% elsif p_img_raw.src != blank %}
+                {% assign p_img_url = p_img_raw.src %}
+              {% else %}
+                {% assign p_img_url = p_img_raw | image_url %}
+              {% endif %}
+            {% elsif default_pet_imgs[forloop.index0] != blank %}
+              {% assign p_img_url = default_pet_imgs[forloop.index0] %}
+            {% endif %}
+            <a
+              href="{{ p_url }}"
+              class="fl-cats__card"
+              {% if use_custom_colors %}
+                style="{% if item.card_bg != blank %}--fl-cat-item-bg: {{ item.card_bg }};{% endif %}{% if item.badge_bg != blank %}--fl-cat-item-badge: {{ item.badge_bg }};{% endif %}"
+              {% endif %}
+            >
+              <div class="fl-cats__media">
+                {% if p_img_url != blank %}
+                  <img src="{{ p_img_url }}" alt="{{ p_title }}" loading="lazy">
+                {% else %}
+                  <img src="/assets/images/fl-category-fallback.png" alt="{{ p_title }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="fl-cats__body">
+                <span class="fl-cats__badge" aria-hidden="true">
+                  {% if item.icon_class != blank %}
+                    <i class="{{ item.icon_class }}" aria-hidden="true"></i>
+                  {% elsif p_icon == 'dog' %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
+                      <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
+                      <path d="M8 14v.5M16 14v.5"/>
+                      <path d="M11.25 16.25h1.5L12 17l-.75-.75z"/>
+                      <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.702 11.702 0 0 0-.493-3.309"/>
+                    </svg>
+                  {% elsif p_icon == 'bird' %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 7h.01"/>
+                      <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/>
+                      <path d="m20 7 2 .5-2 .5"/>
+                      <path d="M10 18v3M14 17.75V21M7 18a6 6 0 0 0 3.84-10.61"/>
+                    </svg>
+                  {% elsif p_icon == 'fish' %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+                      <path d="M18 12v.5"/>
+                      <path d="M6.5 12 2 8v8l4.5-4Z"/>
+                    </svg>
+                  {% elsif p_icon == 'paw' %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="5.5" cy="10.5" rx="1.6" ry="2.2"/>
+                      <ellipse cx="9.6" cy="6.8" rx="1.6" ry="2.3"/>
+                      <ellipse cx="14.4" cy="6.8" rx="1.6" ry="2.3"/>
+                      <ellipse cx="18.5" cy="10.5" rx="1.6" ry="2.2"/>
+                      <path d="M12 11.8c-2.8 0-5 2.4-5 4.4 0 1.5 1.3 2.5 2.7 2.5.8 0 1.5-.4 2.3-.4s1.5.4 2.3.4c1.4 0 2.7-1 2.7-2.5 0-2-2.2-4.4-5-4.4z"/>
+                    </svg>
+                  {% elsif p_icon == 'rabbit' %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13 16a3 3 0 0 1 2.24 5"/>
+                      <path d="M18 12h.01"/>
+                      <path d="M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3"/>
+                    </svg>
+                  {% else %}
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+                      <path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+                    </svg>
+                  {% endif %}
+                </span>
+                {% if p_title != blank %}
+                  <h3 class="fl-cats__title">{{ p_title }}</h3>
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if show_cta and cta_text != blank %}
+        <div class="fl-cats__cta-wrap">
+          {% render 'fl-cta-button',
+            label: cta_text,
+            url: cta_url,
+            class_name: 'fl-cats__cta',
+            icon_class_name: 'fl-cats__cta-icon',
+            icon_type: section.settings.cta_icon_type,
+            icon_class: section.settings.cta_icon_class,
+            icon_image: section.settings.cta_icon_image,
+            icon_svg: section.settings.cta_icon_svg
+          %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-categories-{{ section_id }} {
+    --fl-cat-surface: #F1F8FE;
+    --fl-cat-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-cat-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-cat-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
+    --fl-hdr-divider-line: {% if use_custom_colors %}{{ section.settings.divider_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-hdr-divider-icon: {% if use_custom_colors %}{{ section.settings.divider_icon_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-hdr-title: var(--fl-cat-title);
+    --fl-hdr-highlight: var(--fl-cat-highlight);
+    --fl-hdr-subtitle: var(--fl-cat-subtitle);
+    --fl-hdr-curve: {% if use_custom_colors %}{{ section.settings.curve_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-cat-card-bg: {% if use_custom_colors %}{{ section.settings.card_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
+    --fl-cat-card-title: {% if use_custom_colors %}{{ section.settings.card_title_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-cat-badge-bg: {% if use_custom_colors %}{{ section.settings.badge_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-cat-badge-icon: {% if use_custom_colors %}{{ section.settings.badge_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-cat-cta-bg: {% if use_custom_colors %}{{ section.settings.cta_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-cat-cta-text: {% if use_custom_colors %}{{ section.settings.cta_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-cat-cta-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-cat-cta-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-cat-cta-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-cat-cta-hover-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_icon_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-cat-deco: #E1F0FD;
+
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding-top: {{ pad_top_m }}px;
+    padding-bottom: {{ pad_bot_m }}px;
+    margin-bottom: {{ margin_bot_m }}px;
+    font-family: var(--font-body, 'Tajawal', sans-serif);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__bg-layer,
+  #fl-categories-{{ section_id }} .fl-cats__surface-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__bg-img,
+  #fl-categories-{{ section_id }} .fl-cats__bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  #fl-categories-{{ section_id }}.fl-cats--full .fl-cats__inner {
+    max-width: 100%;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__surface {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--fl-cat-surface);
+    padding: 36px 0 36px;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__deco {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    color: var(--fl-cat-deco);
+  }
+
+  /* Header */
+  #fl-categories-{{ section_id }} .fl-cats__header {
+    padding-inline: 20px;
+    margin-bottom: 24px;
+  }
+
+  /* Mobile horizontal snap carousel (matches Pets We Care For – mobile.svg) */
+  #fl-categories-{{ section_id }} .fl-cats__track {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 16px 4px;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__card {
+    flex: 0 0 156px;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__media {
+    width: 100%;
+    height: 196px;
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(198,226,252,0.5) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__card:hover .fl-cats__media img {
+    transform: scale(1.05);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(14, 70, 116, 0.25);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__body {
+    position: relative;
+    z-index: 2;
+    margin-top: -34px;
+    background-color: var(--fl-cat-item-bg, var(--fl-cat-card-bg));
+    border-radius: 32px;
+    padding: 36px 14px 20px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(5, 40, 70, 0.05);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__badge {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    background-color: var(--fl-cat-item-badge, var(--fl-cat-badge-bg));
+    color: var(--fl-cat-badge-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(254, 209, 2, 0.35);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__badge i {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__card:hover .fl-cats__badge {
+    transform: translateX(-50%) scale(1.08);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--fl-cat-card-title);
+  }
+
+  /* CTA Button (FL-hero hover) */
+  #fl-categories-{{ section_id }} .fl-cats__cta-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+    padding-inline: 16px;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 52px;
+    padding: 6px 26px 6px 10px;
+    border-radius: 40px;
+    background-color: var(--fl-cat-cta-bg);
+    color: var(--fl-cat-cta-text);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
+    transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  #fl-categories-{{ section_id }}[dir="rtl"] .fl-cats__cta {
+    padding: 6px 10px 6px 26px;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta:hover {
+    background-color: var(--fl-cat-cta-hover-bg);
+    color: var(--fl-cat-cta-hover-text);
+    box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: var(--fl-cat-cta-icon-bg);
+    color: var(--fl-cat-cta-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta-icon svg,
+  #fl-categories-{{ section_id }} .fl-cats__cta-icon img,
+  #fl-categories-{{ section_id }} .fl-cats__cta-icon i {
+    width: 16px;
+    height: 16px;
+    font-size: 15px;
+    line-height: 16px;
+    text-align: center;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta:hover .fl-cats__cta-icon {
+    background-color: var(--fl-cat-cta-hover-icon-bg);
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__cta:hover .fl-cats__cta-icon svg,
+  #fl-categories-{{ section_id }} .fl-cats__cta:hover .fl-cats__cta-icon img,
+  #fl-categories-{{ section_id }} .fl-cats__cta:hover .fl-cats__cta-icon i {
+    transform: scale(1.32) rotate(18deg);
+  }
+
+  #fl-categories-{{ section_id }}[dir="rtl"] .fl-cats__cta:hover .fl-cats__cta-icon svg,
+  #fl-categories-{{ section_id }}[dir="rtl"] .fl-cats__cta:hover .fl-cats__cta-icon img,
+  #fl-categories-{{ section_id }}[dir="rtl"] .fl-cats__cta:hover .fl-cats__cta-icon i {
+    transform: scale(1.32) rotate(-18deg);
+  }
+
+  /* Desktop Layout (matches Pets We Care For – desktop.svg 1280x783) */
+  @media (min-width: 1024px) {
+    #fl-categories-{{ section_id }} {
+      padding-top: {{ pad_top_d }}px;
+      padding-bottom: {{ pad_bot_d }}px;
+      margin-bottom: {{ margin_bot_d }}px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__inner {
+      padding-inline: 16px;
+    }
+
+    #fl-categories-{{ section_id }}.fl-cats--full .fl-cats__inner {
+      padding-inline: clamp(16px, 3vw, 48px);
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__surface {
+      border-radius: 48px;
+      padding: 64px 48px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__deco {
+      display: block;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__deco--1 {
+      top: 120px;
+      inset-inline-start: 84px;
+      transform: rotate(-14deg);
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__deco--2 {
+      bottom: 36px;
+      inset-inline-start: 36px;
+      transform: rotate(-12deg);
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__deco--3 {
+      top: 290px;
+      inset-inline-end: 120px;
+      transform: rotate(-14deg);
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__header {
+      margin-bottom: 44px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px;
+      overflow: visible;
+      padding: 0;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__card {
+      flex: none;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__media {
+      height: 260px;
+      border-radius: 999px 999px 0 0;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__body {
+      border-radius: 40px;
+      margin-top: -44px;
+      padding: 46px 16px 26px;
+      min-height: 116px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__badge {
+      top: -32px;
+      width: 64px;
+      height: 64px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__badge svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__badge i {
+      font-size: 24px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__title {
+      font-size: 20px;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__cta-wrap {
+      margin-top: 40px;
+      padding-inline: 0;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__cta {
+      width: auto;
+      min-width: 197px;
+      height: 56px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('fl-categories-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    if (root.dataset.debug === 'true') {
+      console.info('[FL-categories] Initialized', {
+        sectionId: '{{ section_id }}',
+        dataSource: root.dataset.source
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-categories",
+  "name": {
+    "en": "Categories - Fluffy",
+    "ar": "التصنيفات - فلافي"
+  },
+  "category": "categories",
+  "preview": "",
+  "page_types": [
+    "home",
+    "category",
+    "about-us",
+    "services",
+    "custom"
+  ],
+  "reusable": true,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Background Type",
+      "label_ar": "نوع الخلفية",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None (Theme Default)", "label_ar": "بدون (خلفية القالب الافتراضية)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background Color",
+      "label_ar": "لون الخلفية",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Background Image",
+      "label_ar": "صورة الخلفية",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Card Background",
+      "content_ar": "خلفية إطار القسم"
+    },
+    {
+      "type": "select",
+      "id": "surface_bg_type",
+      "label": "Section Card Background Type",
+      "label_ar": "نوع خلفية إطار القسم",
+      "default": "color",
+      "options": [
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" },
+        { "value": "none", "label": "Transparent", "label_ar": "شفاف (بدون خلفية)" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "surface_bg_color",
+      "label": "Section Card Color",
+      "label_ar": "لون خلفية إطار القسم",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.surface_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_image",
+      "label": "Section Card Image",
+      "label_ar": "صورة خلفية إطار القسم",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_video",
+      "label": "Section Card Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل حاوية (Container)" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل (Full Width)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorations",
+      "label": "Show Paw Decorations",
+      "label_ar": "إظهار زخارف الباو الجانبية",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "عناوين القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paw_divider",
+      "label": "Show Paw Divider",
+      "label_ar": "إظهار الفاصل الزخرفي أعلى العنوان",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "divider_line_color",
+      "label": "Divider Line Color",
+      "label_ar": "لون خطي الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Divider Icon Source",
+      "label_ar": "مصدر أيقونة الفاصل",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Divider Font Awesome Class",
+      "label_ar": "كلاس أيقونة الفاصل (Font Awesome)",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Divider Custom Icon Image",
+      "label_ar": "صورة أيقونة الفاصل",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Divider Custom SVG Code",
+      "label_ar": "كود SVG لأيقونة الفاصل",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_icon_color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "**أصدقاؤنا** الذين نرعاهم"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "**Pets** We Care For"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون الكلمة المميزة",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show Subtitle",
+      "label_ar": "إضافة عنوان فرعي",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "العنوان الفرعي بالعربية",
+      "default": "رعاية مخصصة، تغذية متوازنة، ومستلزمات مرحة تناسب كل نوع من الحيوانات الأليفة.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "العنوان الفرعي بالإنجليزية",
+      "default": "Dedicated care, wholesome food, and playful essentials tailored for every kind of companion.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "label_ar": "لون العنوان الفرعي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_curve_line",
+      "label": "Show Curved Underline",
+      "label_ar": "إظهار الخط المائل أسفل العنوان",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "curve_line_color",
+      "label": "Curved Underline Color",
+      "label_ar": "لون الخط المائل أسفل العنوان",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Pet Category Cards",
+      "content_ar": "بطاقات التصنيفات"
+    },
+    {
+      "type": "select",
+      "id": "data_source",
+      "label": "Data Source",
+      "label_ar": "مصدر البيانات",
+      "default": "manual",
+      "options": [
+        { "value": "manual", "label": "Manual Entry", "label_ar": "إدخال يدوي" },
+        { "value": "category_picker", "label": "Select from Catalog", "label_ar": "الاختيار من الكتالوج" }
+      ]
+    },
+    {
+      "type": "category_picker",
+      "id": "category_ids",
+      "label": "Categories from Catalog",
+      "label_ar": "التصنيفات من الكتالوج",
+      "default": [],
+      "multiple": true,
+      "visible_if": "{{ section.settings.data_source == 'category_picker' }}"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background Color",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Card Title Color",
+      "label_ar": "لون عنوان البطاقة",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg_color",
+      "label": "Icon Badge Background",
+      "label_ar": "لون خلفية دائرة الأيقونة",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_icon_color",
+      "label": "Icon Badge Color",
+      "label_ar": "لون الأيقونة",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "repeater",
+      "id": "pets",
+      "label": "Pets Categories",
+      "label_ar": "تصنيفات الحيوانات الأليفة",
+      "visible_if": "{{ section.settings.data_source == 'manual' }}",
+      "default": [
+        { "icon": "cat", "icon_class": "fa-solid fa-cat", "title_ar": "القطط", "title": "Cats", "url": "/collections/cats", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+        { "icon": "dog", "icon_class": "fa-solid fa-dog", "title_ar": "الكلاب", "title": "Dogs", "url": "/collections/dogs", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+        { "icon": "bird", "icon_class": "fa-solid fa-dove", "title_ar": "الطيور", "title": "Birds", "url": "/collections/birds", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+        { "icon": "rabbit", "icon_class": "fa-solid fa-carrot", "title_ar": "الأرانب", "title": "Rabbits", "url": "/collections/rabbits", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+        { "icon": "paw", "icon_class": "fa-solid fa-paw", "title_ar": "حيوانات صغيرة", "title": "Small Pets", "url": "/collections/small-pets", "card_bg": "#FFFFFF", "badge_bg": "#FED102" }
+      ],
+      "fields": [
+        {
+          "type": "image",
+          "id": "image",
+          "label": "Pet Photo",
+          "label_ar": "صورة التصنيف"
+        },
+        {
+          "type": "text",
+          "id": "icon_class",
+          "label": "Font Awesome Icon Class",
+          "label_ar": "كلاس أيقونة Font Awesome",
+          "info": "Example: fa-solid fa-cat, fa-solid fa-dog, fa-solid fa-dove, fa-solid fa-fish. Leave empty to use fallback icon.",
+          "info_ar": "مثال: fa-solid fa-cat أو fa-solid fa-dog أو fa-solid fa-dove. اتركه فارغاً لاستخدام الأيقونة المدمجة.",
+          "default": "fa-solid fa-cat"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "label_ar": "الأيقونة",
+          "default": "cat",
+          "options": [
+            { "value": "cat", "label": "Cat", "label_ar": "قطة" },
+            { "value": "dog", "label": "Dog", "label_ar": "كلب" },
+            { "value": "bird", "label": "Bird", "label_ar": "طائر" },
+            { "value": "fish", "label": "Fish", "label_ar": "سمكة" },
+            { "value": "rabbit", "label": "Rabbit", "label_ar": "أرنب" },
+            { "value": "paw", "label": "Paw / Small Pets", "label_ar": "كف / حيوانات صغيرة" }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "badge_bg",
+          "label": "Icon Badge Background",
+          "label_ar": "لون دائرة الأيقونة",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "title_ar",
+          "label": "Title (Arabic)",
+          "label_ar": "العنوان بالعربية",
+          "default": "القطط"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title (English)",
+          "label_ar": "العنوان بالإنجليزية",
+          "default": "Cats"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "url",
+          "label": "Category Link",
+          "label_ar": "رابط التصنيف",
+          "default": "/collections/all"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Call to Action Button",
+      "content_ar": "الزر التفاعلي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "استكشف جميع الفئات",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Explore All Pets",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_url",
+      "label": "Button Link",
+      "label_ar": "رابط الزر",
+      "default": "/collections/all",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg_color",
+      "label": "Button Hover Background Color",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text_color",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_icon_bg_color",
+      "label": "Button Hover Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر عند التمرير",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "cta_icon_type",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_cta == true }}",
+      "options": [
+        { "value": "paw", "label": "Built-in Fluffy Paw (SVG)", "label_ar": "زخرفة فلافي (كف SVG)" },
+        { "value": "fa", "label": "Font Awesome Class", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Icon Image", "label_ar": "صورة أيقونية مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta_icon_class",
+      "label": "Font Awesome Icon Class",
+      "label_ar": "كلاس أيقونة Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.cta_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "cta_icon_image",
+      "label": "Button Icon Image",
+      "label_ar": "صورة أيقونة الزر",
+      "visible_if": "{{ section.settings.cta_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG مخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.cta_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Top Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 32,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Bottom Section Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Section Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F9F9FA",
+    "section_bg_video": "",
+    "surface_bg_type": "color",
+    "surface_bg_color": "#F1F8FE",
+    "surface_bg_video": "",
+    "section_width": "container",
+    "show_decorations": true,
+    "show_paw_divider": true,
+    "divider_line_color": "#FED102",
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "divider_icon_color": "#FED102",
+    "heading_ar": "**أصدقاؤنا** الذين نرعاهم",
+    "heading": "**Pets** We Care For",
+    "title_color": "#090A0C",
+    "highlight_color": "#EBBF02",
+    "show_subtitle": true,
+    "subtitle_ar": "رعاية مخصصة، تغذية متوازنة، ومستلزمات مرحة تناسب كل نوع من الحيوانات الأليفة.",
+    "subtitle": "Dedicated care, wholesome food, and playful essentials tailored for every kind of companion.",
+    "subtitle_color": "#43464C",
+    "show_curve_line": true,
+    "curve_line_color": "#FED102",
+    "data_source": "manual",
+    "category_ids": [],
+    "card_bg_color": "#FFFFFF",
+    "card_title_color": "#090A0C",
+    "badge_bg_color": "#FED102",
+    "badge_icon_color": "#090A0C",
+    "pets": [
+      { "icon": "cat", "icon_class": "fa-solid fa-cat", "title_ar": "القطط", "title": "Cats", "url": "/collections/cats", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon": "dog", "icon_class": "fa-solid fa-dog", "title_ar": "الكلاب", "title": "Dogs", "url": "/collections/dogs", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon": "bird", "icon_class": "fa-solid fa-dove", "title_ar": "الطيور", "title": "Birds", "url": "/collections/birds", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon": "rabbit", "icon_class": "fa-solid fa-carrot", "title_ar": "الأرانب", "title": "Rabbits", "url": "/collections/rabbits", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon": "paw", "icon_class": "fa-solid fa-paw", "title_ar": "حيوانات صغيرة", "title": "Small Pets", "url": "/collections/small-pets", "card_bg": "#FFFFFF", "badge_bg": "#FED102" }
+    ],
+    "show_cta": true,
+    "cta_text_ar": "استكشف جميع الفئات",
+    "cta_text": "Explore All Pets",
+    "cta_url": "/collections/all",
+    "cta_bg_color": "#FED102",
+    "cta_text_color": "#090A0C",
+    "cta_icon_bg_color": "#FFFFFF",
+    "cta_hover_bg_color": "#052846",
+    "cta_hover_text_color": "#FFFFFF",
+    "cta_hover_icon_bg_color": "#FED102",
+    "cta_icon_type": "paw",
+    "cta_icon_class": "fa-solid fa-paw",
+    "cta_icon_svg": "",
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 32,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

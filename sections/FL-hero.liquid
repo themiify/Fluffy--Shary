@@ -306,16 +306,12 @@
                       {% assign av_url = rec.image | image_url %}
                     {% endif %}
                   {% endif %}
-                  {% assign av_alt = rec.alt | default: '' %}
-                  {% if shop.locale == 'ar' %}
-                    {% assign av_alt = rec.alt_ar | default: rec.alt | default: '' %}
-                  {% endif %}
                   {% assign av_bg = av_default_bgs[fallback_idx] %}
                   {% if use_custom_colors and rec.bg_color != blank %}
                     {% assign av_bg = rec.bg_color %}
                   {% endif %}
                   <span class="fl-hero-avatar" style="background-color: {{ av_bg }};">
-                    <img src="{{ av_url }}" alt="{{ av_alt }}" loading="lazy">
+                    <img src="{{ av_url }}" alt="{{ rec_label }}" loading="lazy">
                   </span>
                 {% endfor %}
               {% else %}
@@ -334,38 +330,18 @@
         {% endif %}
 
         {% if show_cta and cta_label != blank %}
-          <a
-            href="{{ section.settings.cta_url | default: '/contact-us' }}"
-            class="fl-hero-cta-btn"
-            data-fl-hero-action="cta"
-          >
-            <span class="fl-hero-cta-icon" aria-hidden="true">
-              {% assign cta_icon_type = section.settings.cta_icon_type | default: 'paw' %}
-              {% if cta_icon_type == 'image' and section.settings.cta_icon_image != blank %}
-                {% assign cta_icon_raw = section.settings.cta_icon_image %}
-                {% assign cta_icon_url = cta_icon_raw %}
-                {% if cta_icon_raw.url != blank %}
-                  {% assign cta_icon_url = cta_icon_raw.url %}
-                {% elsif cta_icon_raw.src != blank %}
-                  {% assign cta_icon_url = cta_icon_raw.src %}
-                {% else %}
-                  {% assign cta_icon_url = cta_icon_raw | image_url %}
-                {% endif %}
-                <img src="{{ cta_icon_url }}" alt="" loading="lazy">
-              {% elsif cta_icon_type == 'custom_svg' and section.settings.cta_icon_svg != blank %}
-                {{ section.settings.cta_icon_svg }}
-              {% else %}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
-                  <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
-                  <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
-                  <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
-                  <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
-                </svg>
-              {% endif %}
-            </span>
-            <span class="fl-hero-cta-label">{{ cta_label }}</span>
-          </a>
+          {% render 'fl-cta-button',
+            label: cta_label,
+            url: section.settings.cta_url | default: '/contact-us',
+            class_name: 'fl-hero-cta-btn',
+            icon_class_name: 'fl-hero-cta-icon',
+            label_class_name: 'fl-hero-cta-label',
+            icon_type: section.settings.cta_icon_type,
+            icon_class: section.settings.cta_icon_class,
+            icon_image: section.settings.cta_icon_image,
+            icon_svg: section.settings.cta_icon_svg,
+            data_action: 'cta'
+          %}
         {% endif %}
       </div>
 
@@ -716,9 +692,13 @@
   }
 
   #fl-hero-{{ section_id }} .fl-hero-cta-icon svg,
-  #fl-hero-{{ section_id }} .fl-hero-cta-icon img {
+  #fl-hero-{{ section_id }} .fl-hero-cta-icon img,
+  #fl-hero-{{ section_id }} .fl-hero-cta-icon i {
     width: 16px;
     height: 16px;
+    font-size: 15px;
+    line-height: 16px;
+    text-align: center;
     object-fit: contain;
     display: block;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -730,12 +710,14 @@
   }
 
   #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover .fl-hero-cta-icon svg,
-  #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover .fl-hero-cta-icon img {
+  #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover .fl-hero-cta-icon img,
+  #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover .fl-hero-cta-icon i {
     transform: scale(1.32) rotate(18deg);
   }
 
   #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn:hover .fl-hero-cta-icon svg,
-  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn:hover .fl-hero-cta-icon img {
+  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn:hover .fl-hero-cta-icon img,
+  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn:hover .fl-hero-cta-icon i {
     transform: scale(1.32) rotate(-18deg);
   }
 
@@ -1506,38 +1488,12 @@
           "label_ar": "لون خلفية الصورة",
           "default": "#FED102",
           "visible_if": "{{ section.settings.use_custom_colors == true }}"
-        },
-        {
-          "type": "text",
-          "id": "alt_ar",
-          "label": "Alt Text (Arabic)",
-          "label_ar": "النص البديل بالعربية",
-          "default": "عميل موصٍ"
-        },
-        {
-          "type": "text",
-          "id": "alt",
-          "label": "Alt Text (English)",
-          "label_ar": "النص البديل بالإنجليزية",
-          "default": "Recommender"
         }
       ],
       "default": [
-        {
-          "bg_color": "#FFF2C5",
-          "alt_ar": "موصٍ 1",
-          "alt": "Recommender 1"
-        },
-        {
-          "bg_color": "#052846",
-          "alt_ar": "موصٍ 2",
-          "alt": "Recommender 2"
-        },
-        {
-          "bg_color": "#FED102",
-          "alt_ar": "موصٍ 3",
-          "alt": "Recommender 3"
-        }
+        { "bg_color": "#FFF2C5" },
+        { "bg_color": "#052846" },
+        { "bg_color": "#FED102" }
       ]
     },
     {
@@ -1672,6 +1628,11 @@
           "label_ar": "زخرفة فلافي (كف SVG)"
         },
         {
+          "value": "fa",
+          "label": "Font Awesome Class",
+          "label_ar": "أيقونة Font Awesome"
+        },
+        {
           "value": "image",
           "label": "Custom Icon Image",
           "label_ar": "صورة أيقونية مخصصة"
@@ -1682,6 +1643,14 @@
           "label_ar": "كود SVG مخصص"
         }
       ]
+    },
+    {
+      "type": "text",
+      "id": "cta_icon_class",
+      "label": "Font Awesome Icon Class",
+      "label_ar": "كلاس أيقونة Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.cta_icon_type == 'fa' }}"
     },
     {
       "type": "image",
@@ -2015,21 +1984,9 @@
     "stat_label": "Recommended by",
     "stats_text_color": "#052846",
     "recommenders": [
-      {
-        "bg_color": "#FFF2C5",
-        "alt_ar": "موصٍ 1",
-        "alt": "Recommender 1"
-      },
-      {
-        "bg_color": "#052846",
-        "alt_ar": "موصٍ 2",
-        "alt": "Recommender 2"
-      },
-      {
-        "bg_color": "#FED102",
-        "alt_ar": "موصٍ 3",
-        "alt": "Recommender 3"
-      }
+      { "bg_color": "#FFF2C5" },
+      { "bg_color": "#052846" },
+      { "bg_color": "#FED102" }
     ],
     "show_description": true,
     "description_ar": "سواء مسافر أو مشغول، Fluffy بتوصلك بأفضل جليسات ومقدمي خدمات رعاية الحيوانات الأليفة، عشان تضمن لحيوانك وقت مليان حب واهتمام وأمان.",
@@ -2047,6 +2004,7 @@
     "cta_hover_icon_bg_color": "#FED102",
     "cta_hover_icon_color": "#090A0C",
     "cta_icon_type": "paw",
+    "cta_icon_class": "fa-solid fa-paw",
     "cta_icon_svg": "",
     "show_chip_bar": true,
     "show_chip_paws": true,

@@ -85,9 +85,15 @@
 
 {% assign manual_members = section.settings.members %}
 {% assign picked_members = section.settings.team_ids %}
+{% assign global_team = service_catalog.team %}
 {% assign use_picked = false %}
-{% if data_source == 'team_picker' and picked_members != blank and picked_members.size > 0 %}
-  {% assign use_picked = true %}
+{% if data_source == 'team_picker' %}
+  {% if picked_members != blank and picked_members.size > 0 %}
+    {% assign use_picked = true %}
+  {% elsif global_team != blank and global_team.size > 0 %}
+    {% assign use_picked = true %}
+    {% assign picked_members = global_team %}
+  {% endif %}
 {% endif %}
 
 {% assign default_members_list = manual_members %}
@@ -191,9 +197,27 @@
           <div class="fl-team__selector-list">
             {% for member in default_members_list %}
               {% if use_picked %}
-                {% assign m_name = member.name | default: '' %}
-                {% assign m_role = member.role | default: member.title | default: '' %}
-                {% assign m_img_url = member.image | default: member.avatar | default: '' %}
+                {% assign member_obj = blank %}
+                {% if member.name != blank %}
+                  {% assign member_obj = member %}
+                {% elsif global_team != blank and global_team.size > 0 %}
+                  {% assign member_ref_str = member | append: '' %}
+                  {% for gm in global_team %}
+                    {% assign gm_id_str = gm.id | append: '' %}
+                    {% if gm_id_str == member_ref_str %}
+                      {% assign member_obj = gm %}
+                      {% break %}
+                    {% endif %}
+                  {% endfor %}
+                {% endif %}
+                {% assign m_name = member_obj.name | default: '' %}
+                {% assign m_role = member_obj.title | default: member_obj.role | default: '' %}
+                {% assign m_img_url = member_obj.image | default: member_obj.avatar | default: '' %}
+                {% if m_img_url.url != blank %}
+                  {% assign m_img_url = m_img_url.url %}
+                {% elsif m_img_url.src != blank %}
+                  {% assign m_img_url = m_img_url.src %}
+                {% endif %}
               {% else %}
                 {% assign m_name = member.name %}
                 {% if shop.locale == 'ar' and member.name_ar != blank %}
@@ -224,7 +248,7 @@
               >
                 <span class="fl-team__selector-avatar">
                   {% if m_img_url != blank %}
-                    <img src="{{ m_img_url }}" alt="{{ m_name }}" loading="lazy">
+                    <img src="{{ m_img_url }}" alt="{{ m_name }}" width="76" height="76" loading="lazy">
                   {% else %}
                     <span class="fl-team__avatar-fallback" aria-hidden="true">{{ m_name | slice: 0, 1 }}</span>
                   {% endif %}
@@ -244,16 +268,35 @@
         <div class="fl-team__panels">
           {% for member in default_members_list %}
             {% if use_picked %}
-              {% assign m_name = member.name | default: '' %}
-              {% assign m_role = member.role | default: member.title | default: '' %}
-              {% assign m_bio = member.bio | default: member.excerpt | default: member.description | default: '' %}
-              {% assign m_img_url = member.image | default: member.avatar | default: '' %}
-              {% assign m_url = member.url | default: '/team' %}
+              {% assign member_obj = blank %}
+              {% if member.name != blank %}
+                {% assign member_obj = member %}
+              {% elsif global_team != blank and global_team.size > 0 %}
+                {% assign member_ref_str = member | append: '' %}
+                {% for gm in global_team %}
+                  {% assign gm_id_str = gm.id | append: '' %}
+                  {% if gm_id_str == member_ref_str %}
+                    {% assign member_obj = gm %}
+                    {% break %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+              {% assign m_name = member_obj.name | default: '' %}
+              {% assign m_role = member_obj.title | default: member_obj.role | default: '' %}
+              {% assign m_bio = member_obj.bio_text | default: member_obj.bio | default: member_obj.excerpt | default: member_obj.description | default: '' %}
+              {% assign m_img_url = member_obj.image | default: member_obj.avatar | default: '' %}
+              {% if m_img_url.url != blank %}
+                {% assign m_img_url = m_img_url.url %}
+              {% elsif m_img_url.src != blank %}
+                {% assign m_img_url = m_img_url.src %}
+              {% endif %}
+              {% assign m_url = member_obj.url | default: '/team' %}
               {% assign m_btn = primary_btn_text %}
-              {% assign m_ig = member.instagram | default: '' %}
-              {% assign m_tw = member.twitter | default: '' %}
-              {% assign m_fb = member.facebook | default: '' %}
-              {% assign m_li = member.linkedin | default: '' %}
+              {% assign m_ig = member_obj.instagram | default: member_obj.social_links.instagram | default: '' %}
+              {% assign m_tw = member_obj.twitter | default: member_obj.social_links.twitter | default: member_obj.social_links.x | default: '' %}
+              {% assign m_fb = member_obj.facebook | default: member_obj.social_links.facebook | default: '' %}
+              {% assign m_li = member_obj.linkedin | default: member_obj.social_links.linkedin | default: '' %}
+              {% assign m_yt = member_obj.youtube | default: member_obj.social_links.youtube | default: '' %}
             {% else %}
               {% assign m_name = member.name %}
               {% if shop.locale == 'ar' and member.name_ar != blank %}
@@ -287,6 +330,7 @@
               {% assign m_tw = member.twitter | default: '' %}
               {% assign m_fb = member.facebook | default: '' %}
               {% assign m_li = member.linkedin | default: '' %}
+              {% assign m_yt = '' %}
             {% endif %}
 
             <article
@@ -297,7 +341,7 @@
             >
               <div class="fl-team__card-media">
                 {% if m_img_url != blank %}
-                  <img src="{{ m_img_url }}" alt="{{ m_name }}" loading="lazy">
+                  <img src="{{ m_img_url }}" alt="{{ m_name }}" width="360" height="420" loading="lazy">
                 {% else %}
                   <div class="fl-team__card-placeholder" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -337,38 +381,47 @@
                   </a>
 
                   {% if show_socials %}
-                    <div class="fl-team__socials">
-                      {% if m_ig != blank %}
-                        <a href="{{ m_ig }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="fl-team__social-link">
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="18" height="18" rx="5"/>
-                            <circle cx="12" cy="12" r="4"/>
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                          </svg>
-                        </a>
-                      {% endif %}
-                      {% if m_tw != blank %}
-                        <a href="{{ m_tw }}" target="_blank" rel="noopener noreferrer" aria-label="X" class="fl-team__social-link">
-                          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
-                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                          </svg>
-                        </a>
-                      {% endif %}
-                      {% if m_li != blank %}
-                        <a href="{{ m_li }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="fl-team__social-link">
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                            <path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-3.16-1.69-4.63-3.94-4.63-1.82 0-2.63 1-3.09 1.7V8.5H10.04c.04.96 0 11 0 11h3.37v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.35 1.87-1.35 1.32 0 1.85 1.01 1.85 2.48V19.5h3.37v-6.48h-.18z"/>
-                          </svg>
-                        </a>
-                      {% endif %}
-                      {% if m_fb != blank %}
-                        <a href="{{ m_fb }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="fl-team__social-link">
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                            <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
-                          </svg>
-                        </a>
-                      {% endif %}
-                    </div>
+                    {% if m_ig != blank or m_tw != blank or m_li != blank or m_fb != blank or m_yt != blank %}
+                      <div class="fl-team__socials">
+                        {% if m_ig != blank %}
+                          <a href="{{ m_ig }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="fl-team__social-link">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="3" y="3" width="18" height="18" rx="5"/>
+                              <circle cx="12" cy="12" r="4"/>
+                              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                          </a>
+                        {% endif %}
+                        {% if m_tw != blank %}
+                          <a href="{{ m_tw }}" target="_blank" rel="noopener noreferrer" aria-label="X" class="fl-team__social-link">
+                            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                          </a>
+                        {% endif %}
+                        {% if m_yt != blank %}
+                          <a href="{{ m_yt }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="fl-team__social-link">
+                            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+                              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                          </a>
+                        {% endif %}
+                        {% if m_li != blank %}
+                          <a href="{{ m_li }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="fl-team__social-link">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                              <path d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.02c0-3.16-1.69-4.63-3.94-4.63-1.82 0-2.63 1-3.09 1.7V8.5H10.04c.04.96 0 11 0 11h3.37v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.35 1.87-1.35 1.32 0 1.85 1.01 1.85 2.48V19.5h3.37v-6.48h-.18z"/>
+                            </svg>
+                          </a>
+                        {% endif %}
+                        {% if m_fb != blank %}
+                          <a href="{{ m_fb }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="fl-team__social-link">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                              <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                            </svg>
+                          </a>
+                        {% endif %}
+                      </div>
+                    {% endif %}
                   {% endif %}
                 </div>
               </div>
@@ -516,7 +569,7 @@
 
   #fl-team-{{ section_id }} .fl-team__header-cta--mobile {
     display: block;
-    margin-top: 20px;
+    margin-top: 24px;
   }
 
   #fl-team-{{ section_id }} .fl-team__secondary-btn {
@@ -547,7 +600,7 @@
   #fl-team-{{ section_id }} .fl-team__stage {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
   }
 
   #fl-team-{{ section_id }} .fl-team__panels {
@@ -840,7 +893,7 @@
       align-items: flex-end;
       justify-content: space-between;
       text-align: start;
-      margin-bottom: 44px;
+      margin-bottom: 58px;
     }
 
     #fl-team-{{ section_id }} .fl-team__header-text {
@@ -889,7 +942,7 @@
     #fl-team-{{ section_id }} .fl-team__selector {
       order: 1;
       display: flex;
-      gap: 16px;
+      gap: 18px;
       align-items: stretch;
     }
 
@@ -915,8 +968,9 @@
 
     #fl-team-{{ section_id }} .fl-team__selector-list {
       flex: 1 1 auto;
-      gap: 18px;
-      justify-content: space-between;
+      gap: 22px;
+      padding-block: 4px;
+      justify-content: flex-start;
     }
 
     #fl-team-{{ section_id }} .fl-team__selector-item {
@@ -924,9 +978,18 @@
       box-shadow: none;
       border: 0;
       border-radius: 16px;
-      padding: 6px 4px;
-      min-height: 82px;
+      padding: 4px 0;
+      min-height: 76px;
       gap: 14px;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-item:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    #fl-team-{{ section_id }} .fl-team__selector-item:focus-visible {
+      outline: 2px solid var(--fl-tm-accent);
+      outline-offset: 2px;
     }
 
     #fl-team-{{ section_id }} .fl-team__selector-avatar {
@@ -959,26 +1022,29 @@
       align-items: stretch;
       border-radius: 40px;
       padding: 20px;
-      min-height: 460px;
+      height: 460px;
       gap: 36px;
     }
 
     #fl-team-{{ section_id }} .fl-team__card-media {
       width: 360px;
-      height: auto;
-      min-height: 420px;
+      height: 420px;
       border-radius: 28px;
     }
 
     #fl-team-{{ section_id }} .fl-team__card-body {
       flex: 1 1 auto;
       justify-content: center;
-      padding: 16px 16px 16px 28px;
-      gap: 20px;
+      padding-block: 12px;
+      padding-inline: 0 24px;
+      gap: 18px;
+      min-height: 0;
+      overflow: hidden;
     }
 
     #fl-team-{{ section_id }}[dir="ltr"] .fl-team__card-body {
-      padding: 16px 28px 16px 16px;
+      padding-block: 12px;
+      padding-inline: 0 24px;
     }
 
     #fl-team-{{ section_id }} .fl-team__card-name {
@@ -994,6 +1060,10 @@
       font-size: 16px;
       line-height: 1.7;
       max-width: 456px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     #fl-team-{{ section_id }} .fl-team__card-actions {
@@ -1021,13 +1091,13 @@
     var indicator = root.querySelector('[data-fl-team-indicator]');
 
     function moveIndicator(tab) {
-      if (!indicator || !tab) return;
-      var listWrap = tab.parentElement;
-      if (!listWrap) return;
-      var top = tab.offsetTop;
-      var h = tab.offsetHeight || 88;
+      if (!indicator || !tab || !indicator.parentElement) return;
+      var railRect = indicator.parentElement.getBoundingClientRect();
+      var tabRect = tab.getBoundingClientRect();
+      if (!tabRect.height) return;
+      var top = Math.max(0, tabRect.top - railRect.top);
       indicator.style.transform = 'translateY(' + top + 'px)';
-      indicator.style.height = h + 'px';
+      indicator.style.height = tabRect.height + 'px';
     }
 
     function activate(idx) {
@@ -1267,7 +1337,7 @@
       "visible_if": "{{ section.settings.show_secondary_btn == true }}"
     },
     {
-      "type": "url",
+      "type": "link",
       "id": "secondary_btn_url",
       "label": "Header Button Link",
       "label_ar": "رابط زر عرض الفريق",
@@ -1561,35 +1631,35 @@
           "default": "Book Now"
         },
         {
-          "type": "url",
+          "type": "link",
           "id": "cta_url",
           "label": "Button Link",
           "label_ar": "رابط الزر",
           "default": "/contact-us"
         },
         {
-          "type": "url",
+          "type": "text",
           "id": "instagram",
           "label": "Instagram URL",
           "label_ar": "رابط إنستغرام",
           "default": ""
         },
         {
-          "type": "url",
+          "type": "text",
           "id": "twitter",
           "label": "X (Twitter) URL",
           "label_ar": "رابط إكس (تويتر)",
           "default": ""
         },
         {
-          "type": "url",
+          "type": "text",
           "id": "linkedin",
           "label": "LinkedIn URL",
           "label_ar": "رابط لينكدإن",
           "default": ""
         },
         {
-          "type": "url",
+          "type": "text",
           "id": "facebook",
           "label": "Facebook URL",
           "label_ar": "رابط فيسبوك",

@@ -16,7 +16,7 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
     <!-- Fonts (dynamic from theme settings) -->
-    {% assign selected_font = theme.body_font | default: 'Cairo' %}
+    {% assign selected_font = theme.body_font | default: 'Marhey' %}
     {% assign font_param = selected_font | replace: ' ', '+' %}
     {% case selected_font %}
       {% when 'Cairo' or 'Tajawal' or 'Alexandria' or 'Rubik' or 'Mada' or 'Inter' or 'Outfit' or 'Poppins' %}
@@ -36,7 +36,7 @@
     <!-- Async & Deferred Vendor Assets -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
     <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js" defer></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <!-- Custom CSS from tenant -->
     {% if custom_css %}

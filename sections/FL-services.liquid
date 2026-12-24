@@ -67,9 +67,10 @@
   {% endif %}
 {% endif %}
 
-{% assign banner_alt = section.settings.banner_alt | default: 'Fluffy pet care services' %}
 {% if shop.locale == 'ar' %}
-  {% assign banner_alt = section.settings.banner_alt_ar | default: 'خدمات رعاية الحيوانات الأليفة من فلافي' %}
+  {% assign banner_alt = section.settings.heading_ar | default: 'خدماتنا' %}
+{% else %}
+  {% assign banner_alt = section.settings.heading | default: 'Our Services' %}
 {% endif %}
 
 {% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
@@ -321,7 +322,7 @@
 
 <style>
   #fl-services-{{ section_id }} {
-    --fl-svc-banner-bg: {% if use_custom_colors %}{{ section.settings.banner_bg_color | default: '#66B5F8' }}{% else %}color-mix(in srgb, var(--color-discrimination, #0E4674) 48%, #9DD0FB){% endif %};
+    --fl-svc-banner-bg: {% if use_custom_colors %}{{ section.settings.banner_bg_color | default: '#66B5F8' }}{% else %}#66B5F8{% endif %};
     --fl-svc-banner-title-desktop: {% if use_custom_colors %}{{ section.settings.title_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-svc-banner-title-mobile: {% if use_custom_colors %}{{ section.settings.title_color_mobile | default: '#F9F9FA' }}{% else %}#F9F9FA{% endif %};
     --fl-svc-tag-bg: {% if use_custom_colors %}{{ section.settings.tag_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
@@ -585,22 +586,22 @@
       min-height: 588px;
       justify-content: space-between;
       align-items: stretch;
-      overflow: visible;
+      overflow: hidden;
       gap: 0;
     }
 
     #fl-services-{{ section_id }} .fl-services__banner-top {
       position: relative;
-      height: 264px;
+      height: 270px;
       justify-content: center;
-      padding: 36px 24px 12px;
+      padding: 44px 24px 12px;
     }
 
     #fl-services-{{ section_id }} .fl-services__banner-title {
       color: var(--fl-svc-banner-title-desktop);
-      font-size: clamp(44px, 4.2vw, 60px);
+      font-size: clamp(54px, 5vw, 76px);
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.08;
       position: relative;
       z-index: 2;
     }
@@ -635,35 +636,41 @@
     }
 
     #fl-services-{{ section_id }} .fl-services__tag--1 {
-      top: 18px;
-      left: 48px;
-      transform: rotate(22deg);
+      top: 22px;
+      left: 36px;
+      transform: rotate(-18deg);
     }
 
     #fl-services-{{ section_id }} .fl-services__tag--2 {
-      top: 22px;
-      right: 52px;
-      transform: rotate(13deg);
-    }
-
-    #fl-services-{{ section_id }} .fl-services__tag--3 {
-      bottom: 34px;
-      left: 96px;
-      transform: rotate(-8deg);
-    }
-
-    #fl-services-{{ section_id }} .fl-services__tag--4 {
-      bottom: 42px;
-      right: 26px;
+      top: 24px;
+      right: 40px;
       transform: rotate(10deg);
     }
 
+    #fl-services-{{ section_id }} .fl-services__tag--3 {
+      bottom: 22px;
+      left: 88px;
+      transform: rotate(-12deg);
+    }
+
+    #fl-services-{{ section_id }} .fl-services__tag--4 {
+      bottom: 20px;
+      right: 26px;
+      transform: rotate(12deg);
+    }
+
     #fl-services-{{ section_id }} .fl-services__banner-media {
-      width: calc(100% + 28px);
-      margin-inline: -14px;
-      height: 324px;
-      border-radius: 28px;
-      box-shadow: 0 18px 36px rgba(5, 40, 70, 0.12);
+      width: 100%;
+      margin-inline: 0;
+      height: 318px;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__banner-img {
+      object-fit: contain;
+      object-position: bottom center;
     }
 
     /* Desktop stacked rows with dividers */
@@ -745,6 +752,10 @@
       font-weight: 700;
       box-shadow: 0 8px 20px rgba(254, 209, 2, 0.25);
       transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__item-btn-arrow {
+      display: none;
     }
 
     #fl-services-{{ section_id }} .fl-services__item-btn:hover {
@@ -945,22 +956,6 @@
       "id": "banner_image",
       "label": "Banner Image",
       "label_ar": "صورة البطاقة المميزة",
-      "visible_if": "{{ section.settings.show_banner_image == true }}"
-    },
-    {
-      "type": "text",
-      "id": "banner_alt_ar",
-      "label": "Banner Image Alt (Arabic)",
-      "label_ar": "النص البديل للصورة بالعربية",
-      "default": "خدمات رعاية الحيوانات الأليفة من فلافي",
-      "visible_if": "{{ section.settings.show_banner_image == true }}"
-    },
-    {
-      "type": "text",
-      "id": "banner_alt",
-      "label": "Banner Image Alt (English)",
-      "label_ar": "النص البديل للصورة بالإنجليزية",
-      "default": "Fluffy pet care services",
       "visible_if": "{{ section.settings.show_banner_image == true }}"
     },
     {
@@ -1365,8 +1360,6 @@
     "title_color": "#FED102",
     "title_color_mobile": "#F9F9FA",
     "show_banner_image": true,
-    "banner_alt_ar": "خدمات رعاية الحيوانات الأليفة من فلافي",
-    "banner_alt": "Fluffy pet care services",
     "show_tags": true,
     "tag_bg_color": "#FFFFFF",
     "tag_text_color": "#052846",

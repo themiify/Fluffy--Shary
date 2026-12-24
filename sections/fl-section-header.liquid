@@ -1,0 +1,207 @@
+{% comment %}
+  Shared Fluffy Section Header Partial (Divider + Icon + Heading + Optional Subtitle + Optional Curved Arc)
+  Params:
+    - class_name: string (optional extra wrapper class)
+    - show_divider: boolean (default: true)
+    - divider_icon_type: 'paw' | 'fa' | 'image' | 'custom_svg' (default: 'paw')
+    - divider_icon_class: string (Font Awesome class when divider_icon_type == 'fa')
+    - divider_icon_image: image object/string (when divider_icon_type == 'image')
+    - divider_icon_svg: string (custom SVG markup when divider_icon_type == 'custom_svg')
+    - heading: string (supports **highlight** syntax)
+    - show_subtitle: boolean (default: false)
+    - subtitle: string (optional description text)
+    - show_curve_line: boolean (default: false)
+{% endcomment %}
+
+{% assign hdr_show_divider = true %}
+{% if show_divider == false %}
+  {% assign hdr_show_divider = false %}
+{% endif %}
+
+{% assign hdr_show_subtitle = false %}
+{% if show_subtitle == true %}
+  {% assign hdr_show_subtitle = true %}
+{% endif %}
+
+{% assign hdr_show_curve = false %}
+{% if show_curve_line == true %}
+  {% assign hdr_show_curve = true %}
+{% endif %}
+
+{% assign hdr_icon_type = divider_icon_type | default: 'paw' %}
+{% assign hdr_icon_img_url = '' %}
+{% if divider_icon_image != blank %}
+  {% if divider_icon_image.url != blank %}
+    {% assign hdr_icon_img_url = divider_icon_image.url %}
+  {% elsif divider_icon_image.src != blank %}
+    {% assign hdr_icon_img_url = divider_icon_image.src %}
+  {% else %}
+    {% assign hdr_icon_img_url = divider_icon_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign hdr_cls = 'fl-sec-hdr' %}
+{% if class_name != blank %}
+  {% assign hdr_cls = 'fl-sec-hdr ' | append: class_name %}
+{% endif %}
+
+<div class="{{ hdr_cls }}">
+  {% if hdr_show_divider %}
+    <div class="fl-sec-hdr__divider" aria-hidden="true">
+      <span class="fl-sec-hdr__divider-line"></span>
+      <span class="fl-sec-hdr__divider-icon">
+        {% if hdr_icon_type == 'fa' and divider_icon_class != blank %}
+          <i class="{{ divider_icon_class }}" aria-hidden="true"></i>
+        {% elsif hdr_icon_type == 'image' and hdr_icon_img_url != blank %}
+          <img src="{{ hdr_icon_img_url }}" alt="" loading="lazy">
+        {% elsif hdr_icon_type == 'custom_svg' and divider_icon_svg != blank %}
+          {{ divider_icon_svg }}
+        {% else %}
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+            <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+            <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+            <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+            <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+          </svg>
+        {% endif %}
+      </span>
+      <span class="fl-sec-hdr__divider-line"></span>
+    </div>
+  {% endif %}
+
+  {% if heading != blank %}
+    <h2 class="fl-sec-hdr__heading">
+      {% assign hdr_parts = heading | split: '**' %}
+      {% for part in hdr_parts %}
+        {% assign hdr_mod = forloop.index | modulo: 2 %}
+        {% if hdr_mod == 0 %}
+          <span class="fl-sec-hdr__highlight">{{ part }}</span>
+        {% else %}
+          {{ part }}
+        {% endif %}
+      {% endfor %}
+    </h2>
+  {% endif %}
+
+  {% if hdr_show_subtitle and subtitle != blank %}
+    <p class="fl-sec-hdr__subtitle">{{ subtitle }}</p>
+  {% endif %}
+
+  {% if hdr_show_curve %}
+    <span class="fl-sec-hdr__curve" aria-hidden="true">
+      <svg viewBox="0 0 180 14" width="180" height="14" fill="none">
+        <path d="M4 11C56 3 124 3 176 11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+  {% endif %}
+</div>
+
+<style>
+  .fl-sec-hdr {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .fl-sec-hdr__divider {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .fl-sec-hdr__divider-line {
+    width: 70px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: var(--fl-hdr-divider-line, var(--color-primary, #FED102));
+  }
+
+  .fl-sec-hdr__divider-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-hdr-divider-icon, var(--color-primary, #FED102));
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .fl-sec-hdr__divider-icon svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  .fl-sec-hdr__divider-icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fl-sec-hdr__heading {
+    margin: 0;
+    font-family: var(--font-heading, var(--font-body, 'Tajawal', sans-serif));
+    font-size: clamp(28px, 7.6vw, 40px);
+    font-weight: 800;
+    line-height: 1.24;
+    color: var(--fl-hdr-title, var(--color-secondary, #052846));
+  }
+
+  .fl-sec-hdr__highlight {
+    color: var(--fl-hdr-highlight, var(--color-primary, #FED102));
+  }
+
+  .fl-sec-hdr__subtitle {
+    margin: 0;
+    max-width: 540px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--fl-hdr-subtitle, var(--text-color-secondary, #43464C));
+  }
+
+  .fl-sec-hdr__curve {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-hdr-curve, var(--color-primary, #FED102));
+    margin-top: -2px;
+  }
+
+  .fl-sec-hdr__curve svg {
+    width: 162px;
+    height: 12px;
+    display: block;
+  }
+
+  @media (min-width: 960px) {
+    .fl-sec-hdr {
+      margin-bottom: 40px;
+    }
+
+    .fl-sec-hdr__divider-line {
+      width: 120px;
+    }
+
+    .fl-sec-hdr__heading {
+      font-size: clamp(38px, 3.6vw, 52px);
+      line-height: 1.18;
+    }
+
+    .fl-sec-hdr__subtitle {
+      font-size: 16px;
+    }
+
+    .fl-sec-hdr__curve svg {
+      width: 180px;
+      height: 14px;
+    }
+  }
+</style>

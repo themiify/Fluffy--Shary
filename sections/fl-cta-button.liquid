@@ -1,0 +1,145 @@
+{% comment %}
+  Shared Fluffy Pill CTA Button Partial
+  Params:
+    - label: string (required)
+    - url: string (default: '#')
+    - class_name: string (extra anchor class, e.g. 'fl-hero-cta-btn')
+    - icon_class_name: string (extra icon circle span class, e.g. 'fl-hero-cta-icon')
+    - label_class_name: string (optional label span class)
+    - icon_type: 'paw' | 'fa' | 'image' | 'custom_svg' (default: 'paw')
+    - icon_class: string (Font Awesome class when icon_type == 'fa')
+    - icon_image: image object/string (when icon_type == 'image')
+    - icon_svg: string (custom SVG markup when icon_type == 'custom_svg')
+    - data_action: string (optional data-fl-hero-action value)
+{% endcomment %}
+{% assign btn_label = label | default: '' %}
+{% if btn_label != blank %}
+  {% assign btn_url = url | default: '#' %}
+  {% assign btn_cls = 'fl-cta-btn' %}
+  {% if class_name != blank %}
+    {% assign btn_cls = 'fl-cta-btn ' | append: class_name %}
+  {% endif %}
+  {% assign icon_wrap_cls = 'fl-cta-btn__icon' %}
+  {% if icon_class_name != blank %}
+    {% assign icon_wrap_cls = 'fl-cta-btn__icon ' | append: icon_class_name %}
+  {% endif %}
+  {% assign resolved_type = icon_type | default: 'paw' %}
+
+  {% assign resolved_img = '' %}
+  {% if icon_image != blank %}
+    {% if icon_image.url != blank %}
+      {% assign resolved_img = icon_image.url %}
+    {% elsif icon_image.src != blank %}
+      {% assign resolved_img = icon_image.src %}
+    {% else %}
+      {% assign resolved_img = icon_image | image_url %}
+    {% endif %}
+  {% endif %}
+
+  <a
+    href="{{ btn_url }}"
+    class="{{ btn_cls }}"
+    {% if data_action != blank %}data-fl-hero-action="{{ data_action }}"{% endif %}
+  >
+    <span class="{{ icon_wrap_cls }}" aria-hidden="true">
+      {% if resolved_type == 'fa' and icon_class != blank %}
+        <i class="{{ icon_class }}" aria-hidden="true"></i>
+      {% elsif resolved_type == 'image' and resolved_img != blank %}
+        <img src="{{ resolved_img }}" alt="" loading="lazy">
+      {% elsif resolved_type == 'custom_svg' and icon_svg != blank %}
+        {{ icon_svg }}
+      {% else %}
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+          <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+          <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+          <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+          <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+          <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+        </svg>
+      {% endif %}
+    </span>
+    {% if label_class_name != blank %}
+      <span class="{{ label_class_name }}">{{ btn_label }}</span>
+    {% else %}
+      <span>{{ btn_label }}</span>
+    {% endif %}
+  </a>
+
+  <style>
+    .fl-cta-btn {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 196px;
+      height: 54px;
+      padding: 6px 26px 6px 10px;
+      border-radius: 40px;
+      background-color: var(--fl-btn-bg, var(--color-primary, #FED102));
+      color: var(--fl-btn-text, var(--text-color, #090A0C));
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 24px;
+      box-sizing: border-box;
+      box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
+      transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    [dir="rtl"] .fl-cta-btn {
+      padding: 6px 10px 6px 26px;
+    }
+
+    .fl-cta-btn:hover {
+      background-color: var(--fl-btn-hover-bg, var(--color-secondary, #052846));
+      color: var(--fl-btn-hover-text, #FFFFFF);
+      box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
+    }
+
+    .fl-cta-btn__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      background-color: var(--fl-btn-icon-bg, #FFFFFF);
+      color: var(--fl-btn-text, var(--text-color, #090A0C));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .fl-cta-btn__icon svg,
+    .fl-cta-btn__icon img,
+    .fl-cta-btn__icon i {
+      width: 16px;
+      height: 16px;
+      font-size: 15px;
+      line-height: 16px;
+      text-align: center;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fl-cta-btn:hover .fl-cta-btn__icon {
+      background-color: var(--fl-btn-hover-icon-bg, var(--color-primary, #FED102));
+      color: var(--fl-btn-hover-icon, var(--text-color, #090A0C));
+    }
+
+    .fl-cta-btn:hover .fl-cta-btn__icon svg,
+    .fl-cta-btn:hover .fl-cta-btn__icon img,
+    .fl-cta-btn:hover .fl-cta-btn__icon i {
+      transform: scale(1.32) rotate(18deg);
+    }
+
+    [dir="rtl"] .fl-cta-btn:hover .fl-cta-btn__icon svg,
+    [dir="rtl"] .fl-cta-btn:hover .fl-cta-btn__icon img,
+    [dir="rtl"] .fl-cta-btn:hover .fl-cta-btn__icon i {
+      transform: scale(1.32) rotate(-18deg);
+    }
+  </style>
+{% endif %}

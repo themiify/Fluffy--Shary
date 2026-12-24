@@ -1,0 +1,1708 @@
+{% assign section_id = section.id | default: 'fl-faq' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = false %}
+{% if section.settings.show_subtitle == true %}
+  {% assign show_subtitle = true %}
+{% endif %}
+
+{% assign show_curve_line = false %}
+{% if section.settings.show_curve_line == true %}
+  {% assign show_curve_line = true %}
+{% endif %}
+
+{% assign show_decorations = true %}
+{% if section.settings.show_decorations == false %}
+  {% assign show_decorations = false %}
+{% endif %}
+
+{% assign show_support_card = true %}
+{% if section.settings.show_support_card == false %}
+  {% assign show_support_card = false %}
+{% endif %}
+
+{% assign first_open = true %}
+{% if section.settings.first_open == false %}
+  {% assign first_open = false %}
+{% endif %}
+
+{% assign allow_multiple = false %}
+{% if section.settings.allow_multiple == true %}
+  {% assign allow_multiple = true %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Frequently Asked **Questions**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'الأسئلة **الشائعة**' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: '' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: '' %}
+{% endif %}
+
+{% assign support_title = section.settings.support_title | default: 'Still Have Questions?' %}
+{% if shop.locale == 'ar' %}
+  {% assign support_title = section.settings.support_title_ar | default: 'لا تزال لديك أسئلة؟' %}
+{% endif %}
+
+{% assign support_desc = section.settings.support_desc | default: 'Our friendly pet care team is happy to help you choose the best care and products for your pet.' %}
+{% if shop.locale == 'ar' %}
+  {% assign support_desc = section.settings.support_desc_ar | default: 'فريق رعاية الحيوانات لدينا سعيد بمساعدتك في اختيار الأنسب لأليفك في أي وقت.' %}
+{% endif %}
+
+{% assign show_cta = true %}
+{% if section.settings.show_cta == false %}
+  {% assign show_cta = false %}
+{% endif %}
+
+{% assign cta_text = section.settings.cta_text | default: 'Contact Us' %}
+{% if shop.locale == 'ar' %}
+  {% assign cta_text = section.settings.cta_text_ar | default: 'تواصل معنا' %}
+{% endif %}
+{% assign cta_url = section.settings.cta_url | default: '/contact-us' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign sticky_support_card = true %}
+{% if section.settings.sticky_support_card == false %}
+  {% assign sticky_support_card = false %}
+{% endif %}
+
+{% assign support_img_raw = section.settings.support_image %}
+{% assign support_img_url = '/assets/images/fl-faq-support.jpg' %}
+{% if support_img_raw != blank %}
+  {% if support_img_raw.url != blank %}
+    {% assign support_img_url = support_img_raw.url %}
+  {% elsif support_img_raw.src != blank %}
+    {% assign support_img_url = support_img_raw.src %}
+  {% else %}
+    {% assign support_img_url = support_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign support_alt = support_title | default: 'Fluffy pet care support' %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 56 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 32 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 40 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign has_custom_bg = false %}
+{% if bg_type == 'color' or bg_type == 'image' or bg_type == 'video' %}
+  {% assign has_custom_bg = true %}
+{% endif %}
+
+{% assign faq_items = section.settings.faqs %}
+
+<section
+  id="fl-faq-{{ section_id }}"
+  class="fl-faq{% if has_custom_bg %} fl-faq--has-bg{% endif %}{% if sec_width == 'full_width' %} fl-faq--full{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-allow-multiple="{% if allow_multiple %}true{% else %}false{% endif %}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  {% if bg_type == 'color' and section.settings.section_bg != blank %}
+    style="background-color: {{ section.settings.section_bg }};"
+  {% endif %}
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-faq__bg-layer" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" class="fl-faq__bg-img" loading="lazy">
+    </div>
+  {% endif %}
+
+  {% if bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-faq__bg-layer" aria-hidden="true">
+      <video class="fl-faq__bg-video" autoplay muted loop playsinline>
+        <source src="{{ section.settings.section_bg_video }}">
+      </video>
+    </div>
+  {% endif %}
+
+  <div class="fl-faq__inner">
+    <div class="fl-faq__surface">
+      {% if show_decorations %}
+        <span class="fl-faq__deco fl-faq__deco--1" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="60" height="60" fill="currentColor">
+            <ellipse cx="19" cy="45" rx="9.5" ry="13" transform="rotate(-22 19 45)"/>
+            <ellipse cx="38" cy="26" rx="9.5" ry="13.5" transform="rotate(-8 38 26)"/>
+            <ellipse cx="58" cy="26" rx="9.5" ry="13.5" transform="rotate(8 58 26)"/>
+            <ellipse cx="77" cy="45" rx="9.5" ry="13" transform="rotate(22 77 45)"/>
+            <path d="M48 42c-15 0-25 12-25 22 0 9 7 14 15 14 4 0 7-2.5 10-2.5s6 2.5 10 2.5c8 0 15-5 15-14 0-10-10-22-25-22z"/>
+          </svg>
+        </span>
+        <span class="fl-faq__deco fl-faq__deco--2" aria-hidden="true">
+          <svg viewBox="0 0 96 96" width="96" height="96" fill="currentColor">
+            <ellipse cx="19" cy="45" rx="9.5" ry="13" transform="rotate(-22 19 45)"/>
+            <ellipse cx="38" cy="26" rx="9.5" ry="13.5" transform="rotate(-8 38 26)"/>
+            <ellipse cx="58" cy="26" rx="9.5" ry="13.5" transform="rotate(8 58 26)"/>
+            <ellipse cx="77" cy="45" rx="9.5" ry="13" transform="rotate(22 77 45)"/>
+            <path d="M48 42c-15 0-25 12-25 22 0 9 7 14 15 14 4 0 7-2.5 10-2.5s6 2.5 10 2.5c8 0 15-5 15-14 0-10-10-22-25-22z"/>
+          </svg>
+        </span>
+      {% endif %}
+
+      {% render 'fl-section-header',
+        class_name: 'fl-faq__header',
+        show_divider: show_paw_divider,
+        divider_icon_type: section.settings.divider_icon_type,
+        divider_icon_class: section.settings.divider_icon_class,
+        divider_icon_image: section.settings.divider_icon_image,
+        divider_icon_svg: section.settings.divider_icon_svg,
+        heading: heading_text,
+        show_subtitle: show_subtitle,
+        subtitle: subtitle_text,
+        show_curve_line: show_curve_line
+      %}
+
+      <div class="fl-faq__grid{% unless show_support_card %} fl-faq__grid--single{% endunless %}">
+        <div class="fl-faq__list">
+          {% for item in faq_items %}
+            {% assign is_open = false %}
+            {% if first_open and forloop.first %}
+              {% assign is_open = true %}
+            {% endif %}
+            {% assign q_text = item.question %}
+            {% if shop.locale == 'ar' and item.question_ar != blank %}
+              {% assign q_text = item.question_ar %}
+            {% endif %}
+            {% assign a_text = item.answer %}
+            {% if shop.locale == 'ar' and item.answer_ar != blank %}
+              {% assign a_text = item.answer_ar %}
+            {% endif %}
+            {% assign panel_id = 'fl-faq-panel-' | append: section_id | append: '-' | append: forloop.index %}
+            <div
+              class="fl-faq__item{% if is_open %} is-open{% endif %}"
+              data-fl-faq-item
+              {% if use_custom_colors %}
+                style="
+                  --fl-faq-item-bg: {{ item.card_bg | default: '#FFFFFF' }};
+                  --fl-faq-item-border: {{ item.border_color | default: '#C6E2FC' }};
+                  --fl-faq-item-open-border: {{ item.open_border_color | default: '#FED102' }};
+                  --fl-faq-q: {{ item.question_color | default: '#090A0C' }};
+                  --fl-faq-a: {{ item.answer_color | default: '#43464C' }};
+                  --fl-faq-toggle-bg: {{ item.toggle_bg | default: '#E1F0FD' }};
+                  --fl-faq-toggle-icon: {{ item.toggle_icon_color | default: '#0E4674' }};
+                  --fl-faq-toggle-open-bg: {{ item.toggle_open_bg | default: '#FED102' }};
+                  --fl-faq-toggle-open-icon: {{ item.toggle_open_icon_color | default: '#090A0C' }};
+                "
+              {% endif %}
+            >
+              <button
+                type="button"
+                class="fl-faq__trigger"
+                data-fl-faq-trigger
+                aria-expanded="{% if is_open %}true{% else %}false{% endif %}"
+                aria-controls="{{ panel_id }}"
+              >
+                <span class="fl-faq__question">{{ q_text }}</span>
+                <span class="fl-faq__toggle" aria-hidden="true">
+                  <svg class="fl-faq__icon-plus" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M8 2.5v11M2.5 8h11"/>
+                  </svg>
+                  <svg class="fl-faq__icon-minus" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M2.5 8h11"/>
+                  </svg>
+                </span>
+              </button>
+              <div
+                id="{{ panel_id }}"
+                class="fl-faq__panel"
+                data-fl-faq-panel
+                {% unless is_open %}hidden{% endunless %}
+              >
+                <div class="fl-faq__answer-wrap">
+                  <p class="fl-faq__answer">{{ a_text }}</p>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if show_support_card %}
+          <aside class="fl-faq__support{% if sticky_support_card %} is-sticky{% endif %}">
+            <div class="fl-faq__support-content">
+              <span class="fl-faq__support-badge" aria-hidden="true">
+                {% assign support_icon_cls = section.settings.support_icon_class | default: 'fa-solid fa-circle-question' %}
+                {% if support_icon_cls != blank %}
+                  <i class="{{ support_icon_cls }}" aria-hidden="true"></i>
+                {% else %}
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                {% endif %}
+              </span>
+
+              {% if support_title != blank %}
+                <h3 class="fl-faq__support-title">{{ support_title }}</h3>
+              {% endif %}
+
+              {% if support_desc != blank %}
+                <p class="fl-faq__support-desc">{{ support_desc }}</p>
+              {% endif %}
+
+              {% if show_cta and cta_text != blank %}
+                {% render 'fl-cta-button',
+                  label: cta_text,
+                  url: cta_url,
+                  class_name: 'fl-faq__support-btn',
+                  icon_class_name: 'fl-faq__support-btn-icon',
+                  icon_type: section.settings.cta_icon_type,
+                  icon_class: section.settings.cta_icon_class,
+                  icon_image: section.settings.cta_icon_image,
+                  icon_svg: section.settings.cta_icon_svg
+                %}
+              {% endif %}
+            </div>
+
+            <div class="fl-faq__support-media">
+              <img src="{{ support_img_url }}" alt="{{ support_alt }}" loading="lazy">
+            </div>
+          </aside>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-faq-{{ section_id }} {
+    --fl-faq-surface: {% if use_custom_colors %}{{ section.settings.surface_bg_color | default: '#F1F8FE' }}{% else %}#F1F8FE{% endif %};
+    --fl-faq-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-faq-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-hdr-divider-line: {% if use_custom_colors %}{{ section.settings.divider_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-hdr-divider-icon: {% if use_custom_colors %}{{ section.settings.divider_icon_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-hdr-title: var(--fl-faq-title);
+    --fl-hdr-highlight: var(--fl-faq-highlight);
+    --fl-hdr-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}var(--text-color-secondary, #43464C){% endif %};
+    --fl-hdr-curve: {% if use_custom_colors %}{{ section.settings.curve_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-faq-item-bg: var(--color-background-card, #FFFFFF);
+    --fl-faq-item-border: #C6E2FC;
+    --fl-faq-item-open-border: var(--color-primary, #FED102);
+    --fl-faq-q: var(--text-color, #090A0C);
+    --fl-faq-a: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
+    --fl-faq-toggle-bg: #E1F0FD;
+    --fl-faq-toggle-icon: #0E4674;
+    --fl-faq-toggle-open-bg: var(--color-primary, #FED102);
+    --fl-faq-toggle-open-icon: var(--text-color, #090A0C);
+    --fl-faq-support-bg: {% if use_custom_colors %}{{ section.settings.support_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-faq-support-title: {% if use_custom_colors %}{{ section.settings.support_title_color | default: '#F9F9FA' }}{% else %}#F9F9FA{% endif %};
+    --fl-faq-support-desc: {% if use_custom_colors %}{{ section.settings.support_desc_color | default: '#D9E2EC' }}{% else %}color-mix(in srgb, #F9F9FA 85%, transparent){% endif %};
+    --fl-faq-badge-bg: {% if use_custom_colors %}{{ section.settings.support_badge_bg | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-faq-badge-icon: {% if use_custom_colors %}{{ section.settings.support_badge_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-faq-btn-bg: {% if use_custom_colors %}{{ section.settings.cta_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
+    --fl-faq-btn-text: {% if use_custom_colors %}{{ section.settings.cta_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-faq-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-faq-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-faq-btn-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-faq-deco: #E1F0FD;
+
+    position: relative;
+    width: 100%;
+    overflow: clip;
+    padding-top: {{ pad_top_m }}px;
+    padding-bottom: {{ pad_bot_m }}px;
+    margin-bottom: {{ margin_bot_m }}px;
+    font-family: var(--font-body, 'Tajawal', sans-serif);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__bg-img,
+  #fl-faq-{{ section_id }} .fl-faq__bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-faq-{{ section_id }}.fl-faq--full .fl-faq__inner {
+    max-width: 100%;
+    padding-inline: clamp(16px, 3vw, 48px);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__surface {
+    position: relative;
+    overflow: clip;
+    background: transparent;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__deco {
+    display: none;
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    color: var(--fl-faq-deco);
+  }
+
+  /* Header */
+  #fl-faq-{{ section_id }} .fl-faq__header {
+    margin-bottom: 28px;
+  }
+
+  /* Mobile layout (matches FAQ - moible.svg) */
+  #fl-faq-{{ section_id }} .fl-faq__grid {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__item {
+    background-color: var(--fl-faq-item-bg);
+    border: 1px solid var(--fl-faq-item-border);
+    border-radius: 24px;
+    overflow: hidden;
+    transition: border-color 0.22s ease, border-width 0.15s ease;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__item.is-open {
+    border: 2px solid var(--fl-faq-item-open-border);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__trigger {
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: start;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__question {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--fl-faq-q);
+    flex: 1 1 auto;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background-color: var(--fl-faq-toggle-bg);
+    color: var(--fl-faq-toggle-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.22s ease, color 0.22s ease;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__item.is-open .fl-faq__toggle {
+    background-color: var(--fl-faq-toggle-open-bg);
+    color: var(--fl-faq-toggle-open-icon);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__icon-minus {
+    display: none;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__item.is-open .fl-faq__icon-plus {
+    display: none;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__item.is-open .fl-faq__icon-minus {
+    display: block;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__panel[hidden] {
+    display: none;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__answer-wrap {
+    margin: 0 16px 18px;
+    padding-top: 12px;
+    border-top: 1px solid #E1F0FD;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__answer {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--fl-faq-a);
+    text-align: start;
+  }
+
+  /* Support Card (Mobile: image on top, text + full-width button below) */
+  #fl-faq-{{ section_id }} .fl-faq__support {
+    background-color: var(--fl-faq-support-bg);
+    border-radius: 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-media {
+    position: relative;
+    width: 100%;
+    height: 177px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.35);
+    background: radial-gradient(circle at 20% 25%, rgba(254, 209, 2, 0.2), transparent 60%),
+                linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-content {
+    padding: 22px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-badge {
+    display: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: var(--fl-faq-badge-bg);
+    color: var(--fl-faq-badge-icon);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-badge i {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--fl-faq-support-title);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-desc {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--fl-faq-support-desc);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 52px;
+    padding: 6px 24px 6px 10px;
+    border-radius: 40px;
+    background-color: var(--fl-faq-btn-bg);
+    color: var(--fl-faq-btn-text);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    box-sizing: border-box;
+    transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+  }
+
+  #fl-faq-{{ section_id }}[dir="rtl"] .fl-faq__support-btn {
+    padding: 6px 10px 6px 24px;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn:hover {
+    background-color: var(--fl-faq-btn-hover-bg);
+    color: var(--fl-faq-btn-hover-text);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: var(--fl-faq-btn-icon-bg);
+    color: var(--fl-faq-btn-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn-icon svg,
+  #fl-faq-{{ section_id }} .fl-faq__support-btn-icon img,
+  #fl-faq-{{ section_id }} .fl-faq__support-btn-icon i {
+    width: 16px;
+    height: 16px;
+    font-size: 15px;
+    line-height: 16px;
+    text-align: center;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn:hover .fl-faq__support-btn-icon {
+    background-color: var(--fl-faq-btn-bg);
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__support-btn:hover .fl-faq__support-btn-icon svg,
+  #fl-faq-{{ section_id }} .fl-faq__support-btn:hover .fl-faq__support-btn-icon img,
+  #fl-faq-{{ section_id }} .fl-faq__support-btn:hover .fl-faq__support-btn-icon i {
+    transform: scale(1.32) rotate(18deg);
+  }
+
+  #fl-faq-{{ section_id }}[dir="rtl"] .fl-faq__support-btn:hover .fl-faq__support-btn-icon svg,
+  #fl-faq-{{ section_id }}[dir="rtl"] .fl-faq__support-btn:hover .fl-faq__support-btn-icon img,
+  #fl-faq-{{ section_id }}[dir="rtl"] .fl-faq__support-btn:hover .fl-faq__support-btn-icon i {
+    transform: scale(1.32) rotate(-18deg);
+  }
+
+  /* Desktop layout (matches FAQ – desktop.svg 1280x939) */
+  @media (min-width: 1024px) {
+    #fl-faq-{{ section_id }} {
+      padding-top: {{ pad_top_d }}px;
+      padding-bottom: {{ pad_bot_d }}px;
+      margin-bottom: {{ margin_bot_d }}px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__surface {
+      background-color: var(--fl-faq-surface);
+      border-radius: 48px;
+      padding: 48px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__deco {
+      display: block;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__deco--1 {
+      top: 32px;
+      inset-inline-end: 36px;
+      transform: rotate(-14deg);
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__deco--2 {
+      bottom: 18px;
+      inset-inline-end: 28px;
+      transform: rotate(-12deg);
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__header {
+      margin-bottom: 48px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__grid--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__list {
+      gap: 16px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__item {
+      border-radius: 32px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__trigger {
+      padding: 24px 28px;
+      min-height: 89px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__question {
+      font-size: 19px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__toggle {
+      width: 40px;
+      height: 40px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__answer-wrap {
+      margin: 0 28px 24px;
+      padding-top: 16px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__answer {
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    /* Support card on desktop: text top, arched image bottom */
+    #fl-faq-{{ section_id }} .fl-faq__support {
+      border-radius: 40px;
+      flex-direction: column;
+      min-height: 580px;
+      justify-content: space-between;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support.is-sticky {
+      position: sticky;
+      top: 112px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-content {
+      padding: 32px 24px 24px;
+      align-items: flex-start;
+      text-align: start;
+      gap: 16px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-badge {
+      display: inline-flex;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-title {
+      font-size: 26px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-desc {
+      font-size: 15px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-btn {
+      width: auto;
+      min-width: 172px;
+      height: 56px;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__support-media {
+      width: auto;
+      height: 310px;
+      margin-inline: 24px;
+      border-radius: 108px 108px 0 0;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('fl-faq-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var allowMultiple = root.dataset.allowMultiple === 'true';
+    var debug = root.dataset.debug === 'true';
+    var items = Array.prototype.slice.call(root.querySelectorAll('[data-fl-faq-item]'));
+
+    function setOpen(item, open) {
+      var btn = item.querySelector('[data-fl-faq-trigger]');
+      var panel = item.querySelector('[data-fl-faq-panel]');
+      item.classList.toggle('is-open', open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (panel) panel.hidden = !open;
+    }
+
+    items.forEach(function (item, idx) {
+      var btn = item.querySelector('[data-fl-faq-trigger]');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var isOpen = item.classList.contains('is-open');
+        if (!allowMultiple) {
+          items.forEach(function (other) {
+            if (other !== item) setOpen(other, false);
+          });
+        }
+        setOpen(item, !isOpen);
+        if (debug) {
+          console.info('[FL-faq] Toggled item', { sectionId: '{{ section_id }}', index: idx, open: !isOpen });
+        }
+      });
+    });
+
+    if (debug) {
+      console.info('[FL-faq] Initialized', { sectionId: '{{ section_id }}', count: items.length });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-faq",
+  "name": {
+    "en": "FAQ - Fluffy",
+    "ar": "الأسئلة الشائعة - فلافي"
+  },
+  "category": "faq",
+  "preview": "",
+  "page_types": [
+    "home",
+    "about-us",
+    "services",
+    "contact-us",
+    "custom"
+  ],
+  "reusable": true,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Background Type",
+      "label_ar": "نوع الخلفية",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None (Theme Default)", "label_ar": "بدون (خلفية القالب الافتراضية)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Background Color",
+      "label_ar": "لون الخلفية",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Background Image",
+      "label_ar": "صورة الخلفية",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "color",
+      "id": "surface_bg_color",
+      "label": "Card Container Background (Desktop)",
+      "label_ar": "لون خلفية إطار القسم – شاشة كبيرة",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل حاوية (Container)" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل (Full Width)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorations",
+      "label": "Show Paw Decorations",
+      "label_ar": "إظهار زخارف الباو الجانبية",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Main Title",
+      "content_ar": "العنوان الرئيسي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paw_divider",
+      "label": "Show Paw Divider",
+      "label_ar": "إظهار الفاصل الزخرفي أعلى العنوان",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "divider_line_color",
+      "label": "Divider Line Color",
+      "label_ar": "لون خطي الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}"
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Divider Icon Source",
+      "label_ar": "مصدر أيقونة الفاصل",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Divider Font Awesome Class",
+      "label_ar": "كلاس أيقونة الفاصل (Font Awesome)",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Divider Custom Icon Image",
+      "label_ar": "صورة أيقونة الفاصل",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Divider Custom SVG Code",
+      "label_ar": "كود SVG لأيقونة الفاصل",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_icon_color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.divider_icon_type != 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "الأسئلة **الشائعة**"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Frequently Asked **Questions**"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون الكلمة المميزة",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show Description",
+      "label_ar": "إظهار وصف أسفل العنوان",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle_ar",
+      "label": "Description (Arabic)",
+      "label_ar": "الوصف بالعربية",
+      "default": "كل ما تحتاج معرفته حول خدماتنا ومنتجاتنا لرعاية أليفك.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Description (English)",
+      "label_ar": "الوصف بالإنجليزية",
+      "default": "Everything you need to know about our pet care services and products.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Description Color",
+      "label_ar": "لون الوصف",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_curve_line",
+      "label": "Show Curved Underline",
+      "label_ar": "إظهار الخط المائل أسفل العنوان",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "curve_line_color",
+      "label": "Curved Underline Color",
+      "label_ar": "لون الخط المائل أسفل العنوان",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_curve_line == true }}"
+    },
+    {
+      "type": "header",
+      "content": "FAQ Items",
+      "content_ar": "الأسئلة والأجوبة"
+    },
+    {
+      "type": "checkbox",
+      "id": "first_open",
+      "label": "Open First Question by Default",
+      "label_ar": "فتح أول سؤال افتراضياً",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_multiple",
+      "label": "Allow Multiple Open",
+      "label_ar": "السماح بفتح أكثر من سؤال معاً",
+      "default": false
+    },
+    {
+      "type": "repeater",
+      "id": "faqs",
+      "label": "Questions",
+      "label_ar": "قائمة الأسئلة",
+      "default": [
+        {
+          "question_ar": "كيف يمكنني حجز موعد لرعاية أليفي؟",
+          "question": "How can I book a pet care appointment?",
+          "answer_ar": "يمكنك حجز الموعد بسهولة عبر موقعنا باختيار الخدمة المناسبة والتاريخ الذي يناسبك، وسيقوم فريقنا بتأكيد الحجز خلال دقائق.",
+          "answer": "You can book easily through our website by selecting your desired service and date. Our team will confirm within minutes.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        },
+        {
+          "question_ar": "هل جميع المنتجات آمنة ومعتمدة للحيوانات الأليفة؟",
+          "question": "Are all products safe and pet-approved?",
+          "answer_ar": "نعم، نختار جميع منتجاتنا من علامات تجارية موثوقة ومعتمدة طبياً لضمان سلامة وصحة أليفك.",
+          "answer": "Yes, every product is sourced from trusted, vet-approved brands to guarantee your pet's safety and wellbeing.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        },
+        {
+          "question_ar": "كم يستغرق التوصيل داخل المدينة وخارجها؟",
+          "question": "How long does delivery take?",
+          "answer_ar": "نوفر توصيلاً سريعاً في نفس اليوم داخل المدينة، ومن يومين إلى أربعة أيام عمل لجميع المناطق الأخرى.",
+          "answer": "We offer same-day delivery within the city and 2–4 business days for all other regions.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        },
+        {
+          "question_ar": "هل توفرون زيارات بيطرية منزلية؟",
+          "question": "Do you offer at-home vet visits?",
+          "answer_ar": "بالتأكيد! يمكنك طلب زيارة طبيب بيطري مختص إلى منزلك للفحوصات الدورية والتطعيمات بكل راحة وأمان.",
+          "answer": "Absolutely! You can request a certified veterinarian visit at home for routine checkups and vaccinations.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        },
+        {
+          "question_ar": "ما هي سياسة الاستبدال والاسترجاع؟",
+          "question": "What is your return and exchange policy?",
+          "answer_ar": "يمكنك استبدال أو استرجاع المنتجات غير المفتوحة خلال 14 يوماً من تاريخ الاستلام بكل سهولة.",
+          "answer": "You can return or exchange unopened items within 14 days of delivery with no hassle.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        },
+        {
+          "question_ar": "هل يمكنني تعديل أو إلغاء موعدي؟",
+          "question": "Can I reschedule or cancel my appointment?",
+          "answer_ar": "نعم، يمكنك تعديل أو إلغاء الموعد مجاناً قبل 12 ساعة على الأقل من الموعد المحدد.",
+          "answer": "Yes, you can reschedule or cancel free of charge at least 12 hours before your scheduled time.",
+          "question_color": "#090A0C",
+          "answer_color": "#43464C",
+          "card_bg": "#FFFFFF",
+          "border_color": "#C6E2FC",
+          "open_border_color": "#FED102",
+          "toggle_bg": "#E1F0FD",
+          "toggle_icon_color": "#0E4674",
+          "toggle_open_bg": "#FED102",
+          "toggle_open_icon_color": "#090A0C"
+        }
+      ],
+      "fields": [
+        {
+          "type": "text",
+          "id": "question_ar",
+          "label": "Question (Arabic)",
+          "label_ar": "السؤال بالعربية",
+          "default": "كيف يمكنني حجز موعد لرعاية أليفي؟"
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question (English)",
+          "label_ar": "السؤال بالإنجليزية",
+          "default": "How can I book a pet care appointment?"
+        },
+        {
+          "type": "color",
+          "id": "question_color",
+          "label": "Question Text Color",
+          "label_ar": "لون نص السؤال",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "answer_ar",
+          "label": "Answer (Arabic)",
+          "label_ar": "الإجابة بالعربية",
+          "default": "يمكنك حجز الموعد بسهولة عبر موقعنا باختيار الخدمة المناسبة."
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "Answer (English)",
+          "label_ar": "الإجابة بالإنجليزية",
+          "default": "You can book easily through our website by selecting your desired service."
+        },
+        {
+          "type": "color",
+          "id": "answer_color",
+          "label": "Answer Text Color",
+          "label_ar": "لون نص الإجابة",
+          "default": "#43464C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Border Color (Closed)",
+          "label_ar": "لون الحدود (مغلق)",
+          "default": "#C6E2FC",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "open_border_color",
+          "label": "Border Color (Open)",
+          "label_ar": "لون الحدود (مفتوح)",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "toggle_bg",
+          "label": "Toggle Background (Closed)",
+          "label_ar": "لون خلفية أيقونة الفتح (مغلق)",
+          "default": "#E1F0FD",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "toggle_icon_color",
+          "label": "Toggle Icon Color (Closed)",
+          "label_ar": "لون أيقونة الفتح (مغلق)",
+          "default": "#0E4674",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "toggle_open_bg",
+          "label": "Toggle Background (Open)",
+          "label_ar": "لون خلفية أيقونة الإغلاق (مفتوح)",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "toggle_open_icon_color",
+          "label": "Toggle Icon Color (Open)",
+          "label_ar": "لون أيقونة الإغلاق (مفتوح)",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Support Card",
+      "content_ar": "بطاقة الدعم والمساعدة"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_support_card",
+      "label": "Show Support Card",
+      "label_ar": "إظهار بطاقة الدعم والمساعدة",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_support_card",
+      "label": "Sticky Support Card on Scroll",
+      "label_ar": "تثبيت بطاقة الدعم أثناء التمرير (Sticky)",
+      "info": "Keeps the support card visible alongside the FAQ list while scrolling on desktop.",
+      "info_ar": "يبقي بطاقة التواصل ظاهرة بجانب قائمة الأسئلة عند التمرير على الشاشة الكبيرة.",
+      "default": true,
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "color",
+      "id": "support_bg_color",
+      "label": "Support Card Background",
+      "label_ar": "لون خلفية بطاقة الدعم",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "support_icon_class",
+      "label": "Badge Font Awesome Class",
+      "label_ar": "كلاس أيقونة الشارة (Font Awesome)",
+      "info": "Use Font Awesome Free classes (e.g. fa-solid fa-house, fa-solid fa-circle-question, fa-regular fa-comment-dots). Note: fa-regular only works for Free regular icons.",
+      "info_ar": "استخدم كلاسات Font Awesome المجانية (مثل: fa-solid fa-house أو fa-solid fa-circle-question أو fa-regular fa-comment-dots). ملاحظة: fa-regular متاح فقط للأيقونات المجانية الداعمة للنمط المفرغ.",
+      "default": "fa-solid fa-circle-question",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "color",
+      "id": "support_badge_bg",
+      "label": "Badge Background Color",
+      "label_ar": "لون خلفية دائرة الأيقونة",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "support_badge_icon_color",
+      "label": "Badge Icon Color",
+      "label_ar": "لون أيقونة الشارة",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "support_title_ar",
+      "label": "Support Title (Arabic)",
+      "label_ar": "عنوان بطاقة الدعم بالعربية",
+      "default": "لا تزال لديك أسئلة؟",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "text",
+      "id": "support_title",
+      "label": "Support Title (English)",
+      "label_ar": "عنوان بطاقة الدعم بالإنجليزية",
+      "default": "Still Have Questions?",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "color",
+      "id": "support_title_color",
+      "label": "Support Title Color",
+      "label_ar": "لون عنوان بطاقة الدعم",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "support_desc_ar",
+      "label": "Support Description (Arabic)",
+      "label_ar": "وصف بطاقة الدعم بالعربية",
+      "default": "فريق رعاية الحيوانات لدينا سعيد بمساعدتك في اختيار الأنسب لأليفك في أي وقت.",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "support_desc",
+      "label": "Support Description (English)",
+      "label_ar": "وصف بطاقة الدعم بالإنجليزية",
+      "default": "Our friendly pet care team is happy to help you choose the best care and products for your pet.",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "color",
+      "id": "support_desc_color",
+      "label": "Support Description Color",
+      "label_ar": "لون وصف بطاقة الدعم",
+      "default": "#D9E2EC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Add Interactive Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true,
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "تواصل معنا",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Contact Us",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_url",
+      "label": "Button Link",
+      "label_ar": "رابط الزر",
+      "default": "/contact-us",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg_color",
+      "label": "Button Hover Background Color",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text_color",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "cta_icon_type",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_support_card == true }}",
+      "options": [
+        { "value": "paw", "label": "Built-in Fluffy Paw (SVG)", "label_ar": "زخرفة فلافي (كف SVG)" },
+        { "value": "fa", "label": "Font Awesome Class", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Icon Image", "label_ar": "صورة أيقونية مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta_icon_class",
+      "label": "Font Awesome Icon Class",
+      "label_ar": "كلاس أيقونة Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.cta_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "cta_icon_image",
+      "label": "Button Icon Image",
+      "label_ar": "صورة أيقونة الزر",
+      "visible_if": "{{ section.settings.cta_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG مخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.cta_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "image",
+      "id": "support_image",
+      "label": "Support Card Image",
+      "label_ar": "صورة بطاقة الدعم",
+      "info": "Leave empty to use the default Fluffy support photo.",
+      "info_ar": "اتركه فارغاً لاستخدام صورة الدعم الافتراضية.",
+      "visible_if": "{{ section.settings.show_support_card == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Top Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 32,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Bottom Section Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Section Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F9F9FA",
+    "section_bg_video": "",
+    "surface_bg_color": "#F1F8FE",
+    "section_width": "container",
+    "show_decorations": true,
+    "show_paw_divider": true,
+    "divider_line_color": "#FED102",
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "divider_icon_color": "#FED102",
+    "heading_ar": "الأسئلة **الشائعة**",
+    "heading": "Frequently Asked **Questions**",
+    "title_color": "#052846",
+    "highlight_color": "#EBBF02",
+    "show_subtitle": false,
+    "subtitle_ar": "كل ما تحتاج معرفته حول خدماتنا ومنتجاتنا لرعاية أليفك.",
+    "subtitle": "Everything you need to know about our pet care services and products.",
+    "subtitle_color": "#43464C",
+    "show_curve_line": false,
+    "curve_line_color": "#FED102",
+    "first_open": true,
+    "allow_multiple": false,
+    "faqs": [
+      {
+        "question_ar": "كيف يمكنني حجز موعد لرعاية أليفي؟",
+        "question": "How can I book a pet care appointment?",
+        "answer_ar": "يمكنك حجز الموعد بسهولة عبر موقعنا باختيار الخدمة المناسبة والتاريخ الذي يناسبك، وسيقوم فريقنا بتأكيد الحجز خلال دقائق.",
+        "answer": "You can book easily through our website by selecting your desired service and date. Our team will confirm within minutes.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      },
+      {
+        "question_ar": "هل جميع المنتجات آمنة ومعتمدة للحيوانات الأليفة؟",
+        "question": "Are all products safe and pet-approved?",
+        "answer_ar": "نعم، نختار جميع منتجاتنا من علامات تجارية موثوقة ومعتمدة طبياً لضمان سلامة وصحة أليفك.",
+        "answer": "Yes, every product is sourced from trusted, vet-approved brands to guarantee your pet's safety and wellbeing.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      },
+      {
+        "question_ar": "كم يستغرق التوصيل داخل المدينة وخارجها؟",
+        "question": "How long does delivery take?",
+        "answer_ar": "نوفر توصيلاً سريعاً في نفس اليوم داخل المدينة، ومن يومين إلى أربعة أيام عمل لجميع المناطق الأخرى.",
+        "answer": "We offer same-day delivery within the city and 2–4 business days for all other regions.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      },
+      {
+        "question_ar": "هل توفرون زيارات بيطرية منزلية؟",
+        "question": "Do you offer at-home vet visits?",
+        "answer_ar": "بالتأكيد! يمكنك طلب زيارة طبيب بيطري مختص إلى منزلك للفحوصات الدورية والتطعيمات بكل راحة وأمان.",
+        "answer": "Absolutely! You can request a certified veterinarian visit at home for routine checkups and vaccinations.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      },
+      {
+        "question_ar": "ما هي سياسة الاستبدال والاسترجاع؟",
+        "question": "What is your return and exchange policy?",
+        "answer_ar": "يمكنك استبدال أو استرجاع المنتجات غير المفتوحة خلال 14 يوماً من تاريخ الاستلام بكل سهولة.",
+        "answer": "You can return or exchange unopened items within 14 days of delivery with no hassle.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      },
+      {
+        "question_ar": "هل يمكنني تعديل أو إلغاء موعدي؟",
+        "question": "Can I reschedule or cancel my appointment?",
+        "answer_ar": "نعم، يمكنك تعديل أو إلغاء الموعد مجاناً قبل 12 ساعة على الأقل من الموعد المحدد.",
+        "answer": "Yes, you can reschedule or cancel free of charge at least 12 hours before your scheduled time.",
+        "question_color": "#090A0C",
+        "answer_color": "#43464C",
+        "card_bg": "#FFFFFF",
+        "border_color": "#C6E2FC",
+        "open_border_color": "#FED102",
+        "toggle_bg": "#E1F0FD",
+        "toggle_icon_color": "#0E4674",
+        "toggle_open_bg": "#FED102",
+        "toggle_open_icon_color": "#090A0C"
+      }
+    ],
+    "show_support_card": true,
+    "sticky_support_card": true,
+    "support_bg_color": "#052846",
+    "support_icon_class": "fa-solid fa-circle-question",
+    "support_badge_bg": "#FED102",
+    "support_badge_icon_color": "#090A0C",
+    "support_title_ar": "لا تزال لديك أسئلة؟",
+    "support_title": "Still Have Questions?",
+    "support_title_color": "#F9F9FA",
+    "support_desc_ar": "فريق رعاية الحيوانات لدينا سعيد بمساعدتك في اختيار الأنسب لأليفك في أي وقت.",
+    "support_desc": "Our friendly pet care team is happy to help you choose the best care and products for your pet.",
+    "support_desc_color": "#D9E2EC",
+    "show_cta": true,
+    "cta_text_ar": "تواصل معنا",
+    "cta_text": "Contact Us",
+    "cta_url": "/contact-us",
+    "cta_bg_color": "#FED102",
+    "cta_text_color": "#090A0C",
+    "cta_icon_bg_color": "#FFFFFF",
+    "cta_hover_bg_color": "#FFFFFF",
+    "cta_hover_text_color": "#052846",
+    "cta_icon_type": "paw",
+    "cta_icon_class": "fa-solid fa-paw",
+    "cta_icon_svg": "",
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 32,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

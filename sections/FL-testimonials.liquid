@@ -1,0 +1,1967 @@
+{% assign section_id = section.id | default: 'fl-testimonials' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_soft_bg = true %}
+{% if section.settings.show_soft_bg == false %}
+  {% assign show_soft_bg = false %}
+{% endif %}
+
+{% assign show_decorations = true %}
+{% if section.settings.show_decorations == false %}
+  {% assign show_decorations = false %}
+{% endif %}
+
+{% assign show_header = true %}
+{% if section.settings.show_header == false %}
+  {% assign show_header = false %}
+{% endif %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = false %}
+{% if section.settings.show_subtitle == true %}
+  {% assign show_subtitle = true %}
+{% endif %}
+
+{% assign show_curve_line = false %}
+{% if section.settings.show_curve_line == true %}
+  {% assign show_curve_line = true %}
+{% endif %}
+
+{% assign show_banner_image = true %}
+{% if section.settings.show_banner_image == false %}
+  {% assign show_banner_image = false %}
+{% endif %}
+
+{% assign layout_mode = section.settings.layout_mode | default: 'slider' %}
+{% assign cols_d = section.settings.columns_desktop | default: '4' %}
+{% assign cols_t = section.settings.columns_tablet | default: '2' %}
+{% assign cols_m = section.settings.columns_mobile | default: '1.25' %}
+
+{% assign cols_m_grid = cols_m %}
+{% if cols_m == '1.25' or cols_m == '1.5' %}
+  {% assign cols_m_grid = '1' %}
+{% endif %}
+
+{% assign show_arrows = false %}
+{% if section.settings.show_arrows == true %}
+  {% assign show_arrows = true %}
+{% endif %}
+
+{% assign show_dots = true %}
+{% if section.settings.show_dots == false %}
+  {% assign show_dots = false %}
+{% endif %}
+
+{% assign loop_enabled = true %}
+{% if section.settings.loop == false %}
+  {% assign loop_enabled = false %}
+{% endif %}
+
+{% assign autoplay_enabled = false %}
+{% if section.settings.autoplay == true %}
+  {% assign autoplay_enabled = true %}
+{% endif %}
+
+{% assign autoplay_speed = section.settings.autoplay_speed | default: 4500 %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'What Pet Parents **Say**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'ماذا يقول **أصحاب الأليف**؟' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: '' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: '' %}
+{% endif %}
+
+{% assign banner_img_raw = section.settings.banner_image %}
+{% assign banner_img_url = '/assets/images/fl-test-banner.png' %}
+{% if banner_img_raw != blank %}
+  {% if banner_img_raw.url != blank %}
+    {% assign banner_img_url = banner_img_raw.url %}
+  {% elsif banner_img_raw.src != blank %}
+    {% assign banner_img_url = banner_img_raw.src %}
+  {% else %}
+    {% assign banner_img_url = banner_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign prev_aria = 'fl_testimonials.prev' | t %}
+{% if shop.locale == 'ar' %}
+  {% if prev_aria == blank or prev_aria == 'fl_testimonials.prev' %}{% assign prev_aria = 'الرأي السابق' %}{% endif %}
+{% else %}
+  {% if prev_aria == blank or prev_aria == 'fl_testimonials.prev' %}{% assign prev_aria = 'Previous testimonial' %}{% endif %}
+{% endif %}
+
+{% assign next_aria = 'fl_testimonials.next' | t %}
+{% if shop.locale == 'ar' %}
+  {% if next_aria == blank or next_aria == 'fl_testimonials.next' %}{% assign next_aria = 'الرأي التالي' %}{% endif %}
+{% else %}
+  {% if next_aria == blank or next_aria == 'fl_testimonials.next' %}{% assign next_aria = 'Next testimonial' %}{% endif %}
+{% endif %}
+
+{% assign items = section.settings.items %}
+{% assign items_count = items.size | default: 0 %}
+
+<section
+  id="fl-testimonials-{{ section_id }}"
+  class="fl-test-section{% if bg_type == 'none' and show_soft_bg %} fl-test-has-soft-bg{% endif %}{% if bg_type != 'none' %} fl-test-has-custom-bg{% endif %}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-layout="{{ layout_mode }}"
+  data-loop="{% if loop_enabled %}true{% else %}false{% endif %}"
+  data-autoplay="{% if autoplay_enabled %}true{% else %}false{% endif %}"
+  data-autoplay-speed="{{ autoplay_speed }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  style="
+    {% if bg_type == 'color' %}
+      background-color: {{ section.settings.section_bg | default: 'var(--color-background, #F1F8FE)' }};
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-test-soft-bg: {{ section.settings.soft_bg_color | default: '#F1F8FE' }};
+      --fl-hdr-divider-line: {{ section.settings.divider_line_color | default: '#FED102' }};
+      --fl-hdr-divider-icon: {{ section.settings.divider_icon_color | default: '#FED102' }};
+      --fl-hdr-title: {{ section.settings.title_color | default: '#090A0C' }};
+      --fl-hdr-highlight: {{ section.settings.highlight_color | default: '#2286D2' }};
+      --fl-hdr-subtitle: {{ section.settings.subtitle_color | default: '#43464C' }};
+      --fl-hdr-curve: {{ section.settings.curve_line_color | default: '#FED102' }};
+      --fl-test-dot-active: {{ section.settings.dot_active_color | default: '#FED102' }};
+      --fl-test-dot-inactive: {{ section.settings.dot_inactive_color | default: '#C6E2FC' }};
+      --fl-test-arrow-bg: {{ section.settings.arrow_bg_color | default: '#FFFFFF' }};
+      --fl-test-arrow-icon: {{ section.settings.arrow_icon_color | default: '#052846' }};
+      --fl-test-arrow-border: {{ section.settings.arrow_border_color | default: '#C6E2FC' }};
+      --fl-test-arrow-hover-bg: {{ section.settings.arrow_hover_bg_color | default: '#FED102' }};
+      --fl-test-arrow-hover-icon: {{ section.settings.arrow_hover_icon_color | default: '#090A0C' }};
+      --fl-test-deco-paw: {{ section.settings.deco_paw_color | default: '#E1F0FD' }};
+      --fl-test-deco-heart: {{ section.settings.deco_heart_color | default: '#FED102' }};
+    {% else %}
+      --fl-test-soft-bg: #F1F8FE;
+      --fl-hdr-divider-line: var(--color-primary, #FED102);
+      --fl-hdr-divider-icon: var(--color-primary, #FED102);
+      --fl-hdr-title: var(--text-color, #090A0C);
+      --fl-hdr-highlight: #2286D2;
+      --fl-hdr-subtitle: var(--text-color-secondary, #43464C);
+      --fl-hdr-curve: var(--color-primary, #FED102);
+      --fl-test-dot-active: var(--color-primary, #FED102);
+      --fl-test-dot-inactive: #C6E2FC;
+      --fl-test-arrow-bg: var(--color-background-card, #FFFFFF);
+      --fl-test-arrow-icon: var(--color-secondary, #052846);
+      --fl-test-arrow-border: #C6E2FC;
+      --fl-test-arrow-hover-bg: var(--color-primary, #FED102);
+      --fl-test-arrow-hover-icon: var(--text-color, #090A0C);
+      --fl-test-deco-paw: #E1F0FD;
+      --fl-test-deco-heart: var(--color-primary, #FED102);
+    {% endif %}
+    --fl-test-cols-d: {{ cols_d }};
+    --fl-test-cols-t: {{ cols_t }};
+    --fl-test-cols-m: {{ cols_m }};
+    --fl-test-cols-m-grid: {{ cols_m_grid }};
+    --fl-test-pt-d: {{ section.settings.padding_top_desktop | default: 56 }}px;
+    --fl-test-pb-d: {{ section.settings.padding_bottom_desktop | default: 56 }}px;
+    --fl-test-pt-m: {{ section.settings.padding_top_mobile | default: 36 }}px;
+    --fl-test-pb-m: {{ section.settings.padding_bottom_mobile | default: 40 }}px;
+    --fl-test-mb-d: {{ section.settings.section_margin_bottom | default: 0 }}px;
+    --fl-test-mb-m: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-test-media-bg" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-test-media-bg" aria-hidden="true">
+      <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+    </div>
+  {% endif %}
+
+  {% if show_decorations %}
+    <div class="fl-test-decos" aria-hidden="true">
+      <span class="fl-test-deco fl-test-deco--heart-1">
+        <svg viewBox="0 0 36 32" width="34" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 29s-13.5-8.4-13.5-18A7.5 7.5 0 0 1 18 6.4 7.5 7.5 0 0 1 31.5 11C31.5 20.6 18 29 18 29Z"/>
+        </svg>
+      </span>
+      <span class="fl-test-deco fl-test-deco--heart-2">
+        <svg viewBox="0 0 36 32" width="34" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 29s-13.5-8.4-13.5-18A7.5 7.5 0 0 1 18 6.4 7.5 7.5 0 0 1 31.5 11C31.5 20.6 18 29 18 29Z"/>
+        </svg>
+      </span>
+      <span class="fl-test-deco fl-test-deco--paw-1">
+        <svg viewBox="0 0 64 64" width="52" height="52" fill="currentColor">
+          <ellipse cx="14" cy="30" rx="6" ry="8.5" transform="rotate(-18 14 30)"/>
+          <ellipse cx="26" cy="18" rx="6" ry="9" transform="rotate(-6 26 18)"/>
+          <ellipse cx="40" cy="18" rx="6" ry="9" transform="rotate(6 40 18)"/>
+          <ellipse cx="52" cy="30" rx="6" ry="8.5" transform="rotate(18 52 30)"/>
+          <path d="M33 29c-9.5 0-16 7.5-16 14 0 5.5 4.5 9 9.5 9 2.5 0 4.5-1.5 6.5-1.5s4 1.5 6.5 1.5c5 0 9.5-3.5 9.5-9 0-6.5-6.5-14-16-14z"/>
+        </svg>
+      </span>
+      <span class="fl-test-deco fl-test-deco--paw-2">
+        <svg viewBox="0 0 64 64" width="38" height="38" fill="currentColor">
+          <ellipse cx="14" cy="30" rx="6" ry="8.5" transform="rotate(-18 14 30)"/>
+          <ellipse cx="26" cy="18" rx="6" ry="9" transform="rotate(-6 26 18)"/>
+          <ellipse cx="40" cy="18" rx="6" ry="9" transform="rotate(6 40 18)"/>
+          <ellipse cx="52" cy="30" rx="6" ry="8.5" transform="rotate(18 52 30)"/>
+          <path d="M33 29c-9.5 0-16 7.5-16 14 0 5.5 4.5 9 9.5 9 2.5 0 4.5-1.5 6.5-1.5s4 1.5 6.5 1.5c5 0 9.5-3.5 9.5-9 0-6.5-6.5-14-16-14z"/>
+        </svg>
+      </span>
+      <span class="fl-test-deco fl-test-deco--paw-3">
+        <svg viewBox="0 0 64 64" width="48" height="48" fill="currentColor">
+          <ellipse cx="14" cy="30" rx="6" ry="8.5" transform="rotate(-18 14 30)"/>
+          <ellipse cx="26" cy="18" rx="6" ry="9" transform="rotate(-6 26 18)"/>
+          <ellipse cx="40" cy="18" rx="6" ry="9" transform="rotate(6 40 18)"/>
+          <ellipse cx="52" cy="30" rx="6" ry="8.5" transform="rotate(18 52 30)"/>
+          <path d="M33 29c-9.5 0-16 7.5-16 14 0 5.5 4.5 9 9.5 9 2.5 0 4.5-1.5 6.5-1.5s4 1.5 6.5 1.5c5 0 9.5-3.5 9.5-9 0-6.5-6.5-14-16-14z"/>
+        </svg>
+      </span>
+      <span class="fl-test-deco fl-test-deco--paw-4">
+        <svg viewBox="0 0 64 64" width="34" height="34" fill="currentColor">
+          <ellipse cx="14" cy="30" rx="6" ry="8.5" transform="rotate(-18 14 30)"/>
+          <ellipse cx="26" cy="18" rx="6" ry="9" transform="rotate(-6 26 18)"/>
+          <ellipse cx="40" cy="18" rx="6" ry="9" transform="rotate(6 40 18)"/>
+          <ellipse cx="52" cy="30" rx="6" ry="8.5" transform="rotate(18 52 30)"/>
+          <path d="M33 29c-9.5 0-16 7.5-16 14 0 5.5 4.5 9 9.5 9 2.5 0 4.5-1.5 6.5-1.5s4 1.5 6.5 1.5c5 0 9.5-3.5 9.5-9 0-6.5-6.5-14-16-14z"/>
+        </svg>
+      </span>
+    </div>
+  {% endif %}
+
+  <div class="fl-test-inner {% if sec_width == 'full_width' %}fl-test-full{% else %}fl-test-container{% endif %}">
+    {% if show_header %}
+      {% render 'fl-section-header',
+        class_name: 'fl-test-header',
+        show_divider: show_paw_divider,
+        divider_icon_type: section.settings.divider_icon_type,
+        divider_icon_class: section.settings.divider_icon_class,
+        divider_icon_image: section.settings.divider_icon_image,
+        divider_icon_svg: section.settings.divider_icon_svg,
+        heading: heading_text,
+        show_subtitle: show_subtitle,
+        subtitle: subtitle_text,
+        show_curve_line: show_curve_line
+      %}
+    {% endif %}
+
+    {% if show_banner_image %}
+      <div class="fl-test-banner-wrap" aria-hidden="true">
+        <img src="{{ banner_img_url }}" alt="" loading="lazy" class="fl-test-banner-img">
+        <span class="fl-test-banner-fade-start"></span>
+        <span class="fl-test-banner-fade-end"></span>
+        <span class="fl-test-banner-fade-top"></span>
+      </div>
+    {% endif %}
+
+    {% if items_count > 0 %}
+      <div class="fl-test-carousel-wrap">
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-test-arrow fl-test-arrow-prev"
+            data-fl-test-prev
+            aria-label="{{ prev_aria }}"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        <div
+          class="fl-test-track {% if layout_mode == 'slider' %}is-slider{% else %}is-grid{% endif %}"
+          data-fl-test-track
+        >
+          {% assign avatar_fallbacks = '/assets/images/fl-test-avatar-1.png,/assets/images/fl-test-avatar-2.png,/assets/images/fl-test-avatar-3.png,/assets/images/fl-test-avatar-4.png' | split: ',' %}
+          {% for item in items %}
+            {% assign fb_idx = forloop.index0 | modulo: 4 %}
+            {% assign item_avatar = avatar_fallbacks[fb_idx] %}
+            {% if item.avatar != blank %}
+              {% if item.avatar.url != blank %}
+                {% assign item_avatar = item.avatar.url %}
+              {% elsif item.avatar.src != blank %}
+                {% assign item_avatar = item.avatar.src %}
+              {% else %}
+                {% assign item_avatar = item.avatar | image_url %}
+              {% endif %}
+            {% endif %}
+
+            {% assign item_quote = item.quote %}
+            {% if shop.locale == 'ar' %}
+              {% assign item_quote = item.quote_ar | default: item.quote %}
+            {% endif %}
+
+            {% assign item_role = item.author_role %}
+            {% if shop.locale == 'ar' %}
+              {% assign item_role = item.author_role_ar | default: item.author_role %}
+            {% endif %}
+
+            {% assign item_rating = item.rating | default: 5 | plus: 0 %}
+
+            {% assign item_icon_type = item.author_icon_type | default: 'paw' %}
+            {% assign item_icon_img_url = '' %}
+            {% if item.author_icon_image != blank %}
+              {% if item.author_icon_image.url != blank %}
+                {% assign item_icon_img_url = item.author_icon_image.url %}
+              {% elsif item.author_icon_image.src != blank %}
+                {% assign item_icon_img_url = item.author_icon_image.src %}
+              {% else %}
+                {% assign item_icon_img_url = item.author_icon_image | image_url %}
+              {% endif %}
+            {% endif %}
+
+            <article
+              class="fl-test-card"
+              data-fl-test-slide
+              {% if use_custom_colors %}
+                style="
+                  --fl-test-card-bg: {{ item.card_bg | default: '#FFFFFF' }};
+                  --fl-test-avatar-border: {{ item.avatar_border_color | default: '#C6E2FC' }};
+                  --fl-test-quote-mark: {{ item.quote_mark_color | default: '#EBBF02' }};
+                  --fl-test-quote: {{ item.quote_color | default: '#43464C' }};
+                  --fl-test-star: {{ item.star_color | default: '#FED102' }};
+                  --fl-test-divider: {{ item.divider_color | default: '#E1F0FD' }};
+                  --fl-test-author-icon: {{ item.author_icon_color | default: '#2286D2' }};
+                  --fl-test-role: {{ item.author_role_color | default: '#2286D2' }};
+                "
+              {% endif %}
+            >
+              <div class="fl-test-card-top">
+                <div class="fl-test-avatar-wrap">
+                  <img src="{{ item_avatar }}" alt="{{ item_role }}" loading="lazy">
+                </div>
+                <span class="fl-test-quote-mark" aria-hidden="true">
+                  <svg viewBox="0 0 28 22" width="28" height="22" fill="currentColor">
+                    <path d="M0.075 21.96C0.219 19.656 0.459 17.352 0.795 15.048C1.131 12.744 1.371 10.44 1.515 8.136C1.707 5.832 1.635 3.528 1.299 1.224L13.827 0C13.635 3.504 13.059 7.032 12.099 10.584C11.187 14.088 9.891 17.616 8.211 21.168L0.075 21.96ZM14.187 21.96C14.331 19.656 14.571 17.352 14.907 15.048C15.243 12.744 15.483 10.44 15.627 8.136C15.819 5.832 15.747 3.528 15.411 1.224L27.939 0C27.747 3.504 27.171 7.032 26.211 10.584C25.299 14.088 24.003 17.616 22.323 21.168L14.187 21.96Z"/>
+                  </svg>
+                </span>
+              </div>
+
+              {% if item_quote != blank %}
+                <p class="fl-test-quote">{{ item_quote }}</p>
+              {% endif %}
+
+              <div class="fl-test-stars" aria-label="{{ item_rating }} / 5">
+                {% for s in (1..5) %}
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    class="{% if s <= item_rating %}is-filled{% else %}is-empty{% endif %}"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3L14.8 8.7L21 9.6L16.5 14L17.6 20.2L12 17.2L6.4 20.2L7.5 14L3 9.6L9.2 8.7L12 3Z"/>
+                  </svg>
+                {% endfor %}
+              </div>
+
+              <span class="fl-test-divider" aria-hidden="true"></span>
+
+              <div class="fl-test-author-block">
+                <div class="fl-test-author-row">
+                  <span class="fl-test-author-paw" aria-hidden="true">
+                    {% if item_icon_type == 'fa' and item.author_icon_class != blank %}
+                      <i class="{{ item.author_icon_class }}" aria-hidden="true"></i>
+                    {% elsif item_icon_type == 'image' and item_icon_img_url != blank %}
+                      <img src="{{ item_icon_img_url }}" alt="" loading="lazy">
+                    {% elsif item_icon_type == 'custom_svg' and item.author_icon_svg != blank %}
+                      {{ item.author_icon_svg }}
+                    {% else %}
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                        <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                        <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                        <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                        <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                        <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                      </svg>
+                    {% endif %}
+                  </span>
+                  {% if item_role != blank %}
+                    <span class="fl-test-author-role">{{ item_role }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-test-arrow fl-test-arrow-next"
+            data-fl-test-next
+            aria-label="{{ next_aria }}"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+
+      {% if layout_mode == 'slider' and show_dots %}
+        <div class="fl-test-dots" data-fl-test-dots role="tablist" aria-label="{{ eyebrow_text }}"></div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #fl-testimonials-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    padding-top: var(--fl-test-pt-d, 56px);
+    padding-bottom: var(--fl-test-pb-d, 56px);
+    margin-bottom: var(--fl-test-mb-d, 0px);
+    box-sizing: border-box;
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  #fl-testimonials-{{ section_id }}.fl-test-has-soft-bg {
+    background-color: var(--fl-test-soft-bg, #F1F8FE);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-media-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-media-bg img,
+  #fl-testimonials-{{ section_id }} .fl-test-media-bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-inner {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-container {
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-full {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 4vw, 64px);
+  }
+
+  /* Decorative Hearts & Paws (Desktop) */
+  #fl-testimonials-{{ section_id }} .fl-test-decos {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--heart-1,
+  #fl-testimonials-{{ section_id }} .fl-test-deco--heart-2 {
+    color: var(--fl-test-deco-heart, #FED102);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--heart-1 {
+    top: 32px;
+    inset-inline-end: 18%;
+    transform: rotate(-16deg);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--heart-2 {
+    top: 260px;
+    inset-inline-start: 10%;
+    transform: rotate(14deg);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-1,
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-2,
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-3,
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-4 {
+    color: var(--fl-test-deco-paw, #E1F0FD);
+    opacity: 0.9;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-1 {
+    top: 84px;
+    inset-inline-start: 12%;
+    transform: rotate(-14deg);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-2 {
+    top: 320px;
+    inset-inline-start: 17%;
+    transform: rotate(-12deg);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-3 {
+    top: 140px;
+    inset-inline-end: 12%;
+    transform: rotate(16deg);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-deco--paw-4 {
+    top: 235px;
+    inset-inline-end: 18%;
+    transform: rotate(-10deg);
+  }
+
+  /* Header */
+  #fl-testimonials-{{ section_id }} .fl-test-header {
+    margin-bottom: clamp(16px, 2.5vw, 28px);
+  }
+
+  /* Banner Image (cat, dog, bunny, budgie peeking over cards) */
+  #fl-testimonials-{{ section_id }} .fl-test-banner-wrap {
+    position: relative;
+    max-width: 820px;
+    margin-inline: auto;
+    margin-bottom: -14px;
+    z-index: 1;
+    line-height: 0;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-banner-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-start,
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-end,
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-top {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-start {
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 90px;
+    background: linear-gradient(90deg, var(--fl-test-soft-bg, #F1F8FE) 0%, transparent 100%);
+  }
+
+  #fl-testimonials-{{ section_id }}[dir="rtl"] .fl-test-banner-fade-start {
+    background: linear-gradient(270deg, var(--fl-test-soft-bg, #F1F8FE) 0%, transparent 100%);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-end {
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: 90px;
+    background: linear-gradient(270deg, var(--fl-test-soft-bg, #F1F8FE) 0%, transparent 100%);
+  }
+
+  #fl-testimonials-{{ section_id }}[dir="rtl"] .fl-test-banner-fade-end {
+    background: linear-gradient(90deg, var(--fl-test-soft-bg, #F1F8FE) 0%, transparent 100%);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-banner-fade-top {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: linear-gradient(180deg, var(--fl-test-soft-bg, #F1F8FE) 0%, transparent 100%);
+  }
+
+  /* Carousel Wrap */
+  #fl-testimonials-{{ section_id }} .fl-test-carousel-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Grid Mode */
+  #fl-testimonials-{{ section_id }} .fl-test-track.is-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(var(--fl-test-cols-d, 4), minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  /* Slider Mode */
+  #fl-testimonials-{{ section_id }} .fl-test-track.is-slider {
+    display: flex;
+    width: calc(100% + 32px);
+    gap: 24px;
+    padding: 18px 16px 34px;
+    margin: -18px -16px -34px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    box-sizing: border-box;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-track.is-slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-track.is-slider .fl-test-card {
+    flex: 0 0 calc((100% - (var(--fl-test-cols-d, 4) - 1) * 24px) / var(--fl-test-cols-d, 4));
+    scroll-snap-align: start;
+  }
+
+  /* White Testimonial Card (radius 40px) */
+  #fl-testimonials-{{ section_id }} .fl-test-card {
+    background-color: var(--fl-test-card-bg, #FFFFFF);
+    border-radius: 40px;
+    padding: 24px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: start;
+    gap: 14px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 28px rgba(26, 31, 51, 0.08);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-quote-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-test-quote-mark, var(--color-primary, #EBBF02));
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-avatar-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 999px;
+    border: 3px solid var(--fl-test-avatar-border, #C6E2FC);
+    overflow: hidden;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-avatar-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-quote {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--fl-test-quote, #43464C);
+    text-align: start;
+    flex: 1;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-stars {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: 4px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-stars svg.is-filled path {
+    fill: var(--fl-test-star, #FED102);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-stars svg.is-empty path {
+    fill: #E1F0FD;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--fl-test-divider, #E1F0FD);
+    display: block;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-paw {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-test-author-icon, #2286D2);
+    flex-shrink: 0;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-paw svg,
+  #fl-testimonials-{{ section_id }} .fl-test-author-paw img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-paw i {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-author-role {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--fl-test-role, #2286D2);
+  }
+
+  /* Slider Arrows */
+  #fl-testimonials-{{ section_id }} .fl-test-arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid var(--fl-test-arrow-border, #C6E2FC);
+    background-color: var(--fl-test-arrow-bg, #FFFFFF);
+    color: var(--fl-test-arrow-icon, #052846);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(5, 40, 70, 0.06);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-arrow:hover {
+    background-color: var(--fl-test-arrow-hover-bg, #FED102);
+    border-color: var(--fl-test-arrow-hover-bg, #FED102);
+    color: var(--fl-test-arrow-hover-icon, #090A0C);
+  }
+
+  #fl-testimonials-{{ section_id }}[dir="rtl"] .fl-test-arrow svg {
+    transform: scaleX(-1);
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-arrow.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Pagination Dots */
+  #fl-testimonials-{{ section_id }} .fl-test-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background-color: var(--fl-test-dot-inactive, #C6E2FC);
+    cursor: pointer;
+    transition: background-color 0.22s ease, transform 0.22s ease;
+  }
+
+  #fl-testimonials-{{ section_id }} .fl-test-dot.is-active {
+    background-color: var(--fl-test-dot-active, #FED102);
+    transform: scale(1.12);
+  }
+
+  /* Tablet */
+  @media (max-width: 1024px) {
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-grid {
+      grid-template-columns: repeat(var(--fl-test-cols-t, 2), minmax(0, 1fr));
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-slider .fl-test-card {
+      flex: 0 0 calc((100% - (var(--fl-test-cols-t, 2) - 1) * 20px) / var(--fl-test-cols-t, 2));
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-slider,
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-grid {
+      gap: 20px;
+    }
+  }
+
+  /* Mobile (matching Testimonials mobile.svg) */
+  @media (max-width: 640px) {
+    #fl-testimonials-{{ section_id }} {
+      padding-top: var(--fl-test-pt-m, 36px);
+      padding-bottom: var(--fl-test-pb-m, 40px);
+      margin-bottom: var(--fl-test-mb-m, 0px);
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-decos {
+      display: none;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-banner-fade-start,
+    #fl-testimonials-{{ section_id }} .fl-test-banner-fade-end {
+      width: 40px;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-banner-wrap {
+      margin-bottom: -10px;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-arrow {
+      display: none;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-grid {
+      grid-template-columns: repeat(var(--fl-test-cols-m-grid, 1), minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-slider {
+      gap: 14px;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-track.is-slider .fl-test-card {
+      flex: 0 0 calc(100% / var(--fl-test-cols-m, 1.25));
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-card {
+      padding: 24px 20px 22px;
+      border-radius: 36px;
+    }
+
+    #fl-testimonials-{{ section_id }} .fl-test-dots {
+      margin-top: 20px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-testimonials-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const debug = root.dataset.debug === 'true';
+    const log = (...args) => { if (debug) console.info('[FL-testimonials {{ section_id }}]', ...args); };
+
+    const layout = root.dataset.layout;
+    const track = root.querySelector('[data-fl-test-track]');
+    if (!track || layout !== 'slider') {
+      log('Initialized (grid mode)');
+      return;
+    }
+
+    const slides = Array.from(track.querySelectorAll('[data-fl-test-slide]'));
+    const prevBtn = root.querySelector('[data-fl-test-prev]');
+    const nextBtn = root.querySelector('[data-fl-test-next]');
+    const dotsWrap = root.querySelector('[data-fl-test-dots]');
+    const loop = root.dataset.loop === 'true';
+    const autoplay = root.dataset.autoplay === 'true';
+    const autoplaySpeed = parseInt(root.dataset.autoplaySpeed || '4500', 10) || 4500;
+
+    let currentIndex = 0;
+    let maxIdx = 0;
+    let scrollLockUntil = 0;
+    let scrollTimer = null;
+    let autoplayTimer = null;
+
+    const getStep = () => {
+      if (slides.length < 2) return slides[0] ? slides[0].offsetWidth : 1;
+      const diff = Math.abs(slides[1].offsetLeft - slides[0].offsetLeft);
+      return diff > 0 ? diff : slides[0].offsetWidth;
+    };
+
+    const computeMaxIdx = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 2) return 0;
+      const step = getStep();
+      return Math.max(0, Math.round(maxScroll / step));
+    };
+
+    const setDisabled = (btn, disabled) => {
+      if (!btn) return;
+      btn.disabled = disabled;
+      btn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      btn.classList.toggle('is-disabled', disabled);
+    };
+
+    const updateState = () => {
+      maxIdx = computeMaxIdx();
+      if (currentIndex > maxIdx) currentIndex = maxIdx;
+      if (maxIdx <= 0) {
+        setDisabled(prevBtn, true);
+        setDisabled(nextBtn, true);
+      } else if (!loop) {
+        setDisabled(prevBtn, currentIndex <= 0);
+        setDisabled(nextBtn, currentIndex >= maxIdx);
+      } else {
+        setDisabled(prevBtn, false);
+        setDisabled(nextBtn, false);
+      }
+      if (dotsWrap) {
+        Array.from(dotsWrap.querySelectorAll('.fl-test-dot')).forEach((dot, i) => {
+          dot.classList.toggle('is-active', i === currentIndex);
+          dot.setAttribute('aria-selected', i === currentIndex ? 'true' : 'false');
+        });
+      }
+    };
+
+    const buildDots = () => {
+      if (!dotsWrap) return;
+      maxIdx = computeMaxIdx();
+      dotsWrap.innerHTML = '';
+      if (maxIdx <= 0) {
+        dotsWrap.style.display = 'none';
+        return;
+      }
+      dotsWrap.style.display = 'flex';
+      for (let i = 0; i <= maxIdx; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'fl-test-dot' + (i === currentIndex ? ' is-active' : '');
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', String(i + 1));
+        dot.setAttribute('aria-selected', i === currentIndex ? 'true' : 'false');
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      }
+    };
+
+    const goTo = (index) => {
+      maxIdx = computeMaxIdx();
+      if (maxIdx <= 0) return;
+      if (index > maxIdx) currentIndex = loop ? 0 : maxIdx;
+      else if (index < 0) currentIndex = loop ? maxIdx : 0;
+      else currentIndex = index;
+
+      const baseLeft = slides[0] ? slides[0].offsetLeft : 0;
+      const targetLeft = slides[currentIndex] ? slides[currentIndex].offsetLeft - baseLeft : 0;
+      scrollLockUntil = Date.now() + 450;
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      log('Slider goTo', { currentIndex, maxIdx, targetLeft });
+      updateState();
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+    track.addEventListener('scroll', () => {
+      if (Date.now() < scrollLockUntil) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const baseLeft = slides[0] ? slides[0].offsetLeft : 0;
+        let closest = 0;
+        let bestDist = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs((s.offsetLeft - baseLeft) - track.scrollLeft);
+          if (d < bestDist) {
+            bestDist = d;
+            closest = i;
+          }
+        });
+        currentIndex = Math.min(closest, computeMaxIdx());
+        updateState();
+      }, 60);
+    }, { passive: true });
+
+    const startAutoplay = () => {
+      if (!autoplay) return;
+      stopAutoplay();
+      autoplayTimer = setInterval(() => {
+        if (computeMaxIdx() > 0) goTo(currentIndex + 1);
+      }, autoplaySpeed);
+    };
+
+    const stopAutoplay = () => {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    };
+
+    if (autoplay) {
+      root.addEventListener('mouseenter', stopAutoplay);
+      root.addEventListener('mouseleave', startAutoplay);
+      root.addEventListener('focusin', stopAutoplay);
+      root.addEventListener('focusout', startAutoplay);
+    }
+
+    window.addEventListener('resize', () => {
+      buildDots();
+      updateState();
+    });
+
+    buildDots();
+    updateState();
+    startAutoplay();
+    log('Initialized (slider mode)', { slides: slides.length, maxIdx, loop, autoplay });
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-testimonials",
+  "name": {
+    "en": "Testimonials - Fluffy",
+    "ar": "آراء العملاء - فلافي"
+  },
+  "category": "testimonials",
+  "template": "sections/FL-testimonials.liquid",
+  "preview": "",
+  "sort_order": 5,
+  "reusable": true,
+  "page_types": [
+    "home"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section Background",
+      "content_ar": "خلفية القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "Default / Transparent",
+          "label_ar": "الافتراضي (شفاف)"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color",
+          "label_ar": "لون موحد"
+        },
+        {
+          "value": "image",
+          "label": "Image",
+          "label_ar": "صورة"
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "label_ar": "فيديو"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_soft_bg",
+      "label": "Show Soft Blue Surface",
+      "label_ar": "إظهار الخلفية السماوية الهادئة",
+      "info": "Applies the soft light-blue section background when Background Type is Default.",
+      "info_ar": "يُطبّق لون الخلفية السماوي الفاتح عندما يكون نوع الخلفية على الافتراضي.",
+      "default": true,
+      "visible_if": "{{ section.settings.section_bg_type == 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "soft_bg_color",
+      "label": "Soft Background Color",
+      "label_ar": "لون الخلفية الهادئة",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية القسم (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container",
+          "label_ar": "داخل حاوية (Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width",
+          "label_ar": "عرض كامل (Full Width)"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorations",
+      "label": "Show Decorative Hearts & Paws",
+      "label_ar": "إظهار القلوب وزخارف الباو الجانبية",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "deco_heart_color",
+      "label": "Decorative Hearts Color",
+      "label_ar": "لون القلوب الزخرفية",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_decorations == true }}"
+    },
+    {
+      "type": "color",
+      "id": "deco_paw_color",
+      "label": "Decorative Paws Color",
+      "label_ar": "لون زخارف الباو الجانبية",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.show_decorations == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "عناوين القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show Section Titles",
+      "label_ar": "إظهار عناوين القسم",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paw_divider",
+      "label": "Show Paw Divider",
+      "label_ar": "إظهار الفاصل الزخرفي أعلى العنوان",
+      "default": true,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_line_color",
+      "label": "Divider Line Color",
+      "label_ar": "لون خطي الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}"
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Divider Icon Source",
+      "label_ar": "مصدر أيقونة الفاصل",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Divider Font Awesome Class",
+      "label_ar": "كلاس أيقونة الفاصل (Font Awesome)",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Divider Custom Icon Image",
+      "label_ar": "صورة أيقونة الفاصل",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Divider Custom SVG Code",
+      "label_ar": "كود SVG لأيقونة الفاصل",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_icon_color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.divider_icon_type != 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "ماذا يقول **أصحاب الأليف**؟",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info": "Wrap the highlighted word in double asterisks (**).",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "What Pet Parents **Say**",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color",
+      "label_ar": "لون التمييز",
+      "default": "#2286D2",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show Description",
+      "label_ar": "إظهار وصف أسفل العنوان",
+      "default": false,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle_ar",
+      "label": "Description (Arabic)",
+      "label_ar": "الوصف بالعربية",
+      "default": "تجارب حقيقية من أصحاب الحيوانات الأليفة مع خدمات ومنتجات فلافي.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Description (English)",
+      "label_ar": "الوصف بالإنجليزية",
+      "default": "Real experiences from pet parents with Fluffy care services and products.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Description Color",
+      "label_ar": "لون الوصف",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_curve_line",
+      "label": "Show Curved Underline",
+      "label_ar": "إظهار الخط المائل أسفل العنوان",
+      "default": false,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "curve_line_color",
+      "label": "Curved Underline Color",
+      "label_ar": "لون الخط المائل أسفل العنوان",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_curve_line == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Top Pets Banner",
+      "content_ar": "صورة الحيوانات العلوية"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_banner_image",
+      "label": "Show Banner Image",
+      "label_ar": "إظهار صورة الحيوانات العلوية",
+      "default": true
+    },
+    {
+      "type": "image",
+      "id": "banner_image",
+      "label": "Pets Banner Image",
+      "label_ar": "صورة بانر الحيوانات",
+      "info": "Leave empty to use the default Fluffy pets banner.",
+      "info_ar": "اتركه فارغاً لاستخدام صورة الحيوانات الافتراضية.",
+      "visible_if": "{{ section.settings.show_banner_image == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout (Grid & Slider)",
+      "content_ar": "التخطيط (الشبكة والمنزلق)"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Display Mode",
+      "label_ar": "نمط العرض",
+      "default": "slider",
+      "options": [
+        { "value": "grid", "label": "Grid", "label_ar": "شبكة (Grid)" },
+        { "value": "slider", "label": "Slider", "label_ar": "منزلق (Slider)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns – Desktop",
+      "label_ar": "عدد الأعمدة – شاشة كبيرة",
+      "default": "4",
+      "options": [
+        { "value": "2", "label": "2 Columns", "label_ar": "عمودان" },
+        { "value": "3", "label": "3 Columns", "label_ar": "3 أعمدة" },
+        { "value": "4", "label": "4 Columns", "label_ar": "4 أعمدة" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_tablet",
+      "label": "Columns – Tablet",
+      "label_ar": "عدد الأعمدة – تابلت",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1 Column", "label_ar": "عمود واحد" },
+        { "value": "2", "label": "2 Columns", "label_ar": "عمودان" },
+        { "value": "3", "label": "3 Columns", "label_ar": "3 أعمدة" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns – Mobile",
+      "label_ar": "عدد الأعمدة – جوال",
+      "default": "1.25",
+      "options": [
+        { "value": "1", "label": "1 Column", "label_ar": "عمود واحد" },
+        { "value": "1.25", "label": "1.25 Columns (Peek)", "label_ar": "1.25 عمود" },
+        { "value": "1.5", "label": "1.5 Columns", "label_ar": "1.5 عمود" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show Navigation Arrows",
+      "label_ar": "إظهار أسهم التنقل",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_color",
+      "label": "Arrow Background Color",
+      "label_ar": "لون خلفية السهم",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_icon_color",
+      "label": "Arrow Icon Color",
+      "label_ar": "لون أيقونة السهم",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Arrow Border Color",
+      "label_ar": "لون حدود السهم",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_bg_color",
+      "label": "Arrow Hover Background Color",
+      "label_ar": "لون خلفية السهم عند التمرير",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_hover_icon_color",
+      "label": "Arrow Hover Icon Color",
+      "label_ar": "لون أيقونة السهم عند التمرير",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.show_arrows == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show Navigation Dots",
+      "label_ar": "إظهار نقاط التنقل",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active Dot Color",
+      "label_ar": "لون النقطة النشطة",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "dot_inactive_color",
+      "label": "Inactive Dot Color",
+      "label_ar": "لون النقطة غير النشطة",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Infinite Loop",
+      "label_ar": "تكرار لا نهائي للشرائح",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay Slides",
+      "label_ar": "تشغيل الشرائح تلقائيًا",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "number",
+      "id": "autoplay_speed",
+      "label": "Slide Duration (ms)",
+      "label_ar": "مدة عرض الشريحة (بالمللي ثانية)",
+      "default": 4500,
+      "min": 1500,
+      "max": 12000,
+      "visible_if": "{{ section.settings.autoplay == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Testimonials List",
+      "content_ar": "قائمة آراء العملاء"
+    },
+    {
+      "type": "repeater",
+      "id": "items",
+      "label": "Testimonials",
+      "label_ar": "آراء العملاء",
+      "fields": [
+        {
+          "type": "image",
+          "id": "avatar",
+          "label": "Customer Photo",
+          "label_ar": "صورة العميل"
+        },
+        {
+          "type": "color",
+          "id": "avatar_border_color",
+          "label": "Avatar Border Color",
+          "label_ar": "لون إطار الصورة",
+          "default": "#C6E2FC",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "quote_mark_color",
+          "label": "Quote Icon Color",
+          "label_ar": "لون علامة الاقتباس",
+          "default": "#EBBF02",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "quote_ar",
+          "label": "Quote (Arabic)",
+          "label_ar": "رأي العميل بالعربية",
+          "default": "تجربة رائعة جداً! أليفي كان سعيد ومرتاح طوال الوقت."
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote (English)",
+          "label_ar": "رأي العميل بالإنجليزية",
+          "default": "Amazing experience! My pet was happy and relaxed the entire time."
+        },
+        {
+          "type": "color",
+          "id": "quote_color",
+          "label": "Quote Color",
+          "label_ar": "لون النص",
+          "default": "#43464C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star Rating",
+          "label_ar": "التقييم بالنجوم",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "color",
+          "id": "star_color",
+          "label": "Star Color",
+          "label_ar": "لون النجوم",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "divider_color",
+          "label": "Divider Color",
+          "label_ar": "لون الخط الفاصل",
+          "default": "#E1F0FD",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "select",
+          "id": "author_icon_type",
+          "label": "Label Icon Source",
+          "label_ar": "مصدر أيقونة الوصف",
+          "default": "paw",
+          "options": [
+            { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+            { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+            { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+            { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "author_icon_class",
+          "label": "Label Font Awesome Class",
+          "label_ar": "كلاس الأيقونة (Font Awesome)",
+          "default": "fa-solid fa-paw"
+        },
+        {
+          "type": "image",
+          "id": "author_icon_image",
+          "label": "Label Custom Icon Image",
+          "label_ar": "صورة الأيقونة المخصصة"
+        },
+        {
+          "type": "textarea",
+          "id": "author_icon_svg",
+          "label": "Label Custom SVG Code",
+          "label_ar": "كود SVG للأيقونة",
+          "default": ""
+        },
+        {
+          "type": "color",
+          "id": "author_icon_color",
+          "label": "Label Icon Color",
+          "label_ar": "لون الأيقونة",
+          "default": "#2286D2",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "author_role_ar",
+          "label": "Pet Type / Label (Arabic)",
+          "label_ar": "نوع الأليف / الوصف بالعربية",
+          "default": "صاحبة قطة"
+        },
+        {
+          "type": "text",
+          "id": "author_role",
+          "label": "Pet Type / Label (English)",
+          "label_ar": "نوع الأليف / الوصف بالإنجليزية",
+          "default": "Cat Parent"
+        },
+        {
+          "type": "color",
+          "id": "author_role_color",
+          "label": "Label Text Color",
+          "label_ar": "لون النص",
+          "default": "#2286D2",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+      ],
+      "default": [
+        {
+          "avatar_border_color": "#C6E2FC",
+          "quote_mark_color": "#EBBF02",
+          "quote_ar": "تجربة مريحة جداً، قطتي رجعت مبسوطة وهادئة، والمتابعة اليومية طمّنتني طول السفر.",
+          "quote": "So reassuring! My cat came back calm and happy, and daily updates gave me peace of mind.",
+          "quote_color": "#43464C",
+          "rating": 5,
+          "star_color": "#FED102",
+          "divider_color": "#E1F0FD",
+          "author_icon_type": "paw",
+          "author_icon_class": "fa-solid fa-paw",
+          "author_icon_svg": "",
+          "author_icon_color": "#2286D2",
+          "author_role_ar": "صاحبة قطة",
+          "author_role": "Cat Parent",
+          "author_role_color": "#2286D2",
+          "card_bg": "#FFFFFF"
+        },
+        {
+          "avatar_border_color": "#C6E2FC",
+          "quote_mark_color": "#EBBF02",
+          "quote_ar": "أفضل خدمة رعاية كلاب جربتها! فريق محترف وحنون جداً وبيهتم بكل التفاصيل الصغيرة.",
+          "quote": "Best dog care I've ever tried! Super professional and loving team who care about every detail.",
+          "quote_color": "#43464C",
+          "rating": 5,
+          "star_color": "#FED102",
+          "divider_color": "#E1F0FD",
+          "author_icon_type": "paw",
+          "author_icon_class": "fa-solid fa-paw",
+          "author_icon_svg": "",
+          "author_icon_color": "#2286D2",
+          "author_role_ar": "صاحب كلب",
+          "author_role": "Dog Parent",
+          "author_role_color": "#2286D2",
+          "card_bg": "#FFFFFF"
+        },
+        {
+          "avatar_border_color": "#C6E2FC",
+          "quote_mark_color": "#EBBF02",
+          "quote_ar": "أول مرة أسيب أرنبي وأنا مطمئنة كدا، المكان نظيف جداً والأكل صحي وطازة كل يوم.",
+          "quote": "First time leaving my bunny completely worry-free. Clean space and fresh healthy meals daily.",
+          "quote_color": "#43464C",
+          "rating": 5,
+          "star_color": "#FED102",
+          "divider_color": "#E1F0FD",
+          "author_icon_type": "paw",
+          "author_icon_class": "fa-solid fa-paw",
+          "author_icon_svg": "",
+          "author_icon_color": "#2286D2",
+          "author_role_ar": "صاحبة أرنب",
+          "author_role": "Bunny Parent",
+          "author_role_color": "#2286D2",
+          "card_bg": "#FFFFFF"
+        },
+        {
+          "avatar_border_color": "#C6E2FC",
+          "quote_mark_color": "#EBBF02",
+          "quote_ar": "حتى الطيور لها عناية خاصة عندهم! شكراً فلافي على الاهتمام والصور اللي بتوصلني دايماً.",
+          "quote": "Even birds get special loving care here! Thanks Fluffy for the constant attention and photo updates.",
+          "quote_color": "#43464C",
+          "rating": 5,
+          "star_color": "#FED102",
+          "divider_color": "#E1F0FD",
+          "author_icon_type": "paw",
+          "author_icon_class": "fa-solid fa-paw",
+          "author_icon_svg": "",
+          "author_icon_color": "#2286D2",
+          "author_role_ar": "صاحب طائر",
+          "author_role": "Bird Parent",
+          "author_role_color": "#2286D2",
+          "card_bg": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Top Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Content Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Top Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 36,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Content Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 150
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Bottom Section Spacing – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Section Spacing – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "show_soft_bg": true,
+    "soft_bg_color": "#F1F8FE",
+    "section_bg": "#F1F8FE",
+    "section_bg_video": "",
+    "section_width": "container",
+    "show_decorations": true,
+    "deco_heart_color": "#FED102",
+    "deco_paw_color": "#E1F0FD",
+    "show_header": true,
+    "show_paw_divider": true,
+    "divider_line_color": "#FED102",
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "divider_icon_color": "#FED102",
+    "heading_ar": "ماذا يقول **أصحاب الأليف**؟",
+    "heading": "What Pet Parents **Say**",
+    "title_color": "#090A0C",
+    "highlight_color": "#2286D2",
+    "show_subtitle": false,
+    "subtitle_ar": "تجارب حقيقية من أصحاب الحيوانات الأليفة مع خدمات ومنتجات فلافي.",
+    "subtitle": "Real experiences from pet parents with Fluffy care services and products.",
+    "subtitle_color": "#43464C",
+    "show_curve_line": false,
+    "curve_line_color": "#FED102",
+    "show_banner_image": true,
+    "layout_mode": "slider",
+    "columns_desktop": "4",
+    "columns_tablet": "2",
+    "columns_mobile": "1.25",
+    "show_arrows": false,
+    "arrow_bg_color": "#FFFFFF",
+    "arrow_icon_color": "#052846",
+    "arrow_border_color": "#C6E2FC",
+    "arrow_hover_bg_color": "#FED102",
+    "arrow_hover_icon_color": "#090A0C",
+    "show_dots": true,
+    "dot_active_color": "#FED102",
+    "dot_inactive_color": "#C6E2FC",
+    "loop": true,
+    "autoplay": false,
+    "autoplay_speed": 4500,
+    "items": [
+      {
+        "avatar_border_color": "#C6E2FC",
+        "quote_mark_color": "#EBBF02",
+        "quote_ar": "تجربة مريحة جداً، قطتي رجعت مبسوطة وهادئة، والمتابعة اليومية طمّنتني طول السفر.",
+        "quote": "So reassuring! My cat came back calm and happy, and daily updates gave me peace of mind.",
+        "quote_color": "#43464C",
+        "rating": 5,
+        "star_color": "#FED102",
+        "divider_color": "#E1F0FD",
+        "author_icon_type": "paw",
+        "author_icon_class": "fa-solid fa-paw",
+        "author_icon_svg": "",
+        "author_icon_color": "#2286D2",
+        "author_role_ar": "صاحبة قطة",
+        "author_role": "Cat Parent",
+        "author_role_color": "#2286D2",
+        "card_bg": "#FFFFFF"
+      },
+      {
+        "avatar_border_color": "#C6E2FC",
+        "quote_mark_color": "#EBBF02",
+        "quote_ar": "أفضل خدمة رعاية كلاب جربتها! فريق محترف وحنون جداً وبيهتم بكل التفاصيل الصغيرة.",
+        "quote": "Best dog care I've ever tried! Super professional and loving team who care about every detail.",
+        "quote_color": "#43464C",
+        "rating": 5,
+        "star_color": "#FED102",
+        "divider_color": "#E1F0FD",
+        "author_icon_type": "paw",
+        "author_icon_class": "fa-solid fa-paw",
+        "author_icon_svg": "",
+        "author_icon_color": "#2286D2",
+        "author_role_ar": "صاحب كلب",
+        "author_role": "Dog Parent",
+        "author_role_color": "#2286D2",
+        "card_bg": "#FFFFFF"
+      },
+      {
+        "avatar_border_color": "#C6E2FC",
+        "quote_mark_color": "#EBBF02",
+        "quote_ar": "أول مرة أسيب أرنبي وأنا مطمئنة كدا، المكان نظيف جداً والأكل صحي وطازة كل يوم.",
+        "quote": "First time leaving my bunny completely worry-free. Clean space and fresh healthy meals daily.",
+        "quote_color": "#43464C",
+        "rating": 5,
+        "star_color": "#FED102",
+        "divider_color": "#E1F0FD",
+        "author_icon_type": "paw",
+        "author_icon_class": "fa-solid fa-paw",
+        "author_icon_svg": "",
+        "author_icon_color": "#2286D2",
+        "author_role_ar": "صاحبة أرنب",
+        "author_role": "Bunny Parent",
+        "author_role_color": "#2286D2",
+        "card_bg": "#FFFFFF"
+      },
+      {
+        "avatar_border_color": "#C6E2FC",
+        "quote_mark_color": "#EBBF02",
+        "quote_ar": "حتى الطيور لها عناية خاصة عندهم! شكراً فلافي على الاهتمام والصور اللي بتوصلني دايماً.",
+        "quote": "Even birds get special loving care here! Thanks Fluffy for the constant attention and photo updates.",
+        "quote_color": "#43464C",
+        "rating": 5,
+        "star_color": "#FED102",
+        "divider_color": "#E1F0FD",
+        "author_icon_type": "paw",
+        "author_icon_class": "fa-solid fa-paw",
+        "author_icon_svg": "",
+        "author_icon_color": "#2286D2",
+        "author_role_ar": "صاحب طائر",
+        "author_role": "Bird Parent",
+        "author_role_color": "#2286D2",
+        "card_bg": "#FFFFFF"
+      }
+    ],
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}
