@@ -126,6 +126,32 @@
   {% assign has_custom_bg = true %}
 {% endif %}
 
+{% assign surface_bg_type = section.settings.surface_bg_type | default: 'color' %}
+{% assign surface_img_raw = section.settings.surface_bg_image %}
+{% assign surface_img_url = '' %}
+{% if surface_img_raw != blank %}
+  {% if surface_img_raw.url != blank %}
+    {% assign surface_img_url = surface_img_raw.url %}
+  {% elsif surface_img_raw.src != blank %}
+    {% assign surface_img_url = surface_img_raw.src %}
+  {% else %}
+    {% assign surface_img_url = surface_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign surface_mobile_img_raw = section.settings.surface_bg_mobile_image %}
+{% assign surface_mobile_img_url = surface_img_url %}
+{% if surface_mobile_img_raw != blank %}
+  {% if surface_mobile_img_raw.url != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.url %}
+  {% elsif surface_mobile_img_raw.src != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.src %}
+  {% else %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% assign surface_mobile_video = section.settings.surface_bg_mobile_video | default: section.settings.surface_bg_video %}
+
 {% assign faq_items = section.settings.faqs %}
 
 <section
@@ -154,7 +180,39 @@
   {% endif %}
 
   <div class="fl-faq__inner">
-    <div class="fl-faq__surface">
+    <div
+      class="fl-faq__surface{% if surface_bg_type == 'image' or surface_bg_type == 'video' %} fl-faq__surface--has-media{% endif %}"
+      {% if surface_bg_type == 'none' %}
+        style="background: transparent;"
+      {% endif %}
+    >
+      {% if surface_bg_type == 'image' %}
+        {% if surface_img_url != blank %}
+          <div class="fl-faq__surface-bg fl-faq__surface-bg--desktop" aria-hidden="true">
+            <img src="{{ surface_img_url }}" alt="" class="fl-faq__bg-img" loading="lazy">
+          </div>
+        {% endif %}
+        {% if surface_mobile_img_url != blank %}
+          <div class="fl-faq__surface-bg fl-faq__surface-bg--mobile" aria-hidden="true">
+            <img src="{{ surface_mobile_img_url }}" alt="" class="fl-faq__bg-img" loading="lazy">
+          </div>
+        {% endif %}
+      {% elsif surface_bg_type == 'video' %}
+        {% if section.settings.surface_bg_video != blank %}
+          <div class="fl-faq__surface-bg fl-faq__surface-bg--desktop" aria-hidden="true">
+            <video class="fl-faq__bg-video" autoplay muted loop playsinline>
+              <source src="{{ section.settings.surface_bg_video }}">
+            </video>
+          </div>
+        {% endif %}
+        {% if surface_mobile_video != blank %}
+          <div class="fl-faq__surface-bg fl-faq__surface-bg--mobile" aria-hidden="true">
+            <video class="fl-faq__bg-video" autoplay muted loop playsinline>
+              <source src="{{ surface_mobile_video }}">
+            </video>
+          </div>
+        {% endif %}
+      {% endif %}
       {% if show_decorations %}
         <span class="fl-faq__deco fl-faq__deco--1" aria-hidden="true">
           <svg viewBox="0 0 96 96" width="60" height="60" fill="currentColor">
@@ -303,35 +361,35 @@
 
 <style>
   #fl-faq-{{ section_id }} {
-    --fl-faq-surface: {% if use_custom_colors %}{{ section.settings.surface_bg_color | default: '#F1F8FE' }}{% else %}#F1F8FE{% endif %};
+    --fl-faq-surface: {% if surface_bg_type == 'color' %}{{ section.settings.surface_bg_color | default: 'var(--color-surface-soft, #F1F8FE)' }}{% else %}transparent{% endif %};
     --fl-faq-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
     --fl-faq-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-hdr-divider-line: {% if use_custom_colors %}{{ section.settings.divider_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-hdr-divider-icon: {% if use_custom_colors %}{{ section.settings.divider_icon_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-hdr-title: var(--fl-faq-title);
     --fl-hdr-highlight: var(--fl-faq-highlight);
-    --fl-hdr-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}var(--text-color-secondary, #43464C){% endif %};
+    --fl-hdr-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent)){% endif %};
     --fl-hdr-curve: {% if use_custom_colors %}{{ section.settings.curve_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-faq-item-bg: var(--color-background-card, #FFFFFF);
-    --fl-faq-item-border: #C6E2FC;
+    --fl-faq-item-border: var(--color-border-soft, #C6E2FC);
     --fl-faq-item-open-border: var(--color-primary, #FED102);
     --fl-faq-q: var(--text-color, #090A0C);
     --fl-faq-a: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
-    --fl-faq-toggle-bg: #E1F0FD;
-    --fl-faq-toggle-icon: #0E4674;
+    --fl-faq-toggle-bg: var(--color-surface-soft, #E1F0FD);
+    --fl-faq-toggle-icon: var(--color-discrimination, #0E4674);
     --fl-faq-toggle-open-bg: var(--color-primary, #FED102);
     --fl-faq-toggle-open-icon: var(--text-color, #090A0C);
     --fl-faq-support-bg: {% if use_custom_colors %}{{ section.settings.support_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-faq-support-title: {% if use_custom_colors %}{{ section.settings.support_title_color | default: '#F9F9FA' }}{% else %}#F9F9FA{% endif %};
-    --fl-faq-support-desc: {% if use_custom_colors %}{{ section.settings.support_desc_color | default: '#D9E2EC' }}{% else %}color-mix(in srgb, #F9F9FA 85%, transparent){% endif %};
+    --fl-faq-support-title: {% if use_custom_colors %}{{ section.settings.support_title_color | default: '#F9F9FA' }}{% else %}var(--text-color-secondary, #FFFFFF){% endif %};
+    --fl-faq-support-desc: {% if use_custom_colors %}{{ section.settings.support_desc_color | default: '#D9E2EC' }}{% else %}color-mix(in srgb, var(--text-color-secondary, #FFFFFF) 85%, transparent){% endif %};
     --fl-faq-badge-bg: {% if use_custom_colors %}{{ section.settings.support_badge_bg | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-faq-badge-icon: {% if use_custom_colors %}{{ section.settings.support_badge_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
     --fl-faq-btn-bg: {% if use_custom_colors %}{{ section.settings.cta_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-faq-btn-text: {% if use_custom_colors %}{{ section.settings.cta_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
-    --fl-faq-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
-    --fl-faq-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-faq-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
+    --fl-faq-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
     --fl-faq-btn-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-faq-deco: #E1F0FD;
+    --fl-faq-deco: var(--color-surface-soft, #E1F0FD);
 
     position: relative;
     width: 100%;
@@ -342,12 +400,21 @@
     font-family: var(--font-body, 'Tajawal', sans-serif);
   }
 
-  #fl-faq-{{ section_id }} .fl-faq__bg-layer {
+  #fl-faq-{{ section_id }} .fl-faq__bg-layer,
+  #fl-faq-{{ section_id }} .fl-faq__surface-bg {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__surface-bg--desktop {
+    display: none;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__surface-bg--mobile {
+    display: block;
   }
 
   #fl-faq-{{ section_id }} .fl-faq__bg-img,
@@ -356,6 +423,10 @@
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__bg-img {
+    object-fit: inherit;
   }
 
   #fl-faq-{{ section_id }} .fl-faq__inner {
@@ -376,6 +447,11 @@
     position: relative;
     overflow: clip;
     background: transparent;
+  }
+
+  #fl-faq-{{ section_id }} .fl-faq__surface--has-media {
+    border-radius: 28px;
+    padding: 20px 14px;
   }
 
   #fl-faq-{{ section_id }} .fl-faq__deco {
@@ -653,6 +729,14 @@
       padding: 48px;
     }
 
+    #fl-faq-{{ section_id }} .fl-faq__surface-bg--desktop {
+      display: block;
+    }
+
+    #fl-faq-{{ section_id }} .fl-faq__surface-bg--mobile {
+      display: none;
+    }
+
     #fl-faq-{{ section_id }} .fl-faq__deco {
       display: block;
     }
@@ -871,12 +955,60 @@
       "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
     },
     {
+      "type": "header",
+      "content": "Section Card Background",
+      "content_ar": "خلفية إطار القسم"
+    },
+    {
+      "type": "select",
+      "id": "surface_bg_type",
+      "label": "Section Card Background Type",
+      "label_ar": "نوع خلفية إطار القسم",
+      "default": "color",
+      "options": [
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" },
+        { "value": "none", "label": "Transparent", "label_ar": "شفاف (بدون خلفية)" }
+      ]
+    },
+    {
       "type": "color",
       "id": "surface_bg_color",
-      "label": "Card Container Background (Desktop)",
-      "label_ar": "لون خلفية إطار القسم – شاشة كبيرة",
+      "label": "Section Card Color",
+      "label_ar": "لون خلفية إطار القسم",
       "default": "#F1F8FE",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.surface_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_image",
+      "label": "Section Card Image (Desktop)",
+      "label_ar": "صورة خلفية إطار القسم – شاشة كبيرة",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_mobile_image",
+      "label": "Section Card Image (Mobile)",
+      "label_ar": "صورة خلفية إطار القسم – جوال",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_video",
+      "label": "Section Card Video URL – Desktop (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – شاشة كبيرة (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_mobile_video",
+      "label": "Section Card Video URL – Mobile (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – جوال (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
     },
     {
       "type": "header",
@@ -1559,7 +1691,10 @@
     "section_bg_type": "none",
     "section_bg": "#F9F9FA",
     "section_bg_video": "",
+    "surface_bg_type": "color",
     "surface_bg_color": "#F1F8FE",
+    "surface_bg_video": "",
+    "surface_bg_mobile_video": "",
     "section_width": "container",
     "show_decorations": true,
     "show_paw_divider": true,

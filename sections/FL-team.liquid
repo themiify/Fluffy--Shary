@@ -28,11 +28,6 @@
   {% assign show_decorations = false %}
 {% endif %}
 
-{% assign show_socials = true %}
-{% if section.settings.show_socials == false %}
-  {% assign show_socials = false %}
-{% endif %}
-
 {% assign debug_mode = false %}
 {% if section.settings.debug_mode == true %}
   {% assign debug_mode = true %}
@@ -41,6 +36,19 @@
 {% assign eyebrow_text = section.settings.eyebrow_text | default: 'Our Team' %}
 {% if shop.locale == 'ar' %}
   {% assign eyebrow_text = section.settings.eyebrow_text_ar | default: 'فريقنا' %}
+{% endif %}
+
+{% assign eyebrow_icon_type = section.settings.eyebrow_icon_type | default: 'paw' %}
+{% assign eyebrow_icon_img_raw = section.settings.eyebrow_icon_image %}
+{% assign eyebrow_icon_img_url = '' %}
+{% if eyebrow_icon_img_raw != blank %}
+  {% if eyebrow_icon_img_raw.url != blank %}
+    {% assign eyebrow_icon_img_url = eyebrow_icon_img_raw.url %}
+  {% elsif eyebrow_icon_img_raw.src != blank %}
+    {% assign eyebrow_icon_img_url = eyebrow_icon_img_raw.src %}
+  {% else %}
+    {% assign eyebrow_icon_img_url = eyebrow_icon_img_raw | image_url %}
+  {% endif %}
 {% endif %}
 
 {% assign heading_text = section.settings.heading | default: 'Meet Our **Experts**' %}
@@ -152,16 +160,25 @@
       <div class="fl-team__header-text">
         {% if show_eyebrow and eyebrow_text != blank %}
           <div class="fl-team__eyebrow">
-            <span class="fl-team__eyebrow-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
-                <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
-                <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
-                <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
-                <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
-              </svg>
-            </span>
             <span>{{ eyebrow_text }}</span>
+            <span class="fl-team__eyebrow-icon" aria-hidden="true">
+              {% if eyebrow_icon_type == 'fa' and section.settings.eyebrow_icon_class != blank %}
+                <i class="{{ section.settings.eyebrow_icon_class }}" aria-hidden="true"></i>
+              {% elsif eyebrow_icon_type == 'image' and eyebrow_icon_img_url != blank %}
+                <img src="{{ eyebrow_icon_img_url }}" alt="" loading="lazy">
+              {% elsif eyebrow_icon_type == 'custom_svg' and section.settings.eyebrow_icon_svg != blank %}
+                {{ section.settings.eyebrow_icon_svg }}
+              {% else %}
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                  <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                  <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                  <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                  <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                  <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                </svg>
+              {% endif %}
+            </span>
+            
           </div>
         {% endif %}
 
@@ -245,6 +262,12 @@
                 role="tab"
                 aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
                 data-fl-team-tab="{{ forloop.index0 }}"
+                {% if use_custom_colors and use_picked == false %}
+                  style="
+                    {% if member.name_color != blank %}--fl-tm-name: {{ member.name_color }};{% endif %}
+                    {% if member.role_color != blank %}--fl-tm-role: {{ member.role_color }};{% endif %}
+                  "
+                {% endif %}
               >
                 <span class="fl-team__selector-avatar">
                   {% if m_img_url != blank %}
@@ -338,6 +361,21 @@
               role="tabpanel"
               data-fl-team-panel="{{ forloop.index0 }}"
               {% unless forloop.first %}hidden{% endunless %}
+              {% if use_custom_colors and use_picked == false %}
+                style="
+                  {% if member.card_bg != blank %}--fl-tm-card-bg: {{ member.card_bg }};{% endif %}
+                  {% if member.name_color != blank %}--fl-tm-name: {{ member.name_color }};{% endif %}
+                  {% if member.role_color != blank %}--fl-tm-role: {{ member.role_color }};{% endif %}
+                  {% if member.bio_color != blank %}--fl-tm-bio: {{ member.bio_color }};{% endif %}
+                  {% if member.cta_bg_color != blank %}--fl-tm-btn-bg: {{ member.cta_bg_color }};{% endif %}
+                  {% if member.cta_text_color != blank %}--fl-tm-btn-text: {{ member.cta_text_color }};{% endif %}
+                  {% if member.cta_icon_bg_color != blank %}--fl-tm-btn-icon-bg: {{ member.cta_icon_bg_color }};{% endif %}
+                  {% if member.cta_hover_bg_color != blank %}--fl-tm-btn-hover-bg: {{ member.cta_hover_bg_color }};{% endif %}
+                  {% if member.cta_hover_text_color != blank %}--fl-tm-btn-hover-text: {{ member.cta_hover_text_color }};{% endif %}
+                  {% if member.cta_hover_icon_bg_color != blank %}--fl-tm-btn-hover-icon-bg: {{ member.cta_hover_icon_bg_color }};{% endif %}
+                  {% if member.cta_hover_icon_color != blank %}--fl-tm-btn-hover-icon: {{ member.cta_hover_icon_color }};{% endif %}
+                "
+              {% endif %}
             >
               <div class="fl-team__card-media">
                 {% if m_img_url != blank %}
@@ -380,9 +418,8 @@
                     <span>{{ m_btn }}</span>
                   </a>
 
-                  {% if show_socials %}
-                    {% if m_ig != blank or m_tw != blank or m_li != blank or m_fb != blank or m_yt != blank %}
-                      <div class="fl-team__socials">
+                  {% if m_ig != blank or m_tw != blank or m_li != blank or m_fb != blank or m_yt != blank %}
+                    <div class="fl-team__socials">
                         {% if m_ig != blank %}
                           <a href="{{ m_ig }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="fl-team__social-link">
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -420,8 +457,7 @@
                             </svg>
                           </a>
                         {% endif %}
-                      </div>
-                    {% endif %}
+                    </div>
                   {% endif %}
                 </div>
               </div>
@@ -442,26 +478,28 @@
 <style>
   #fl-team-{{ section_id }} {
     --fl-tm-eyebrow: {% if use_custom_colors %}{{ section.settings.eyebrow_color | default: '#996801' }}{% else %}color-mix(in srgb, var(--color-primary, #FED102) 60%, #3E2A00){% endif %};
-    --fl-tm-eyebrow-bg: {% if use_custom_colors %}{{ section.settings.eyebrow_bg_color | default: '#C6E2FC' }}{% else %}#C6E2FC{% endif %};
+    --fl-tm-eyebrow-bg: {% if use_custom_colors %}{{ section.settings.eyebrow_bg_color | default: '#C6E2FC' }}{% else %}var(--color-border-soft, #C6E2FC){% endif %};
+    --fl-tm-eyebrow-icon: {{ section.settings.eyebrow_icon_color | default: 'var(--color-primary, #FED102)' }};
     --fl-tm-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
     --fl-tm-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-tm-card-bg: {% if use_custom_colors %}{{ section.settings.card_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
     --fl-tm-name: {% if use_custom_colors %}{{ section.settings.member_name_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-tm-role: {% if use_custom_colors %}{{ section.settings.member_role_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
-    --fl-tm-role-mobile: #2286D2;
-    --fl-tm-bio: {% if use_custom_colors %}{{ section.settings.member_bio_color | default: '#575B62' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 65%, transparent){% endif %};
+    --fl-tm-role: {% if use_custom_colors %}{{ section.settings.member_role_color | default: '#43464C' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent)){% endif %};
+    --fl-tm-role-mobile: var(--color-discrimination, #0E4674);
+    --fl-tm-bio: {% if use_custom_colors %}{{ section.settings.member_bio_color | default: '#575B62' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 65%, transparent)){% endif %};
     --fl-tm-accent: {% if use_custom_colors %}{{ section.settings.accent_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-tm-btn-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-tm-btn-text: {% if use_custom_colors %}{{ section.settings.primary_btn_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
-    --fl-tm-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-tm-btn-icon-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_icon_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
     --fl-tm-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-tm-btn-hover-text: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-tm-btn-hover-text: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_text_color | default: '#FFFFFF' }}{% else %}var(--text-color-secondary, #FFFFFF){% endif %};
     --fl-tm-btn-hover-icon-bg: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_icon_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-tm-btn-hover-icon: {% if use_custom_colors %}{{ section.settings.primary_btn_hover_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
-    --fl-tm-sec-btn-border: {% if use_custom_colors %}{{ section.settings.secondary_btn_border_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
-    --fl-tm-sec-btn-text: {% if use_custom_colors %}{{ section.settings.secondary_btn_text_color | default: '#1C1D21' }}{% else %}var(--text-color, #1C1D21){% endif %};
-    --fl-tm-track: #E3E4E5;
-    --fl-tm-deco: #C6E2FC;
+    --fl-tm-sec-btn-bg: {% if use_custom_colors %}{{ section.settings.secondary_btn_bg_color | default: '#FFFFFF' }}{% else %}transparent{% endif %};
+    --fl-tm-sec-btn-border: {% if use_custom_colors %}{{ section.settings.secondary_btn_border_color | default: '#43464C' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent)){% endif %};
+    --fl-tm-sec-btn-text: {% if use_custom_colors %}{{ section.settings.secondary_btn_text_color | default: '#1C1D21' }}{% else %}var(--text-color, #090A0C){% endif %};
+    --fl-tm-track: var(--color-border-soft, #E3E4E5);
+    --fl-tm-deco: var(--color-border-soft, #C6E2FC);
 
     position: relative;
     width: 100%;
@@ -550,6 +588,19 @@
     color: currentColor;
   }
 
+  #fl-team-{{ section_id }} .fl-team__eyebrow-icon svg,
+  #fl-team-{{ section_id }} .fl-team__eyebrow-icon img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-team-{{ section_id }} .fl-team__eyebrow-icon i {
+    font-size: 15px;
+    line-height: 1;
+  }
+
   #fl-team-{{ section_id }} .fl-team__heading {
     margin: 0;
     font-family: var(--font-heading, var(--font-body, 'Tajawal', sans-serif));
@@ -582,7 +633,7 @@
     border-radius: 999px;
     border: 1.5px solid var(--fl-tm-sec-btn-border);
     color: var(--fl-tm-sec-btn-text);
-    background: transparent;
+    background-color: var(--fl-tm-sec-btn-bg, transparent);
     text-decoration: none;
     font-size: 15px;
     font-weight: 700;
@@ -797,7 +848,7 @@
     font-weight: 700;
     line-height: 24px;
     box-sizing: border-box;
-    box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
+    {% comment %} box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28); {% endcomment %}
     transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
   }
 
@@ -808,7 +859,7 @@
   #fl-team-{{ section_id }} .fl-team__primary-btn:hover {
     background-color: var(--fl-tm-btn-hover-bg, #052846);
     color: var(--fl-tm-btn-hover-text, #FFFFFF);
-    box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
+    {% comment %} box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28); {% endcomment %}
   }
 
   #fl-team-{{ section_id }} .fl-team__primary-btn-icon {
@@ -910,7 +961,7 @@
     }
 
     #fl-team-{{ section_id }} .fl-team__eyebrow-icon {
-      color: var(--fl-tm-highlight);
+      color: var(--fl-tm-eyebrow-icon);
     }
 
     #fl-team-{{ section_id }} .fl-team__heading {
@@ -1205,14 +1256,6 @@
       "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
     },
     {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Accent Indicator Color",
-      "label_ar": "لون التمييز والمؤشر",
-      "default": "#FED102",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
       "type": "header",
       "content": "Section Width",
       "content_ar": "عرض القسم"
@@ -1278,6 +1321,51 @@
       "label_ar": "لون خلفية العنوان الترويجي – جوال",
       "default": "#C6E2FC",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_icon_type",
+      "label": "Eyebrow Icon Source",
+      "label_ar": "مصدر أيقونة العنوان الترويجي",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_eyebrow == true }}",
+      "options": [
+        { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_icon_class",
+      "label": "Eyebrow Font Awesome Class",
+      "label_ar": "كلاس أيقونة العنوان الترويجي (Font Awesome)",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.eyebrow_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "eyebrow_icon_image",
+      "label": "Eyebrow Custom Icon Image",
+      "label_ar": "صورة أيقونة العنوان الترويجي",
+      "visible_if": "{{ section.settings.eyebrow_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "eyebrow_icon_svg",
+      "label": "Eyebrow Custom SVG Code",
+      "label_ar": "كود SVG لأيقونة العنوان الترويجي",
+      "default": "",
+      "visible_if": "{{ section.settings.eyebrow_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_icon_color",
+      "label": "Eyebrow Icon Color",
+      "label_ar": "لون أيقونة العنوان الترويجي",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.eyebrow_icon_type != 'image' }}"
     },
     {
       "type": "text",
@@ -1346,6 +1434,14 @@
     },
     {
       "type": "color",
+      "id": "secondary_btn_bg_color",
+      "label": "Header Button Background Color",
+      "label_ar": "لون خلفية زر عرض الفريق",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
       "id": "secondary_btn_border_color",
       "label": "Header Button Border Color",
       "label_ar": "لون حدود زر عرض الفريق",
@@ -1371,7 +1467,7 @@
       "label": "Card Background Color",
       "label_ar": "لون خلفية البطاقة",
       "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1379,7 +1475,7 @@
       "label": "Member Name Color",
       "label_ar": "لون اسم العضو",
       "default": "#052846",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1387,7 +1483,7 @@
       "label": "Member Role Color",
       "label_ar": "لون المسمى الوظيفي",
       "default": "#43464C",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1395,28 +1491,23 @@
       "label": "Member Bio Color",
       "label_ar": "لون نبذة العضو",
       "default": "#575B62",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_socials",
-      "label": "Show Social Links",
-      "label_ar": "إظهار أيقونات التواصل الاجتماعي",
-      "default": true
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "text",
       "id": "primary_btn_text_ar",
       "label": "Default Button Text (Arabic)",
       "label_ar": "نص الزر الافتراضي بالعربية",
-      "default": "احجز الآن"
+      "default": "احجز الآن",
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "text",
       "id": "primary_btn_text",
       "label": "Default Button Text (English)",
       "label_ar": "نص الزر الافتراضي بالإنجليزية",
-      "default": "Book Now"
+      "default": "Book Now",
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1424,7 +1515,7 @@
       "label": "Button Background Color",
       "label_ar": "لون خلفية الزر",
       "default": "#FED102",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1432,7 +1523,7 @@
       "label": "Button Text Color",
       "label_ar": "لون نص الزر",
       "default": "#090A0C",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1440,7 +1531,7 @@
       "label": "Button Icon Circle Color",
       "label_ar": "لون دائرة أيقونة الزر",
       "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1448,7 +1539,7 @@
       "label": "Button Hover Background Color",
       "label_ar": "لون خلفية الزر عند التمرير",
       "default": "#052846",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1456,7 +1547,7 @@
       "label": "Button Hover Text Color",
       "label_ar": "لون نص الزر عند التمرير",
       "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1464,7 +1555,7 @@
       "label": "Button Hover Icon Circle Color",
       "label_ar": "لون دائرة أيقونة الزر عند التمرير",
       "default": "#FED102",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "color",
@@ -1472,12 +1563,20 @@
       "label": "Button Hover Icon Color",
       "label_ar": "لون أيقونة الزر عند التمرير",
       "default": "#090A0C",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
     },
     {
       "type": "header",
       "content": "Team Members Data",
       "content_ar": "بيانات فريق العمل"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Active Border & Indicator Color",
+      "label_ar": "لون إطار ومؤشر العضو النشط",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
     },
     {
       "type": "select",
@@ -1507,60 +1606,104 @@
       "visible_if": "{{ section.settings.data_source == 'manual' }}",
       "default": [
         {
+          "card_bg": "#FFFFFF",
           "name_ar": "د. عمر حسن",
           "name": "Dr. Omar Hassan",
+          "name_color": "#052846",
           "role_ar": "طبيب بيطري أول",
           "role": "Senior Veterinarian",
+          "role_color": "#43464C",
           "bio_ar": "خبرة تزيد عن 10 سنوات في رعاية الحيوانات الأليفة والتغذية السليمة والفحوصات الدورية، مع شغف حقيقي بتوفير بيئة مريحة وآمنة لكل أليف.",
           "bio": "Over 10 years of experience in pet care, nutrition, and preventive medicine with a passion for keeping every pet calm and healthy.",
+          "bio_color": "#575B62",
           "cta_text_ar": "احجز الآن",
           "cta_text": "Book Now",
           "cta_url": "/contact-us",
+          "cta_bg_color": "#FED102",
+          "cta_text_color": "#090A0C",
+          "cta_icon_bg_color": "#FFFFFF",
+          "cta_hover_bg_color": "#052846",
+          "cta_hover_text_color": "#FFFFFF",
+          "cta_hover_icon_bg_color": "#FED102",
+          "cta_hover_icon_color": "#090A0C",
           "instagram": "#",
           "twitter": "#",
           "linkedin": "#",
           "facebook": "#"
         },
         {
+          "card_bg": "#FFFFFF",
           "name_ar": "سارة العتيبي",
           "name": "Sara Al-Otaibi",
+          "name_color": "#052846",
           "role_ar": "أخصائية عناية وتنظيف",
           "role": "Grooming Specialist",
+          "role_color": "#43464C",
           "bio_ar": "متخصصة في جلسات الاستحمام والتصفيف اللطيف للقطط والكلاب باستخدام منتجات عضوية آمنة ولطيفة على البشرة والفراء.",
           "bio": "Specialist in gentle baths and styling for cats and dogs using safe, organic, skin-friendly products.",
+          "bio_color": "#575B62",
           "cta_text_ar": "احجز الآن",
           "cta_text": "Book Now",
           "cta_url": "/contact-us",
+          "cta_bg_color": "#FED102",
+          "cta_text_color": "#090A0C",
+          "cta_icon_bg_color": "#FFFFFF",
+          "cta_hover_bg_color": "#052846",
+          "cta_hover_text_color": "#FFFFFF",
+          "cta_hover_icon_bg_color": "#FED102",
+          "cta_hover_icon_color": "#090A0C",
           "instagram": "#",
           "twitter": "",
           "linkedin": "",
           "facebook": ""
         },
         {
+          "card_bg": "#FFFFFF",
           "name_ar": "خالد المنصور",
           "name": "Khaled Al-Mansour",
+          "name_color": "#052846",
           "role_ar": "مدرب سلوك حيوانات",
           "role": "Pet Behavior Trainer",
+          "role_color": "#43464C",
           "bio_ar": "يساعد المربين على بناء علاقة متوازنة وممتعة مع أليفهم من خلال برامج تدريب إيجابية تناسب كل عمر وفصيلة.",
           "bio": "Helps pet parents build happy, balanced bonds through positive reinforcement training tailored to every breed.",
+          "bio_color": "#575B62",
           "cta_text_ar": "احجز الآن",
           "cta_text": "Book Now",
           "cta_url": "/contact-us",
+          "cta_bg_color": "#FED102",
+          "cta_text_color": "#090A0C",
+          "cta_icon_bg_color": "#FFFFFF",
+          "cta_hover_bg_color": "#052846",
+          "cta_hover_text_color": "#FFFFFF",
+          "cta_hover_icon_bg_color": "#FED102",
+          "cta_hover_icon_color": "#090A0C",
           "instagram": "#",
           "twitter": "#",
           "linkedin": "",
           "facebook": ""
         },
         {
+          "card_bg": "#FFFFFF",
           "name_ar": "نورة السالم",
           "name": "Noura Al-Salem",
+          "name_color": "#052846",
           "role_ar": "منسقة رعاية منزلية",
           "role": "Home Care Coordinator",
+          "role_color": "#43464C",
           "bio_ar": "تشرف على زيارات الرعاية المنزلية والإقامة اليومية لضمان راحة وأمان أليفك مع تحديثات مستمرة بالصور.",
           "bio": "Coordinates home visits and daily boarding care so your pet stays happy and safe with regular photo updates.",
+          "bio_color": "#575B62",
           "cta_text_ar": "احجز الآن",
           "cta_text": "Book Now",
           "cta_url": "/contact-us",
+          "cta_bg_color": "#FED102",
+          "cta_text_color": "#090A0C",
+          "cta_icon_bg_color": "#FFFFFF",
+          "cta_hover_bg_color": "#052846",
+          "cta_hover_text_color": "#FFFFFF",
+          "cta_hover_icon_bg_color": "#FED102",
+          "cta_hover_icon_color": "#090A0C",
           "instagram": "#",
           "twitter": "",
           "linkedin": "#",
@@ -1573,6 +1716,14 @@
           "id": "image",
           "label": "Member Photo",
           "label_ar": "صورة العضو"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
         },
         {
           "type": "text",
@@ -1589,6 +1740,14 @@
           "default": "Dr. Omar Hassan"
         },
         {
+          "type": "color",
+          "id": "name_color",
+          "label": "Member Name Color",
+          "label_ar": "لون اسم العضو",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
           "type": "text",
           "id": "role_ar",
           "label": "Role (Arabic)",
@@ -1603,6 +1762,14 @@
           "default": "Senior Veterinarian"
         },
         {
+          "type": "color",
+          "id": "role_color",
+          "label": "Member Role Color",
+          "label_ar": "لون المسمى الوظيفي",
+          "default": "#43464C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
           "type": "textarea",
           "id": "bio_ar",
           "label": "Bio (Arabic)",
@@ -1615,6 +1782,14 @@
           "label": "Bio (English)",
           "label_ar": "نبذة بالإنجليزية",
           "default": "Over 10 years of experience in pet care and nutrition."
+        },
+        {
+          "type": "color",
+          "id": "bio_color",
+          "label": "Member Bio Color",
+          "label_ar": "لون نبذة العضو",
+          "default": "#575B62",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
         },
         {
           "type": "text",
@@ -1636,6 +1811,62 @@
           "label": "Button Link",
           "label_ar": "رابط الزر",
           "default": "/contact-us"
+        },
+        {
+          "type": "color",
+          "id": "cta_bg_color",
+          "label": "Button Background Color",
+          "label_ar": "لون خلفية الزر",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_text_color",
+          "label": "Button Text Color",
+          "label_ar": "لون نص الزر",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_icon_bg_color",
+          "label": "Button Icon Circle Color",
+          "label_ar": "لون دائرة أيقونة الزر",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_bg_color",
+          "label": "Button Hover Background Color",
+          "label_ar": "لون خلفية الزر عند التمرير",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_text_color",
+          "label": "Button Hover Text Color",
+          "label_ar": "لون نص الزر عند التمرير",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_icon_bg_color",
+          "label": "Button Hover Icon Circle Color",
+          "label_ar": "لون دائرة أيقونة الزر عند التمرير",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_icon_color",
+          "label": "Button Hover Icon Color",
+          "label_ar": "لون أيقونة الزر عند التمرير",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
         },
         {
           "type": "text",
@@ -1747,6 +1978,10 @@
     "eyebrow_text": "Our Team",
     "eyebrow_color": "#996801",
     "eyebrow_bg_color": "#C6E2FC",
+    "eyebrow_icon_type": "paw",
+    "eyebrow_icon_class": "fa-solid fa-paw",
+    "eyebrow_icon_svg": "",
+    "eyebrow_icon_color": "#EBBF02",
     "heading_ar": "تعرّف على **خبراء الرعاية**",
     "heading": "Meet Our **Experts**",
     "title_color": "#052846",
@@ -1755,13 +1990,13 @@
     "secondary_btn_text_ar": "عرض جميع الفريق",
     "secondary_btn_text": "View All Team",
     "secondary_btn_url": "/team",
+    "secondary_btn_bg_color": "#FFFFFF",
     "secondary_btn_border_color": "#43464C",
     "secondary_btn_text_color": "#1C1D21",
     "card_bg_color": "#FFFFFF",
     "member_name_color": "#052846",
     "member_role_color": "#43464C",
     "member_bio_color": "#575B62",
-    "show_socials": true,
     "primary_btn_text_ar": "احجز الآن",
     "primary_btn_text": "Book Now",
     "primary_btn_bg_color": "#FED102",
@@ -1775,60 +2010,104 @@
     "team_ids": [],
     "members": [
       {
+        "card_bg": "#FFFFFF",
         "name_ar": "د. عمر حسن",
         "name": "Dr. Omar Hassan",
+        "name_color": "#052846",
         "role_ar": "طبيب بيطري أول",
         "role": "Senior Veterinarian",
+        "role_color": "#43464C",
         "bio_ar": "خبرة تزيد عن 10 سنوات في رعاية الحيوانات الأليفة والتغذية السليمة والفحوصات الدورية، مع شغف حقيقي بتوفير بيئة مريحة وآمنة لكل أليف.",
         "bio": "Over 10 years of experience in pet care, nutrition, and preventive medicine with a passion for keeping every pet calm and healthy.",
+        "bio_color": "#575B62",
         "cta_text_ar": "احجز الآن",
         "cta_text": "Book Now",
         "cta_url": "/contact-us",
+        "cta_bg_color": "#FED102",
+        "cta_text_color": "#090A0C",
+        "cta_icon_bg_color": "#FFFFFF",
+        "cta_hover_bg_color": "#052846",
+        "cta_hover_text_color": "#FFFFFF",
+        "cta_hover_icon_bg_color": "#FED102",
+        "cta_hover_icon_color": "#090A0C",
         "instagram": "#",
         "twitter": "#",
         "linkedin": "#",
         "facebook": "#"
       },
       {
+        "card_bg": "#FFFFFF",
         "name_ar": "سارة العتيبي",
         "name": "Sara Al-Otaibi",
+        "name_color": "#052846",
         "role_ar": "أخصائية عناية وتنظيف",
         "role": "Grooming Specialist",
+        "role_color": "#43464C",
         "bio_ar": "متخصصة في جلسات الاستحمام والتصفيف اللطيف للقطط والكلاب باستخدام منتجات عضوية آمنة ولطيفة على البشرة والفراء.",
         "bio": "Specialist in gentle baths and styling for cats and dogs using safe, organic, skin-friendly products.",
+        "bio_color": "#575B62",
         "cta_text_ar": "احجز الآن",
         "cta_text": "Book Now",
         "cta_url": "/contact-us",
+        "cta_bg_color": "#FED102",
+        "cta_text_color": "#090A0C",
+        "cta_icon_bg_color": "#FFFFFF",
+        "cta_hover_bg_color": "#052846",
+        "cta_hover_text_color": "#FFFFFF",
+        "cta_hover_icon_bg_color": "#FED102",
+        "cta_hover_icon_color": "#090A0C",
         "instagram": "#",
         "twitter": "",
         "linkedin": "",
         "facebook": ""
       },
       {
+        "card_bg": "#FFFFFF",
         "name_ar": "خالد المنصور",
         "name": "Khaled Al-Mansour",
+        "name_color": "#052846",
         "role_ar": "مدرب سلوك حيوانات",
         "role": "Pet Behavior Trainer",
+        "role_color": "#43464C",
         "bio_ar": "يساعد المربين على بناء علاقة متوازنة وممتعة مع أليفهم من خلال برامج تدريب إيجابية تناسب كل عمر وفصيلة.",
         "bio": "Helps pet parents build happy, balanced bonds through positive reinforcement training tailored to every breed.",
+        "bio_color": "#575B62",
         "cta_text_ar": "احجز الآن",
         "cta_text": "Book Now",
         "cta_url": "/contact-us",
+        "cta_bg_color": "#FED102",
+        "cta_text_color": "#090A0C",
+        "cta_icon_bg_color": "#FFFFFF",
+        "cta_hover_bg_color": "#052846",
+        "cta_hover_text_color": "#FFFFFF",
+        "cta_hover_icon_bg_color": "#FED102",
+        "cta_hover_icon_color": "#090A0C",
         "instagram": "#",
         "twitter": "#",
         "linkedin": "",
         "facebook": ""
       },
       {
+        "card_bg": "#FFFFFF",
         "name_ar": "نورة السالم",
         "name": "Noura Al-Salem",
+        "name_color": "#052846",
         "role_ar": "منسقة رعاية منزلية",
         "role": "Home Care Coordinator",
+        "role_color": "#43464C",
         "bio_ar": "تشرف على زيارات الرعاية المنزلية والإقامة اليومية لضمان راحة وأمان أليفك مع تحديثات مستمرة بالصور.",
         "bio": "Coordinates home visits and daily boarding care so your pet stays happy and safe with regular photo updates.",
+        "bio_color": "#575B62",
         "cta_text_ar": "احجز الآن",
         "cta_text": "Book Now",
         "cta_url": "/contact-us",
+        "cta_bg_color": "#FED102",
+        "cta_text_color": "#090A0C",
+        "cta_icon_bg_color": "#FFFFFF",
+        "cta_hover_bg_color": "#052846",
+        "cta_hover_text_color": "#FFFFFF",
+        "cta_hover_icon_bg_color": "#FED102",
+        "cta_hover_icon_color": "#090A0C",
         "instagram": "#",
         "twitter": "",
         "linkedin": "#",

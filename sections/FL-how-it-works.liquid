@@ -22,9 +22,9 @@
   {% assign show_header = false %}
 {% endif %}
 
-{% assign show_eyebrow_lines = true %}
-{% if section.settings.show_eyebrow_lines == false %}
-  {% assign show_eyebrow_lines = false %}
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
 {% endif %}
 
 {% assign debug_mode = false %}
@@ -32,17 +32,10 @@
   {% assign debug_mode = true %}
 {% endif %}
 
-{% assign eyebrow_text = section.settings.eyebrow_text | default: 'How It Works' %}
-{% if shop.locale == 'ar' %}
-  {% assign eyebrow_text = section.settings.eyebrow_text_ar | default: 'كيف نعمل' %}
-{% endif %}
-
 {% assign heading_text = section.settings.heading | default: 'Three Simple **Steps**' %}
 {% if shop.locale == 'ar' %}
   {% assign heading_text = section.settings.heading_ar | default: 'ثلاث خطوات **بسيطة**' %}
 {% endif %}
-
-{% assign heading_parts = heading_text | split: '**' %}
 
 {% assign top_img_raw = section.settings.top_image %}
 {% assign top_img_url = '/assets/images/fl-how-it-works-pets.png' %}
@@ -71,6 +64,32 @@
 {% assign steps_items = section.settings.steps %}
 {% assign steps_count = steps_items.size | default: 0 %}
 
+{% assign surface_bg_type = section.settings.surface_bg_type | default: 'color' %}
+{% assign surface_img_raw = section.settings.surface_bg_image %}
+{% assign surface_img_url = '' %}
+{% if surface_img_raw != blank %}
+  {% if surface_img_raw.url != blank %}
+    {% assign surface_img_url = surface_img_raw.url %}
+  {% elsif surface_img_raw.src != blank %}
+    {% assign surface_img_url = surface_img_raw.src %}
+  {% else %}
+    {% assign surface_img_url = surface_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign surface_mobile_img_raw = section.settings.surface_bg_mobile_image %}
+{% assign surface_mobile_img_url = surface_img_url %}
+{% if surface_mobile_img_raw != blank %}
+  {% if surface_mobile_img_raw.url != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.url %}
+  {% elsif surface_mobile_img_raw.src != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.src %}
+  {% else %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% assign surface_mobile_video = section.settings.surface_bg_mobile_video | default: section.settings.surface_bg_video %}
+
 <section
   id="fl-hiw-{{ section_id }}"
   class="fl-hiw-section{% if bg_type != 'none' %} fl-hiw-has-custom-bg{% endif %}"
@@ -81,18 +100,33 @@
     {% if bg_type == 'color' %}
       background-color: {{ section.settings.section_bg | default: 'var(--color-background, #F9F9FA)' }};
     {% endif %}
+    {% if surface_bg_type == 'color' %}
+      --fl-hiw-panel-bg: {{ section.settings.surface_bg_color | default: 'var(--color-surface-soft, #E1F0FD)' }};
+    {% else %}
+      --fl-hiw-panel-bg: transparent;
+    {% endif %}
     {% if use_custom_colors %}
-      --fl-hiw-panel-bg: {{ section.settings.panel_bg_color | default: '#E1F0FD' }};
-      --fl-hiw-eyebrow: {{ section.settings.eyebrow_color | default: '#EBBF02' }};
-      --fl-hiw-line: {{ section.settings.eyebrow_line_color | default: '#EBBF02' }};
       --fl-hiw-title: {{ section.settings.title_color | default: '#052846' }};
       --fl-hiw-highlight: {{ section.settings.highlight_color | default: '#DCB101' }};
+      --fl-hdr-divider-line: {{ section.settings.divider_line_color | default: '#EBBF02' }};
+      --fl-hdr-divider-icon: {{ section.settings.divider_icon_color | default: '#EBBF02' }};
+      --fl-hdr-title: var(--fl-hiw-title);
+      --fl-hdr-highlight: var(--fl-hiw-highlight);
     {% else %}
-      --fl-hiw-panel-bg: #E1F0FD;
-      --fl-hiw-eyebrow: #BF9101;
-      --fl-hiw-line: #EBBF02;
       --fl-hiw-title: var(--color-secondary, #052846);
-      --fl-hiw-highlight: #DCB101;
+      --fl-hiw-highlight: var(--color-primary, #FED102);
+      --fl-hdr-divider-line: var(--color-primary, #FED102);
+      --fl-hdr-divider-icon: var(--color-primary, #FED102);
+      --fl-hdr-title: var(--fl-hiw-title);
+      --fl-hdr-highlight: var(--fl-hiw-highlight);
+      --fl-hiw-card-bg: var(--color-background-card, #FFFFFF);
+      --fl-hiw-step-num: var(--color-surface-soft, #E1F0FD);
+      --fl-hiw-icon-bg: var(--color-primary, #FED102);
+      --fl-hiw-icon-color: var(--color-secondary, #052846);
+      --fl-hiw-badge-bg: color-mix(in srgb, var(--color-primary, #FED102) 22%, var(--color-background-card, #FFFFFF));
+      --fl-hiw-badge-color: color-mix(in srgb, var(--color-primary, #FED102) 72%, #3A2C00);
+      --fl-hiw-card-title: var(--color-secondary, #052846);
+      --fl-hiw-card-desc: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
     {% endif %}
     --fl-hiw-pt-d: {{ section.settings.padding_top_desktop | default: 32 }}px;
     --fl-hiw-pb-d: {{ section.settings.padding_bottom_desktop | default: 48 }}px;
@@ -120,34 +154,50 @@
         </div>
       {% endif %}
 
-      <div class="fl-hiw-panel">
+      <div
+        class="fl-hiw-panel{% if surface_bg_type == 'image' or surface_bg_type == 'video' %} fl-hiw-panel--has-media{% endif %}"
+        {% if surface_bg_type == 'none' %}
+          style="background: transparent;"
+        {% endif %}
+      >
+        {% if surface_bg_type == 'image' %}
+          {% if surface_img_url != blank %}
+            <div class="fl-hiw-panel-bg fl-hiw-panel-bg--desktop" aria-hidden="true">
+              <img src="{{ surface_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy">
+            </div>
+          {% endif %}
+          {% if surface_mobile_img_url != blank %}
+            <div class="fl-hiw-panel-bg fl-hiw-panel-bg--mobile" aria-hidden="true">
+              <img src="{{ surface_mobile_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy">
+            </div>
+          {% endif %}
+        {% elsif surface_bg_type == 'video' %}
+          {% if section.settings.surface_bg_video != blank %}
+            <div class="fl-hiw-panel-bg fl-hiw-panel-bg--desktop" aria-hidden="true">
+              <video class="fl-hiw-panel-bg-video" autoplay muted loop playsinline>
+                <source src="{{ section.settings.surface_bg_video }}">
+              </video>
+            </div>
+          {% endif %}
+          {% if surface_mobile_video != blank %}
+            <div class="fl-hiw-panel-bg fl-hiw-panel-bg--mobile" aria-hidden="true">
+              <video class="fl-hiw-panel-bg-video" autoplay muted loop playsinline>
+                <source src="{{ surface_mobile_video }}">
+              </video>
+            </div>
+          {% endif %}
+        {% endif %}
         {% if show_header %}
-          <div class="fl-hiw-header">
-            {% if eyebrow_text != blank %}
-              <div class="fl-hiw-eyebrow-row">
-                {% if show_eyebrow_lines %}
-                  <span class="fl-hiw-eyebrow-line" aria-hidden="true"></span>
-                {% endif %}
-                <span class="fl-hiw-eyebrow">{{ eyebrow_text }}</span>
-                {% if show_eyebrow_lines %}
-                  <span class="fl-hiw-eyebrow-line" aria-hidden="true"></span>
-                {% endif %}
-              </div>
-            {% endif %}
-
-            {% if heading_text != blank %}
-              <h2 class="fl-hiw-heading">
-                {% for part in heading_parts %}
-                  {% assign mod_idx = forloop.index0 | modulo: 2 %}
-                  {% if mod_idx == 1 %}
-                    <span class="fl-hiw-highlight">{{ part }}</span>
-                  {% else %}
-                    {{ part }}
-                  {% endif %}
-                {% endfor %}
-              </h2>
-            {% endif %}
-          </div>
+          {% render 'fl-section-header',
+            class_name: 'fl-hiw-header',
+            show_divider: show_paw_divider,
+            divider_icon_type: section.settings.divider_icon_type,
+            divider_icon_class: section.settings.divider_icon_class,
+            divider_icon_image: section.settings.divider_icon_image,
+            divider_icon_svg: section.settings.divider_icon_svg,
+            heading: heading_text,
+            show_subtitle: false
+          %}
         {% endif %}
 
         {% if steps_count > 0 %}
@@ -206,7 +256,8 @@
                   </span>
                 {% endunless %}
                 <div class="fl-hiw-icon-wrap" aria-hidden="true">
-                  {% if step_icon_img != blank %}
+                  <span class="fl-hiw-icon-glyph">
+                    {% if step_icon_img != blank %}
                     <img src="{{ step_icon_img }}" alt="" loading="lazy">
                   {% elsif step_icon_name == 'calendar' %}
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -245,6 +296,8 @@
                       <path d="M16 16L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     </svg>
                   {% endif %}
+                  </span>
+                  <span class="fl-hiw-mobile-num">{{ forloop.index }}</span>
                 </div>
 
                 <div class="fl-hiw-card-content">
@@ -344,61 +397,53 @@
   #fl-hiw-{{ section_id }} .fl-hiw-panel {
     position: relative;
     z-index: 2;
+    overflow: clip;
     background-color: var(--fl-hiw-panel-bg, #E1F0FD);
     border-radius: 48px;
     padding: clamp(52px, 5vw, 68px) clamp(24px, 4.5vw, 64px) clamp(40px, 4.5vw, 72px);
     box-sizing: border-box;
   }
 
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg--desktop {
+    display: block;
+  }
+
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg--mobile {
+    display: none;
+  }
+
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg-img,
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-hiw-{{ section_id }} .fl-hiw-panel-bg-img {
+    object-fit: inherit;
+  }
+
   /* Header */
   #fl-hiw-{{ section_id }} .fl-hiw-header {
-    text-align: center;
-    max-width: 720px;
+    position: relative;
+    z-index: 1;
     margin-inline: auto;
     margin-bottom: clamp(32px, 3.8vw, 52px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  #fl-hiw-{{ section_id }} .fl-hiw-eyebrow-row {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-  }
-
-  #fl-hiw-{{ section_id }} .fl-hiw-eyebrow-line {
-    width: clamp(34px, 4.5vw, 65px);
-    height: 2px;
-    background-color: var(--fl-hiw-line, #EBBF02);
-    border-radius: 2px;
-    flex-shrink: 0;
-  }
-
-  #fl-hiw-{{ section_id }} .fl-hiw-eyebrow {
-    font-family: inherit;
-    font-weight: 700;
-    font-size: clamp(0.95rem, 1.1vw, 1.1rem);
-    color: var(--fl-hiw-eyebrow, #BF9101);
-  }
-
-  #fl-hiw-{{ section_id }} .fl-hiw-heading {
-    margin: 0;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: clamp(1.65rem, 2.8vw, 2.5rem);
-    line-height: 1.25;
-    color: var(--fl-hiw-title, #052846);
-  }
-
-  #fl-hiw-{{ section_id }} .fl-hiw-highlight {
-    color: var(--fl-hiw-highlight, #DCB101);
   }
 
   /* 3-Column Desktop Grid */
   #fl-hiw-{{ section_id }} .fl-hiw-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(28px, 3.2vw, 48px);
@@ -479,6 +524,16 @@
     display: block;
   }
 
+  #fl-hiw-{{ section_id }} .fl-hiw-icon-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-hiw-{{ section_id }} .fl-hiw-mobile-num {
+    display: none;
+  }
+
   #fl-hiw-{{ section_id }} .fl-hiw-card-content {
     position: relative;
     z-index: 1;
@@ -548,14 +603,20 @@
       padding-top: 59px;
     }
 
+    #fl-hiw-{{ section_id }} .fl-hiw-panel-bg--desktop {
+      display: none;
+    }
+
+    #fl-hiw-{{ section_id }} .fl-hiw-panel-bg--mobile {
+      display: block;
+    }
+
     #fl-hiw-{{ section_id }} .fl-hiw-connector {
       display: none;
     }
 
     #fl-hiw-{{ section_id }} .fl-hiw-step-num {
-      font-size: 52px;
-      top: 10px;
-      inset-inline-start: 16px;
+      display: none;
     }
 
     #fl-hiw-{{ section_id }} .fl-hiw-pet-peek {
@@ -607,6 +668,22 @@
       height: 44px;
       border-radius: 22px;
       background-color: var(--fl-hiw-icon-bg, #FED102);
+      color: var(--fl-hiw-icon-color, #052846);
+    }
+
+    #fl-hiw-{{ section_id }} .fl-hiw-icon-glyph {
+      display: none;
+    }
+
+    #fl-hiw-{{ section_id }} .fl-hiw-mobile-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--fl-hiw-icon-color, #052846);
     }
 
     #fl-hiw-{{ section_id }} .fl-hiw-icon-wrap svg {
@@ -749,12 +826,60 @@
       "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
     },
     {
+      "type": "header",
+      "content": "Section Card Background",
+      "content_ar": "خلفية إطار القسم"
+    },
+    {
+      "type": "select",
+      "id": "surface_bg_type",
+      "label": "Section Card Background Type",
+      "label_ar": "نوع خلفية إطار القسم",
+      "default": "color",
+      "options": [
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" },
+        { "value": "none", "label": "Transparent", "label_ar": "شفاف (بدون خلفية)" }
+      ]
+    },
+    {
       "type": "color",
-      "id": "panel_bg_color",
-      "label": "Container Panel Color",
-      "label_ar": "لون خلفية الإطار",
+      "id": "surface_bg_color",
+      "label": "Section Card Color",
+      "label_ar": "لون خلفية إطار القسم",
       "default": "#E1F0FD",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.surface_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_image",
+      "label": "Section Card Image (Desktop)",
+      "label_ar": "صورة خلفية إطار القسم – شاشة كبيرة",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_mobile_image",
+      "label": "Section Card Image (Mobile)",
+      "label_ar": "صورة خلفية إطار القسم – جوال",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_video",
+      "label": "Section Card Video URL – Desktop (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – شاشة كبيرة (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_mobile_video",
+      "label": "Section Card Video URL – Mobile (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – جوال (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
     },
     {
       "type": "header",
@@ -815,43 +940,64 @@
     },
     {
       "type": "checkbox",
-      "id": "show_eyebrow_lines",
-      "label": "Show Decorative Lines",
-      "label_ar": "إظهار خطوط التمييز الجانبية",
+      "id": "show_paw_divider",
+      "label": "Show Paw Divider",
+      "label_ar": "إظهار الفاصل الزخرفي أعلى العنوان",
       "default": true,
       "visible_if": "{{ section.settings.show_header == true }}"
     },
     {
-      "type": "text",
-      "id": "eyebrow_text_ar",
-      "label": "Promotional Title (Arabic)",
-      "label_ar": "العنوان الترويجي بالعربية",
-      "default": "كيف نعمل",
-      "visible_if": "{{ section.settings.show_header == true }}"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow_text",
-      "label": "Promotional Title (English)",
-      "label_ar": "العنوان الترويجي بالإنجليزية",
-      "default": "How It Works",
-      "visible_if": "{{ section.settings.show_header == true }}"
-    },
-    {
       "type": "color",
-      "id": "eyebrow_color",
-      "label": "Eyebrow Color",
-      "label_ar": "لون العنوان الترويجي",
-      "default": "#BF9101",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
-      "type": "color",
-      "id": "eyebrow_line_color",
-      "label": "Eyebrow Lines Color",
-      "label_ar": "لون خطوط التمييز",
+      "id": "divider_line_color",
+      "label": "Divider Line Color",
+      "label_ar": "لون خطي الفاصل",
       "default": "#EBBF02",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.show_paw_divider == true and section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Divider Icon Source",
+      "label_ar": "مصدر أيقونة الفاصل",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        { "value": "paw", "label": "Default Paw Icon", "label_ar": "أيقونة الباو الافتراضية" },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Divider Font Awesome Class",
+      "label_ar": "كلاس أيقونة الفاصل (Font Awesome)",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Divider Custom Icon Image",
+      "label_ar": "صورة أيقونة الفاصل",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Divider Custom SVG Code",
+      "label_ar": "كود SVG لأيقونة الفاصل",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_icon_color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.divider_icon_type != 'image' and section.settings.use_custom_colors == true }}"
     },
     {
       "type": "text",
@@ -1155,15 +1301,19 @@
     "section_bg_type": "none",
     "section_bg": "#F9F9FA",
     "section_bg_video": "",
-    "panel_bg_color": "#E1F0FD",
+    "surface_bg_type": "color",
+    "surface_bg_color": "#E1F0FD",
+    "surface_bg_video": "",
+    "surface_bg_mobile_video": "",
     "section_width": "container",
     "show_top_image": true,
     "show_header": true,
-    "show_eyebrow_lines": true,
-    "eyebrow_text_ar": "كيف نعمل",
-    "eyebrow_text": "How It Works",
-    "eyebrow_color": "#BF9101",
-    "eyebrow_line_color": "#EBBF02",
+    "show_paw_divider": true,
+    "divider_line_color": "#EBBF02",
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "divider_icon_color": "#EBBF02",
     "heading_ar": "ثلاث خطوات **بسيطة**",
     "heading": "Three Simple **Steps**",
     "title_color": "#052846",

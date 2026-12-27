@@ -17,8 +17,19 @@
 body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow:hidden}
 .shell{display:grid;grid-template-columns:320px 1fr;height:100vh;overflow:hidden;position:relative}
 .side{background:var(--sidebar);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:10}
-.preview{background:#e2e8f0;display:flex;flex-direction:column}
-iframe{flex:1;border:0;background:white;margin:0;width:100%;height:100%}
+.preview{background:#e2e8f0;display:flex;flex-direction:column;overflow:hidden}
+.preview-toolbar{height:44px;background:#fff;border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.viewport-group{display:inline-flex;align-items:center;gap:4px;background:var(--bg);padding:3px;border-radius:8px;border:1px solid var(--border)}
+.vp-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:none;border-radius:6px;background:transparent;color:var(--muted);font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.vp-btn:hover{color:var(--text)}
+.vp-btn.active{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.vp-size{font-size:10px;opacity:.75;font-family:ui-monospace,monospace}
+.preview-open-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:var(--accent);color:#fff !important;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;text-decoration:none !important;transition:background .15s;white-space:nowrap}
+.preview-open-btn:hover{background:var(--accent-h)}
+.preview-stage{flex:1;display:flex;justify-content:center;align-items:stretch;overflow:hidden;padding:0;transition:padding .2s ease}
+.preview-stage.is-framed{padding:16px}
+iframe{border:0;background:white;margin:0;width:100%;max-width:100%;height:100%;transition:width .22s ease}
+.preview-stage.is-framed iframe{border-radius:16px;box-shadow:0 12px 36px rgba(15,23,42,.16);border:1px solid #cbd5e1}
 
 /* Topbar */
 .topbar{padding:14px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
@@ -321,7 +332,30 @@ a:hover{text-decoration:underline}
 
     <!-- ── Preview container ───────────────────────────────────────────────────── -->
     <main class="preview">
-      <iframe id="previewFrame" src="<%- previewUrl %>"></iframe>
+      <div class="preview-toolbar">
+        <div class="viewport-group" role="group" aria-label="حجم المعاينة">
+          <button type="button" class="vp-btn active" data-vp-width="100%" data-vp-framed="false">
+            <span>ديسكتوب</span>
+            <span class="vp-size">100%</span>
+          </button>
+          <button type="button" class="vp-btn" data-vp-width="768px" data-vp-framed="true">
+            <span>تابلت</span>
+            <span class="vp-size">768px</span>
+          </button>
+          <button type="button" class="vp-btn" data-vp-width="375px" data-vp-framed="true">
+            <span>موبايل</span>
+            <span class="vp-size">375px</span>
+          </button>
+        </div>
+
+        <a href="<%- previewUrl %>" target="_blank" rel="noopener noreferrer" class="preview-open-btn" id="openPreviewBtn">
+          <span>فتح المعاينة</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="preview-stage" id="previewStage">
+        <iframe id="previewFrame" src="<%- previewUrl %>"></iframe>
+      </div>
     </main>
 
   </div>
@@ -389,6 +423,18 @@ a:hover{text-decoration:underline}
       th.style.right = e.target.checked ? 'auto' : '3px';
       th.style.left = e.target.checked ? '3px' : 'auto';
     });
+    // Viewport switcher (no reload)
+    document.querySelectorAll('.vp-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.vp-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var frame = document.getElementById('previewFrame');
+        var stage = document.getElementById('previewStage');
+        if (frame) frame.style.width = btn.dataset.vpWidth || '100%';
+        if (stage) stage.classList.toggle('is-framed', btn.dataset.vpFramed === 'true');
+      });
+    });
+
     // استقبال PREVIEW_RELOAD من الـ iframe
     window.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'PREVIEW_RELOAD') {

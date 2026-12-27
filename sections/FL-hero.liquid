@@ -204,30 +204,30 @@
       --fl-hero-award-title: {{ section.settings.award_title_color | default: '#2286D2' }};
       --fl-hero-award-sub: {{ section.settings.award_subtitle_color | default: '#575B62' }};
     {% else %}
-      --fl-hero-grad-top: #E1F0FD;
-      --fl-hero-grad-bottom: var(--color-background, #F9F9FA);
-      --fl-hero-eyebrow: #1C1D21;
-      --fl-hero-title: #DCB101;
-      --fl-hero-subtitle: #575B62;
+      --fl-hero-grad-top: var(--color-surface-soft, #E1F0FD);
+      --fl-hero-grad-bottom: var(--color-background, #FFFFFF);
+      --fl-hero-eyebrow: var(--text-color, #090A0C);
+      --fl-hero-title: var(--color-primary, #FED102);
+      --fl-hero-subtitle: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
       --fl-hero-rec-title: var(--color-secondary, #052846);
       --fl-hero-cta-bg: var(--color-primary, #FED102);
       --fl-hero-cta-text: var(--text-color, #090A0C);
-      --fl-hero-cta-icon-bg: var(--text-color-secondary, #FFFFFF);
+      --fl-hero-cta-icon-bg: var(--color-background-card, #FFFFFF);
       --fl-hero-cta-hover-bg: var(--color-secondary, #052846);
       --fl-hero-cta-hover-text: var(--text-color-secondary, #FFFFFF);
       --fl-hero-cta-hover-icon-bg: var(--color-primary, #FED102);
       --fl-hero-cta-hover-icon: var(--text-color, #090A0C);
-      --fl-hero-card-bg: #C6E2FC;
-      --fl-hero-pillbar-bg: #F1F8FE;
-      --fl-hero-pillbar-border: #C6E2FC;
-      --fl-hero-chip-border: #196AAA;
+      --fl-hero-card-bg: var(--color-border-soft, #C6E2FC);
+      --fl-hero-pillbar-bg: var(--color-surface-soft, #F1F8FE);
+      --fl-hero-pillbar-border: var(--color-border-soft, #C6E2FC);
+      --fl-hero-chip-border: var(--color-discrimination, #0E4674);
       --fl-hero-chip-text: var(--color-secondary, #052846);
-      --fl-hero-paw-ring: #12558B;
+      --fl-hero-paw-ring: var(--color-discrimination, #0E4674);
       --fl-hero-profile-bg: var(--color-secondary, #052846);
-      --fl-hero-profile-text: #FFF9E7;
+      --fl-hero-profile-text: var(--text-color-secondary, #FFFFFF);
       --fl-hero-profile-accent: var(--color-primary, #FED102);
-      --fl-hero-award-title: #2286D2;
-      --fl-hero-award-sub: #575B62;
+      --fl-hero-award-title: var(--color-discrimination, #0E4674);
+      --fl-hero-award-sub: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
     {% endif %}
     --fl-hero-pt-d: {{ section.settings.padding_top_desktop | default: 48 }}px;
     --fl-hero-pb-d: {{ section.settings.padding_bottom_desktop | default: 48 }}px;
@@ -276,7 +276,13 @@
         <span class="fl-hero-eyebrow">{{ hero_eyebrow }}</span>
       {% endif %}
       {% if hero_heading != blank %}
-        <h1 class="fl-hero-headline">{{ hero_heading }}</h1>
+        <h1 class="fl-hero-headline">
+          <span class="fl-hero-headline-desktop">{{ hero_heading }}</span>
+          <span class="fl-hero-headline-mobile">{{ hero_heading | remove: 'ـ' }}</span>
+        </h1>
+      {% endif %}
+      {% if show_description and hero_description != blank %}
+        <p class="fl-hero-description fl-hero-description--mobile">{{ hero_description }}</p>
       {% endif %}
     </div>
 
@@ -548,20 +554,32 @@
     margin: 0;
     font-family: inherit;
     font-weight: 700;
-    font-size: clamp(2.4rem, 5.4vw, 5rem);
+    font-size: clamp(2.8rem, 5.8vw, 5.5rem);
     line-height: 1.2;
     color: var(--fl-hero-title, #DCB101);
     text-align: center;
     max-width: 100%;
   }
 
+  #fl-hero-{{ section_id }} .fl-hero-headline-desktop {
+    display: inline;
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-headline-mobile {
+    display: none;
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-description--mobile {
+    display: none;
+  }
+
   /* 3-Column Desktop Grid */
   #fl-hero-{{ section_id }} .fl-hero-grid {
     display: grid;
-    grid-template-columns: minmax(260px, 305px) minmax(420px, 556px) minmax(260px, 303px);
+    grid-template-columns: minmax(240px, 305px) minmax(490px, 556px) minmax(240px, 303px);
     align-items: end;
     justify-content: space-between;
-    gap: clamp(20px, 2.6vw, 48px);
+    gap: clamp(16px, 2vw, 40px);
   }
 
   /* Frame 22: Start Column (Right in RTL) — matches Figma y=416..982 */
@@ -668,7 +686,15 @@
 
   #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn {
     padding-inline: 32px 10px;
-    flex-direction: row-reverse;
+    flex-direction: row;
+  }
+
+  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-label {
+    order: 1;
+  }
+
+  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-icon {
+    order: 2;
   }
 
   #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover {
@@ -790,11 +816,16 @@
     pointer-events: none;
   }
 
-  /* Optional Figma Kashida Overlap Mode: dog head sits in front of the stretched headline */
+  /* Optional Figma Kashida Overlap Mode: only dog head sits in front of the stretched headline */
   @media (min-width: 1181px) {
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-headline-wrap {
       z-index: 1;
-      margin-bottom: clamp(-140px, -10.5vw, -100px);
+      margin-bottom: clamp(24px, 2.5vw, 40px);
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-col-center {
+      align-self: start;
+      margin-top: clamp(-145px, -9.8vw, -110px);
     }
 
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-pet-wrap {
@@ -808,11 +839,11 @@
     }
 
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-col-start {
-      padding-top: 64px;
+      padding-top: 14px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-col-end {
-      padding-top: 90px;
+      padding-top: 0;
     }
   }
 
@@ -830,7 +861,7 @@
     z-index: 2;
     width: 100%;
     min-height: 110px;
-    padding: 32px 23px;
+    padding: clamp(20px, 2vw, 32px) clamp(14px, 1.5vw, 23px);
     border-radius: 32px;
     background-color: var(--fl-hero-pillbar-bg, #F1F8FE);
     border: 1px solid var(--fl-hero-pillbar-border, #C6E2FC);
@@ -858,7 +889,7 @@
 
   #fl-hero-{{ section_id }} .fl-hero-chips-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -872,14 +903,14 @@
     justify-content: center;
     white-space: nowrap;
     height: 42.4px;
-    padding: 10px 20px;
+    padding: 8px clamp(12px, 1.2vw, 20px);
     border-radius: 999px;
     border: 1.2px solid var(--fl-hero-chip-border, #196AAA);
     background: transparent;
     color: var(--fl-hero-chip-text, #052846);
     font-family: inherit;
     font-weight: 400;
-    font-size: 14px;
+    font-size: clamp(12.5px, 0.95vw, 14px);
     line-height: 20px;
     flex-shrink: 0;
     box-sizing: border-box;
@@ -1073,6 +1104,27 @@
       font-size: clamp(2.2rem, 10vw, 3rem);
     }
 
+    #fl-hero-{{ section_id }} .fl-hero-headline-desktop {
+      display: none;
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-headline-mobile {
+      display: inline;
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-description--mobile {
+      display: block;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 330px;
+      margin-top: 8px;
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-col-start .fl-hero-description {
+      display: none;
+    }
+
     #fl-hero-{{ section_id }} .fl-hero-stage {
       padding-top: 8px;
     }
@@ -1091,9 +1143,9 @@
     }
 
     #fl-hero-{{ section_id }} .fl-hero-pillbar {
-      min-height: 60px;
-      padding: 12px;
-      border-radius: 16px;
+      min-height: 56px;
+      padding: 10px 8px;
+      border-radius: 20px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-paw-deco {
@@ -1101,21 +1153,23 @@
     }
 
     #fl-hero-{{ section_id }} .fl-hero-chips-list {
+      flex-wrap: nowrap;
       justify-content: center;
+      gap: 6px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-chip {
-      height: 34px;
-      padding: 6px 14px;
+      height: 32px;
+      padding: 4px 10px;
       background-color: #FFFFFF;
-      border-color: #2286D2;
-      font-size: 12.5px;
+      border-color: #196AAA;
+      font-size: 11px;
     }
 
     /* Compact Horizontal Navy Testimonial Card on Mobile */
     #fl-hero-{{ section_id }} .fl-hero-profile-card {
       max-width: 100%;
-      min-height: 110px;
+      min-height: 106px;
       padding: 16px 20px;
       border-radius: 28px;
       flex-direction: row;
@@ -1131,7 +1185,7 @@
 
     #fl-hero-{{ section_id }} .fl-hero-profile-body {
       align-items: flex-start;
-      gap: 4px;
+      gap: 6px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-profile-quote {
@@ -1144,24 +1198,31 @@
     #fl-hero-{{ section_id }} .fl-hero-profile-author {
       flex-direction: row;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-profile-name {
       font-size: 14px;
+      color: var(--fl-hero-profile-accent, #FED102);
     }
 
     #fl-hero-{{ section_id }} .fl-hero-profile-divider {
-      width: 48px;
+      display: none;
     }
 
-    #fl-hero-{{ section_id }} .fl-hero-award-title {
-      font-size: 32px;
+    #fl-hero-{{ section_id }} .fl-hero-award {
+      display: none;
     }
 
-    #fl-hero-{{ section_id }} .fl-hero-award-sub {
+    #fl-hero-{{ section_id }} .fl-hero-recs {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-rec-title {
       font-size: 15px;
-      max-width: none;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-avatar {
@@ -1387,7 +1448,7 @@
       "id": "heading_ar",
       "label": "Main Title (Arabic)",
       "label_ar": "العنوان الرئيسي بالعربية",
-      "default": "مطمّــــــــــن عليه"
+      "default": "مطمّــــــــــــــــن عليه"
     },
     {
       "type": "text",
@@ -1743,16 +1804,16 @@
       ],
       "default": [
         {
-          "label_ar": "وجبات عضوية",
-          "label": "Organic Meals"
+          "label_ar": "دخول الحديقة",
+          "label": "Garden Access"
         },
         {
           "label_ar": "جولات مشي فردية",
           "label": "Solo Walks"
         },
         {
-          "label_ar": "دخول الحديقة",
-          "label": "Garden Access"
+          "label_ar": "وجبات عضوية",
+          "label": "Organic Meals"
         }
       ]
     },
@@ -1974,7 +2035,7 @@
     "eyebrow_ar": "لما تغيب، خلي قلبك",
     "eyebrow": "When you're away, keep your heart",
     "eyebrow_color": "#1C1D21",
-    "heading_ar": "مطمّــــــــــن عليه",
+    "heading_ar": "مطمّــــــــــــــــن عليه",
     "heading": "At ease about them",
     "overlap_headline_pet": true,
     "title_color": "#DCB101",
@@ -2014,16 +2075,16 @@
     "chip_text_color": "#052846",
     "chips": [
       {
-        "label_ar": "وجبات عضوية",
-        "label": "Organic Meals"
+        "label_ar": "دخول الحديقة",
+        "label": "Garden Access"
       },
       {
         "label_ar": "جولات مشي فردية",
         "label": "Solo Walks"
       },
       {
-        "label_ar": "دخول الحديقة",
-        "label": "Garden Access"
+        "label_ar": "وجبات عضوية",
+        "label": "Organic Meals"
       }
     ],
     "show_profile_card": true,

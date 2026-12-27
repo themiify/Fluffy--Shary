@@ -84,6 +84,19 @@
   {% endif %}
 {% endif %}
 
+{% assign surface_mobile_img_raw = section.settings.surface_bg_mobile_image %}
+{% assign surface_mobile_img_url = surface_img_url %}
+{% if surface_mobile_img_raw != blank %}
+  {% if surface_mobile_img_raw.url != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.url %}
+  {% elsif surface_mobile_img_raw.src != blank %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw.src %}
+  {% else %}
+    {% assign surface_mobile_img_url = surface_mobile_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% assign surface_mobile_video = section.settings.surface_bg_mobile_video | default: section.settings.surface_bg_video %}
+
 {% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
 {% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 56 %}
 {% assign pad_top_m = section.settings.padding_top_mobile | default: 32 %}
@@ -97,14 +110,13 @@
 {% endif %}
 
 {% assign manual_items = section.settings.pets %}
-{% assign picked_cats = section.settings.category_ids %}
+{% assign picked_cats = section.resolved.category_ids | default: section.settings.category_ids %}
 {% assign global_cats = categories %}
-{% assign use_picked = false %}
 {% if data_source == 'category_picker' %}
-  {% if picked_cats != blank and picked_cats.size > 0 %}
-    {% assign use_picked = true %}
-  {% elsif global_cats != blank and global_cats.size > 0 %}
-    {% assign use_picked = true %}
+  {% if picked_cats == blank or picked_cats.size == 0 %}
+    {% assign picked_cats = section.settings.category_ids %}
+  {% endif %}
+  {% if picked_cats == blank or picked_cats.size == 0 %}
     {% assign picked_cats = global_cats %}
   {% endif %}
 {% endif %}
@@ -143,16 +155,32 @@
         style="background-color: transparent;"
       {% endif %}
     >
-      {% if surface_bg_type == 'image' and surface_img_url != blank %}
-        <div class="fl-cats__surface-bg" aria-hidden="true">
-          <img src="{{ surface_img_url }}" alt="" class="fl-cats__bg-img" loading="lazy">
-        </div>
-      {% elsif surface_bg_type == 'video' and section.settings.surface_bg_video != blank %}
-        <div class="fl-cats__surface-bg" aria-hidden="true">
-          <video class="fl-cats__bg-video" autoplay muted loop playsinline>
-            <source src="{{ section.settings.surface_bg_video }}">
-          </video>
-        </div>
+      {% if surface_bg_type == 'image' %}
+        {% if surface_img_url != blank %}
+          <div class="fl-cats__surface-bg fl-cats__surface-bg--desktop" aria-hidden="true">
+            <img src="{{ surface_img_url }}" alt="" class="fl-cats__bg-img" loading="lazy">
+          </div>
+        {% endif %}
+        {% if surface_mobile_img_url != blank %}
+          <div class="fl-cats__surface-bg fl-cats__surface-bg--mobile" aria-hidden="true">
+            <img src="{{ surface_mobile_img_url }}" alt="" class="fl-cats__bg-img" loading="lazy">
+          </div>
+        {% endif %}
+      {% elsif surface_bg_type == 'video' %}
+        {% if section.settings.surface_bg_video != blank %}
+          <div class="fl-cats__surface-bg fl-cats__surface-bg--desktop" aria-hidden="true">
+            <video class="fl-cats__bg-video" autoplay muted loop playsinline>
+              <source src="{{ section.settings.surface_bg_video }}">
+            </video>
+          </div>
+        {% endif %}
+        {% if surface_mobile_video != blank %}
+          <div class="fl-cats__surface-bg fl-cats__surface-bg--mobile" aria-hidden="true">
+            <video class="fl-cats__bg-video" autoplay muted loop playsinline>
+              <source src="{{ surface_mobile_video }}">
+            </video>
+          </div>
+        {% endif %}
       {% endif %}
       {% if show_decorations %}
         <span class="fl-cats__deco fl-cats__deco--1" aria-hidden="true">
@@ -198,7 +226,7 @@
       %}
 
       <div class="fl-cats__track">
-        {% if use_picked %}
+        {% if data_source == 'category_picker' %}
           {% for cat_ref in picked_cats limit: 5 %}
             {% assign cat_obj = blank %}
             {% if cat_ref.name != blank or cat_ref.title != blank %}
@@ -206,7 +234,7 @@
             {% elsif global_cats != blank and global_cats.size > 0 %}
               {% assign cat_ref_str = cat_ref | append: '' %}
               {% for gcat in global_cats %}
-                {% assign gcat_id_str = gcat.id | append: '' %}
+                {% assign gcat_id_str = gcat.id | default: gcat.category_id | append: '' %}
                 {% if gcat_id_str == cat_ref_str %}
                   {% assign cat_obj = gcat %}
                   {% break %}
@@ -216,9 +244,16 @@
             {% if cat_obj != blank %}
               {% assign c_title = cat_obj.name | default: cat_obj.title | default: '' %}
               {% assign c_url = cat_obj.url | default: '/collections/all' %}
-              {% assign c_img = cat_obj.image | default: '' %}
-              {% if c_img == blank and cat_obj.logo_path != blank %}
-                {% assign c_img = cat_obj.logo_path %}
+              {% assign c_img_raw = cat_obj.image | default: cat_obj.image_url | default: cat_obj.logo_path | default: '' %}
+              {% assign c_img = '' %}
+              {% if c_img_raw != blank %}
+                {% if c_img_raw.url != blank %}
+                  {% assign c_img = c_img_raw.url %}
+                {% elsif c_img_raw.src != blank %}
+                  {% assign c_img = c_img_raw.src %}
+                {% else %}
+                  {% assign c_img = c_img_raw %}
+                {% endif %}
               {% endif %}
               <a href="{{ c_url }}" class="fl-cats__card">
                 <div class="fl-cats__media">
@@ -246,14 +281,12 @@
             {% endif %}
           {% endfor %}
         {% else %}
-          {% assign default_pet_imgs = '/assets/images/fl-cat-5.png,/assets/images/fl-cat-4.png,/assets/images/fl-cat-3.png,/assets/images/fl-cat-2.png,/assets/images/fl-cat-1.png' | split: ',' %}
           {% for item in manual_items %}
             {% assign p_title = item.title %}
             {% if shop.locale == 'ar' and item.title_ar != blank %}
               {% assign p_title = item.title_ar %}
             {% endif %}
             {% assign p_url = item.url | default: '/collections/all' %}
-            {% assign p_icon = item.icon | default: 'cat' %}
             {% assign p_img_raw = item.image %}
             {% assign p_img_url = '' %}
             {% if p_img_raw != blank %}
@@ -264,8 +297,6 @@
               {% else %}
                 {% assign p_img_url = p_img_raw | image_url %}
               {% endif %}
-            {% elsif default_pet_imgs[forloop.index0] != blank %}
-              {% assign p_img_url = default_pet_imgs[forloop.index0] %}
             {% endif %}
             <a
               href="{{ p_url }}"
@@ -285,45 +316,13 @@
                 <span class="fl-cats__badge" aria-hidden="true">
                   {% if item.icon_class != blank %}
                     <i class="{{ item.icon_class }}" aria-hidden="true"></i>
-                  {% elsif p_icon == 'dog' %}
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
-                      <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
-                      <path d="M8 14v.5M16 14v.5"/>
-                      <path d="M11.25 16.25h1.5L12 17l-.75-.75z"/>
-                      <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.702 11.702 0 0 0-.493-3.309"/>
-                    </svg>
-                  {% elsif p_icon == 'bird' %}
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M16 7h.01"/>
-                      <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/>
-                      <path d="m20 7 2 .5-2 .5"/>
-                      <path d="M10 18v3M14 17.75V21M7 18a6 6 0 0 0 3.84-10.61"/>
-                    </svg>
-                  {% elsif p_icon == 'fish' %}
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
-                      <path d="M18 12v.5"/>
-                      <path d="M6.5 12 2 8v8l4.5-4Z"/>
-                    </svg>
-                  {% elsif p_icon == 'paw' %}
+                  {% else %}
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                       <ellipse cx="5.5" cy="10.5" rx="1.6" ry="2.2"/>
                       <ellipse cx="9.6" cy="6.8" rx="1.6" ry="2.3"/>
                       <ellipse cx="14.4" cy="6.8" rx="1.6" ry="2.3"/>
                       <ellipse cx="18.5" cy="10.5" rx="1.6" ry="2.2"/>
                       <path d="M12 11.8c-2.8 0-5 2.4-5 4.4 0 1.5 1.3 2.5 2.7 2.5.8 0 1.5-.4 2.3-.4s1.5.4 2.3.4c1.4 0 2.7-1 2.7-2.5 0-2-2.2-4.4-5-4.4z"/>
-                    </svg>
-                  {% elsif p_icon == 'rabbit' %}
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M13 16a3 3 0 0 1 2.24 5"/>
-                      <path d="M18 12h.01"/>
-                      <path d="M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3"/>
-                    </svg>
-                  {% else %}
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
-                      <path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75Z"/>
                     </svg>
                   {% endif %}
                 </span>
@@ -356,10 +355,10 @@
 
 <style>
   #fl-categories-{{ section_id }} {
-    --fl-cat-surface: #F1F8FE;
+    --fl-cat-surface: var(--color-surface-soft, #F1F8FE);
     --fl-cat-title: {% if use_custom_colors %}{{ section.settings.title_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
     --fl-cat-highlight: {% if use_custom_colors %}{{ section.settings.highlight_color | default: '#EBBF02' }}{% else %}var(--color-primary, #FED102){% endif %};
-    --fl-cat-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent){% endif %};
+    --fl-cat-subtitle: {% if use_custom_colors %}{{ section.settings.subtitle_color | default: '#43464C' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent)){% endif %};
     --fl-hdr-divider-line: {% if use_custom_colors %}{{ section.settings.divider_line_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-hdr-divider-icon: {% if use_custom_colors %}{{ section.settings.divider_icon_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-hdr-title: var(--fl-cat-title);
@@ -372,11 +371,11 @@
     --fl-cat-badge-icon: {% if use_custom_colors %}{{ section.settings.badge_icon_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
     --fl-cat-cta-bg: {% if use_custom_colors %}{{ section.settings.cta_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-cat-cta-text: {% if use_custom_colors %}{{ section.settings.cta_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
-    --fl-cat-cta-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-cat-cta-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
     --fl-cat-cta-hover-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-cat-cta-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
+    --fl-cat-cta-hover-text: {% if use_custom_colors %}{{ section.settings.cta_hover_text_color | default: '#FFFFFF' }}{% else %}var(--text-color-secondary, #FFFFFF){% endif %};
     --fl-cat-cta-hover-icon-bg: {% if use_custom_colors %}{{ section.settings.cta_hover_icon_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
-    --fl-cat-deco: #E1F0FD;
+    --fl-cat-deco: var(--color-surface-soft, #E1F0FD);
 
     position: relative;
     width: 100%;
@@ -396,12 +395,34 @@
     overflow: hidden;
   }
 
+  #fl-categories-{{ section_id }} .fl-cats__surface-bg--desktop {
+    display: none;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__surface-bg--mobile {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    #fl-categories-{{ section_id }} .fl-cats__surface-bg--desktop {
+      display: block;
+    }
+
+    #fl-categories-{{ section_id }} .fl-cats__surface-bg--mobile {
+      display: none;
+    }
+  }
+
   #fl-categories-{{ section_id }} .fl-cats__bg-img,
   #fl-categories-{{ section_id }} .fl-cats__bg-video {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  #fl-categories-{{ section_id }} .fl-cats__bg-img {
+    object-fit: inherit;
   }
 
   #fl-categories-{{ section_id }} .fl-cats__inner {
@@ -845,15 +866,30 @@
     {
       "type": "image",
       "id": "surface_bg_image",
-      "label": "Section Card Image",
-      "label_ar": "صورة خلفية إطار القسم",
+      "label": "Section Card Image (Desktop)",
+      "label_ar": "صورة خلفية إطار القسم – شاشة كبيرة",
+      "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
+    },
+    {
+      "type": "image",
+      "id": "surface_bg_mobile_image",
+      "label": "Section Card Image (Mobile)",
+      "label_ar": "صورة خلفية إطار القسم – جوال",
       "visible_if": "{{ section.settings.surface_bg_type == 'image' }}"
     },
     {
       "type": "text",
       "id": "surface_bg_video",
-      "label": "Section Card Video URL (MP4/WebM)",
-      "label_ar": "رابط فيديو خلفية إطار القسم (MP4/WebM)",
+      "label": "Section Card Video URL – Desktop (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – شاشة كبيرة (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "surface_bg_mobile_video",
+      "label": "Section Card Video URL – Mobile (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية إطار القسم – جوال (MP4/WebM)",
       "default": "",
       "visible_if": "{{ section.settings.surface_bg_type == 'video' }}"
     },
@@ -1112,21 +1148,6 @@
           "default": "fa-solid fa-cat"
         },
         {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "label_ar": "الأيقونة",
-          "default": "cat",
-          "options": [
-            { "value": "cat", "label": "Cat", "label_ar": "قطة" },
-            { "value": "dog", "label": "Dog", "label_ar": "كلب" },
-            { "value": "bird", "label": "Bird", "label_ar": "طائر" },
-            { "value": "fish", "label": "Fish", "label_ar": "سمكة" },
-            { "value": "rabbit", "label": "Rabbit", "label_ar": "أرنب" },
-            { "value": "paw", "label": "Paw / Small Pets", "label_ar": "كف / حيوانات صغيرة" }
-          ]
-        },
-        {
           "type": "color",
           "id": "badge_bg",
           "label": "Icon Badge Background",
@@ -1361,6 +1382,7 @@
     "surface_bg_type": "color",
     "surface_bg_color": "#F1F8FE",
     "surface_bg_video": "",
+    "surface_bg_mobile_video": "",
     "section_width": "container",
     "show_decorations": true,
     "show_paw_divider": true,
@@ -1386,11 +1408,11 @@
     "badge_bg_color": "#FED102",
     "badge_icon_color": "#090A0C",
     "pets": [
-      { "icon": "cat", "icon_class": "fa-solid fa-cat", "title_ar": "القطط", "title": "Cats", "url": "/collections/cats", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
-      { "icon": "dog", "icon_class": "fa-solid fa-dog", "title_ar": "الكلاب", "title": "Dogs", "url": "/collections/dogs", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
-      { "icon": "bird", "icon_class": "fa-solid fa-dove", "title_ar": "الطيور", "title": "Birds", "url": "/collections/birds", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
-      { "icon": "rabbit", "icon_class": "fa-solid fa-carrot", "title_ar": "الأرانب", "title": "Rabbits", "url": "/collections/rabbits", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
-      { "icon": "paw", "icon_class": "fa-solid fa-paw", "title_ar": "حيوانات صغيرة", "title": "Small Pets", "url": "/collections/small-pets", "card_bg": "#FFFFFF", "badge_bg": "#FED102" }
+      { "icon_class": "fa-solid fa-cat", "title_ar": "القطط", "title": "Cats", "url": "/collections/cats", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon_class": "fa-solid fa-dog", "title_ar": "الكلاب", "title": "Dogs", "url": "/collections/dogs", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon_class": "fa-solid fa-dove", "title_ar": "الطيور", "title": "Birds", "url": "/collections/birds", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon_class": "fa-solid fa-carrot", "title_ar": "الأرانب", "title": "Rabbits", "url": "/collections/rabbits", "card_bg": "#FFFFFF", "badge_bg": "#FED102" },
+      { "icon_class": "fa-solid fa-paw", "title_ar": "حيوانات صغيرة", "title": "Small Pets", "url": "/collections/small-pets", "card_bg": "#FFFFFF", "badge_bg": "#FED102" }
     ],
     "show_cta": true,
     "cta_text_ar": "استكشف جميع الفئات",

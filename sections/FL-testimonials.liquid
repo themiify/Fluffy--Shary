@@ -167,22 +167,30 @@
       --fl-test-deco-paw: {{ section.settings.deco_paw_color | default: '#E1F0FD' }};
       --fl-test-deco-heart: {{ section.settings.deco_heart_color | default: '#FED102' }};
     {% else %}
-      --fl-test-soft-bg: #F1F8FE;
+      --fl-test-soft-bg: var(--color-surface-soft, #F1F8FE);
       --fl-hdr-divider-line: var(--color-primary, #FED102);
       --fl-hdr-divider-icon: var(--color-primary, #FED102);
       --fl-hdr-title: var(--text-color, #090A0C);
-      --fl-hdr-highlight: #2286D2;
-      --fl-hdr-subtitle: var(--text-color-secondary, #43464C);
+      --fl-hdr-highlight: var(--color-discrimination, #0E4674);
+      --fl-hdr-subtitle: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
       --fl-hdr-curve: var(--color-primary, #FED102);
       --fl-test-dot-active: var(--color-primary, #FED102);
-      --fl-test-dot-inactive: #C6E2FC;
+      --fl-test-dot-inactive: var(--color-border-soft, #C6E2FC);
       --fl-test-arrow-bg: var(--color-background-card, #FFFFFF);
       --fl-test-arrow-icon: var(--color-secondary, #052846);
-      --fl-test-arrow-border: #C6E2FC;
+      --fl-test-arrow-border: var(--color-border-soft, #C6E2FC);
       --fl-test-arrow-hover-bg: var(--color-primary, #FED102);
       --fl-test-arrow-hover-icon: var(--text-color, #090A0C);
-      --fl-test-deco-paw: #E1F0FD;
+      --fl-test-deco-paw: var(--color-surface-soft, #E1F0FD);
       --fl-test-deco-heart: var(--color-primary, #FED102);
+      --fl-test-card-bg: var(--color-background-card, #FFFFFF);
+      --fl-test-avatar-border: var(--color-border-soft, #C6E2FC);
+      --fl-test-quote-mark: var(--color-primary, #FED102);
+      --fl-test-quote: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
+      --fl-test-star: var(--color-primary, #FED102);
+      --fl-test-divider: var(--color-surface-soft, #E1F0FD);
+      --fl-test-author-icon: var(--color-discrimination, #0E4674);
+      --fl-test-role: var(--color-discrimination, #0E4674);
     {% endif %}
     --fl-test-cols-d: {{ cols_d }};
     --fl-test-cols-t: {{ cols_t }};

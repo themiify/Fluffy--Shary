@@ -50,18 +50,21 @@
       @import url('https://fonts.googleapis.com/css2?family={{ font_param }}{{ font_weights }}&display=swap');
 
       :root {
-        --color-primary: {{ theme.primary_color | default: '#FF6B55' }};
-        --color-secondary: {{ theme.secondary_color | default: '#A58BFA' }};
-        --color-discrimination: {{ theme.discrimination | default: '#F7D84B' }};
+        --color-primary: {{ theme.primary_color | default: '#FED102' }};
+        --color-secondary: {{ theme.secondary_color | default: '#052846' }};
+        --color-discrimination: {{ theme.discrimination | default: '#0E4674' }};
         --discrimination: var(--color-discrimination);
         --color-accent: var(--color-discrimination);
-        --text-color: {{ theme.text_color | default: '#171717' }};
+        --text-color: {{ theme.text_color | default: '#090A0C' }};
         --text-color-secondary: {{ theme.text_secondary | default: '#FFFFFF' }};
         --text-secondary: var(--text-color-secondary);
         --text-color-gray: var(--text-color-secondary);
-        --color-background: {{ theme.background_color | default: '#F8F6F0' }};
-        --color-background-subtle: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --text-color-muted: color-mix(in srgb, var(--text-color) 68%, transparent);
+        --color-background: {{ theme.background_color | default: '#FFFFFF' }};
+        --color-background-subtle: {{ theme.subtle_bg | default: '#F1F8FE' }};
         --color-background-card: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --color-surface-soft: color-mix(in srgb, var(--color-discrimination) 10%, var(--color-background));
+        --color-border-soft: color-mix(in srgb, var(--color-discrimination) 22%, var(--color-background));
         --subtle-bg: var(--color-background-subtle);
         --text-color-light: var(--text-color);
         --color-background-light: var(--color-background);
@@ -120,7 +123,7 @@
       /* Global Store Background Styling (Base Qimmah Color + Pattern Overlay) */
       html {
         min-height: 100%;
-        background-color: var(--color-background, #F8F6F0) !important;
+        background-color: var(--color-background, #FFFFFF) !important;
       }
 
       body {
