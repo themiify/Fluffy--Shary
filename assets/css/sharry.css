@@ -1406,9 +1406,8 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-background, #F8F6F0);
-  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-color: var(--color-background, #F1F8FE);
+  background-image: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F1F8FE 58%, #E1F0FD 100%);
   z-index: 999999;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1419,7 +1418,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(15, 23, 42, 0.45);
+  background-color: color-mix(in srgb, var(--color-secondary, #052846) 44%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   z-index: 999999;
@@ -1876,157 +1875,190 @@ html {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Qimmah Theme Loaders (Sunburst, Chevrons, Orbit, Bars, Logo)
+   Fluffy Pet-Care Theme Loaders (Paw Pulse, Paw Trail, Care Orbit, Playful Bounce, Logo)
    ═══════════════════════════════════════════════════════════ */
-.qm-loader {
+.fl-loader {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.qm-loader-sunburst-svg,
-.qm-loader-orbit-svg {
-  width: clamp(104px, 12vw, 132px);
-  height: clamp(104px, 12vw, 132px);
+/* 1. Fluffy Paw Pulse Loader */
+.fl-loader-paw-svg,
+.fl-loader-orbit-svg {
+  width: clamp(106px, 12vw, 134px);
+  height: clamp(106px, 12vw, 134px);
   overflow: visible;
+  filter: drop-shadow(0 12px 26px rgba(5, 40, 70, 0.12));
 }
 
-.qm-sunburst-star {
+.fl-paw-ring {
   transform-origin: 60px 60px;
-  animation: qm-loader-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+  animation: fl-loader-spin calc(var(--rt-loader-spin-dur, 2.2s) * 2.2) linear infinite;
 }
 
-.qm-sunburst-ring {
-  transform-origin: 60px 60px;
-  animation: qm-loader-spin-rev calc(var(--rt-loader-spin-dur, 2.2s) * 1.8) linear infinite;
+.fl-paw-pad {
+  transform-origin: 60px 70px;
+  animation: fl-paw-pad-beat var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
 }
 
-@keyframes qm-loader-spin {
+.fl-paw-toe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fl-paw-toe-pop var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
+}
+
+.fl-paw-toe-1 { animation-delay: 0s; }
+.fl-paw-toe-2 { animation-delay: 0.14s; }
+.fl-paw-toe-3 { animation-delay: 0.28s; }
+.fl-paw-toe-4 { animation-delay: 0.42s; }
+
+@keyframes fl-loader-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-@keyframes qm-loader-spin-rev {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
+@keyframes fl-paw-pad-beat {
+  from { transform: scale(0.95); }
+  to { transform: scale(1.06); }
 }
 
-/* 2. Launch Chevrons Loader */
-.qm-chevrons-pill {
+@keyframes fl-paw-toe-pop {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+/* 2. Fluffy Paw Prints Trail Loader */
+.fl-paw-trail-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 24px;
+  gap: 12px;
+  padding: 16px 26px;
   border-radius: 999px;
-  background-color: var(--color-background-card, #FFFFFF);
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 4px 0 var(--text-color, #171717);
+  background-color: #FFFFFF;
+  border: 1.5px solid #D6E9FC;
+  box-shadow: 0 14px 32px rgba(5, 40, 70, 0.12);
 }
 
-.qm-chevron-item {
-  opacity: 0.25;
-  transform: translateX(0) scale(0.92);
-  animation: qm-chevron-step var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
+.fl-trail-paw {
+  opacity: 0.2;
+  transform: scale(0.85) translateY(2px);
+  animation: fl-trail-step var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
 }
 
-.qm-chevron-1 { animation-delay: 0s; }
-.qm-chevron-2 { animation-delay: 0.14s; }
-.qm-chevron-3 { animation-delay: 0.28s; }
-.qm-chevron-4 { animation-delay: 0.42s; }
+.fl-trail-paw-1 { color: var(--color-primary, #FED102); animation-delay: 0s; transform: rotate(-10deg); }
+.fl-trail-paw-2 { color: var(--color-secondary, #052846); animation-delay: 0.16s; transform: rotate(10deg); }
+.fl-trail-paw-3 { color: var(--color-primary, #FED102); animation-delay: 0.32s; transform: rotate(-10deg); }
+.fl-trail-paw-4 { color: var(--color-secondary, #052846); animation-delay: 0.48s; transform: rotate(10deg); }
 
-@keyframes qm-chevron-step {
+@keyframes fl-trail-step {
   0%, 100% {
-    opacity: 0.28;
-    transform: translateX(0) scale(0.92);
+    opacity: 0.22;
+    transform: translateY(3px) scale(0.85);
   }
   40% {
     opacity: 1;
-    transform: translateX(2px) scale(1.06);
+    transform: translateY(-4px) scale(1.12);
   }
 }
 
-/* 3. Creative Orbit Loader */
-.qm-orbit-track {
+/* 3. Fluffy Pet Care Orbit Loader */
+.fl-orbit-track {
   transform-origin: 60px 60px;
-  animation: qm-loader-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
+  animation: fl-loader-spin var(--rt-loader-spin-dur, 2.2s) linear infinite;
 }
 
-.qm-orbit-core {
+.fl-orbit-core,
+.fl-orbit-heart {
   transform-origin: 60px 60px;
-  animation: qm-core-pulse var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
+  animation: fl-core-pulse var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
 }
 
-@keyframes qm-core-pulse {
+@keyframes fl-core-pulse {
   from { transform: scale(0.94); }
-  to { transform: scale(1.08); }
+  to { transform: scale(1.07); }
 }
 
-/* 4. Growth Pulse Bars Loader */
-.qm-bars-card {
+/* 4. Fluffy Playful Bounce Loader */
+.fl-bounce-card {
   display: inline-flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 84px;
-  padding: 16px 24px;
-  border-radius: 22px;
-  background-color: var(--color-background-card, #FFFFFF);
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 4px 0 var(--text-color, #171717);
-}
-
-.qm-bar {
-  width: 14px;
-  height: 46px;
+  gap: 12px;
+  height: 70px;
+  padding: 0 28px;
   border-radius: 999px;
-  border: 1.5px solid var(--text-color, #171717);
-  transform-origin: bottom center;
-  animation: qm-bar-wave var(--rt-loader-pulse-dur, 1s) ease-in-out infinite;
+  background-color: #FFFFFF;
+  border: 1.5px solid #D6E9FC;
+  box-shadow: 0 14px 32px rgba(5, 40, 70, 0.12);
 }
 
-.qm-bar-1 { background-color: var(--color-primary, #FF6B55); animation-delay: 0s; }
-.qm-bar-2 { background-color: var(--color-discrimination, #F7D84B); animation-delay: 0.14s; }
-.qm-bar-3 { background-color: var(--color-secondary, #A58BFA); animation-delay: 0.28s; }
-.qm-bar-4 { background-color: var(--color-primary, #FF6B55); animation-delay: 0.42s; }
-
-@keyframes qm-bar-wave {
-  0%, 100% { transform: scaleY(0.38); }
-  50% { transform: scaleY(1); }
+.fl-bounce-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  animation: fl-dot-bounce var(--rt-loader-pulse-dur, 1s) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
 }
 
-/* 5. Store Logo Qimmah Frame */
-.qm-loader-logo-card {
-  padding: 18px 28px;
-  border-radius: 24px;
-  background-color: var(--color-background-card, #FFFFFF);
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 4px 0 var(--text-color, #171717);
+.fl-bounce-dot-1 { background-color: var(--color-primary, #FED102); animation-delay: 0s; }
+.fl-bounce-dot-2 { background-color: var(--color-secondary, #052846); animation-delay: 0.14s; }
+.fl-bounce-dot-3 { background-color: #6CB4EE; animation-delay: 0.28s; }
+.fl-bounce-dot-4 { background-color: var(--color-primary, #FED102); animation-delay: 0.42s; }
+
+@keyframes fl-dot-bounce {
+  0%, 100% { transform: translateY(6px) scale(0.9); opacity: 0.7; }
+  45% { transform: translateY(-10px) scale(1.12); opacity: 1; }
 }
 
-/* Loading Text Badge (Qimmah Pill) */
+/* 5. Store Logo Fluffy Frame */
+.fl-loader-logo-card {
+  padding: 20px 30px;
+  border-radius: 28px;
+  background-color: #FFFFFF;
+  border: 1.5px solid #D6E9FC;
+  box-shadow: 0 16px 38px rgba(5, 40, 70, 0.14), 0 0 0 6px color-mix(in srgb, var(--color-primary, #FED102) 22%, transparent);
+  animation: fl-core-pulse var(--rt-loader-pulse-dur, 1s) ease-in-out infinite alternate;
+}
+
+/* Loading Text Badge (Fluffy Rounded Pill) */
 .rt-loader-text {
   margin-top: 14px;
-  font-family: var(--font-heading, var(--font-body));
+  font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
   font-size: clamp(13px, 1.1vw, 15px);
-  font-weight: 800;
-  color: var(--text-color, #171717);
+  font-weight: 700;
+  color: var(--color-secondary, #052846);
   text-align: center;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   animation: rt-text-pulse 2s ease-in-out infinite;
-  background-color: var(--color-discrimination, #F7D84B);
-  padding: 6px 18px;
+  background-color: #FFFFFF;
+  padding: 8px 20px;
   border-radius: 9999px;
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 3px 0 var(--text-color, #171717);
+  border: 1.5px solid #D6E9FC;
+  box-shadow: 0 8px 20px rgba(5, 40, 70, 0.08);
+}
+
+.fl-loader-text-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-primary, #FED102);
+  flex-shrink: 0;
 }
 
 .gl-loader-bg-transparent .rt-loader-text {
-  color: #ffffff;
-  background-color: rgba(15, 23, 42, 0.65);
-  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  background-color: var(--color-secondary, #052846);
+  border-color: color-mix(in srgb, var(--color-primary, #FED102) 60%, transparent);
+  box-shadow: 0 10px 24px rgba(5, 40, 70, 0.25);
 }
 
 @keyframes rt-text-pulse {

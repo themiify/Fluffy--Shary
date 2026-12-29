@@ -26,64 +26,54 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 {% if use_custom_colors and section.settings.header_bg != blank %}
   {% assign resolved_header_bg = section.settings.header_bg %}
 {% else %}
-  {% assign resolved_header_bg = 'var(--color-background-card, #ffffff)' %}
+  {% assign resolved_header_bg = 'rgba(249, 249, 250, 0.5)' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.mobile_header_bg != blank %}
   {% assign resolved_mobile_header_bg = section.settings.mobile_header_bg %}
 {% else %}
-  {% assign resolved_mobile_header_bg = 'var(--color-background-card, #ffffff)' %}
+  {% assign resolved_mobile_header_bg = '#F9F9FA' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.header_text_color != blank %}
   {% assign resolved_header_text_color = section.settings.header_text_color %}
 {% else %}
-  {% assign resolved_header_text_color = theme.settings.text_color | default: 'var(--text-color, #160803)' %}
+  {% assign resolved_header_text_color = theme.settings.text_color | default: 'var(--text-color, #090A0C)' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.header_border_color != blank %}
   {% assign resolved_header_border_color = section.settings.header_border_color %}
 {% else %}
-  {% assign resolved_header_border_color = theme.settings.text_color | default: 'var(--text-color, #160803)' %}
+  {% assign resolved_header_border_color = '#E1F0FD' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.header_icon_color != blank %}
   {% assign resolved_header_icon_color = section.settings.header_icon_color %}
 {% else %}
-  {% assign resolved_header_icon_color = theme.settings.primary_color | default: 'var(--color-primary, #D54612)' %}
+  {% assign resolved_header_icon_color = theme.settings.primary_color | default: 'var(--color-primary, #FED102)' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.drawer_bg != blank %}
   {% assign resolved_drawer_bg = section.settings.drawer_bg %}
 {% else %}
-  {% assign resolved_drawer_bg = theme.settings.background_color | default: 'var(--color-background, #FFF9DD)' %}
+  {% assign resolved_drawer_bg = '#FFFFFF' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.drawer_text_color != blank %}
   {% assign resolved_drawer_text_color = section.settings.drawer_text_color %}
 {% else %}
-  {% assign resolved_drawer_text_color = theme.settings.text_color | default: 'var(--text-color, #160803)' %}
+  {% assign resolved_drawer_text_color = theme.settings.text_color | default: 'var(--text-color, #090A0C)' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.drawer_divider_color != blank %}
   {% assign resolved_drawer_divider_color = section.settings.drawer_divider_color %}
 {% else %}
-  {% assign resolved_drawer_divider_color = 'var(--rt-cart-border, #F2BAA6)' %}
+  {% assign resolved_drawer_divider_color = '#ECEEEF' %}
 {% endif %}
 
 {% assign header_icon_radius = section.settings.header_icon_radius | default: '8px' %}
 {% assign header_border_width = section.settings.header_border_width %}
 {% if header_border_width == nil %}{% assign header_border_width = 2 %}{% endif %}
-
-{% comment %} Toggle Options {% endcomment %}
-{% assign show_cta_btn = section.settings.show_cta_btn %}
-{% if show_cta_btn == nil %}{% assign show_cta_btn = true %}{% endif %}
-{% if is_rtl %}
-  {% assign cta_btn_text = section.settings.cta_text_ar | default: 'تواصل معنا' %}
-{% else %}
-  {% assign cta_btn_text = section.settings.cta_text | default: 'Contact Us' %}
-{% endif %}
-{% assign cta_btn_url = section.settings.cta_url | default: '/contact-us' %}
 
 {% assign show_search = section.settings.search_enabled | default: false %}
 {% assign show_lang = section.settings.show_lang | default: false %}
@@ -105,19 +95,19 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 {% if use_custom_colors and section.settings.mobile_bottom_bar_bg != blank %}
   {% assign resolved_bottom_bar_bg = section.settings.mobile_bottom_bar_bg %}
 {% else %}
-  {% assign resolved_bottom_bar_bg = theme.settings.background_color | default: 'var(--color-background, #FFF9DD)' %}
+  {% assign resolved_bottom_bar_bg = '#FFFFFF' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.mobile_bottom_bar_icon_color != blank %}
   {% assign resolved_bottom_bar_icon = section.settings.mobile_bottom_bar_icon_color %}
 {% else %}
-  {% assign resolved_bottom_bar_icon = theme.settings.text_color | default: 'var(--text-color, #160803)' %}
+  {% assign resolved_bottom_bar_icon = theme.settings.text_color | default: 'var(--text-color, #090A0C)' %}
 {% endif %}
 
 {% if use_custom_colors and section.settings.mobile_bottom_bar_active_color != blank %}
   {% assign resolved_bottom_bar_active = section.settings.mobile_bottom_bar_active_color %}
 {% else %}
-  {% assign resolved_bottom_bar_active = theme.settings.primary_color | default: 'var(--color-primary, #D54612)' %}
+  {% assign resolved_bottom_bar_active = theme.settings.primary_color | default: 'var(--color-primary, #FED102)' %}
 {% endif %}
 
 {% assign drawer_show_logo = section.settings.drawer_show_logo %}
@@ -145,7 +135,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 {% if use_custom_colors and section.settings.ribbon_bg != blank %}
   {% assign ribbon_bg = section.settings.ribbon_bg %}
 {% else %}
-  {% assign ribbon_bg = theme.settings.secondary_color | default: 'var(--color-secondary, #529385)' %}
+  {% assign ribbon_bg = theme.settings.secondary_color | default: 'var(--color-secondary, #052846)' %}
 {% endif %}
 {% if use_custom_colors and section.settings.ribbon_text_color != blank %}
   {% assign ribbon_text_color = section.settings.ribbon_text_color %}
@@ -256,22 +246,22 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   }
 
   /* -------------------------------------------------------------
-     1. Main Header Container & Floating Pill (Qimmah Design)
+     1. Main Header Container (Fluffy Figma Glass Bar — Desktop & Mobile)
      ------------------------------------------------------------- */
   .gl-header.rt-retro-header,
   .gl-header.rt-retro-header.is-scrolled,
   .gl-header.rt-retro-header.gl-header-absolute,
   .gl-header.rt-retro-header.gl-header-absolute:not(.is-scrolled),
   .gl-header.rt-retro-header.gl-header-sticky.is-scrolled {
-    background: transparent !important;
-    background-color: transparent !important;
-    color: var(--rt-header-text, var(--text-color, #171717)) !important;
+    background: var(--rt-header-bg, rgba(249, 249, 250, 0.5)) !important;
+    background-color: var(--rt-header-bg, rgba(249, 249, 250, 0.5)) !important;
+    color: var(--rt-header-text, var(--text-color, #090909)) !important;
     border: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    padding: 20px 0 16px;
-    margin-bottom: -116px !important;
+    box-shadow: 0px 5px 17.9px rgba(0, 0, 0, 0.06) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    padding: 0;
+    margin-bottom: -100px !important;
     position: relative;
     z-index: 1000;
     animation: none !important;
@@ -290,11 +280,11 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   }
 
   .gl-header.rt-retro-header ~ nav[aria-label="Breadcrumb"] {
-    padding-top: 120px;
+    padding-top: 112px;
   }
 
   .gl-header.rt-retro-header ~ main#main-content > section:first-child:not(.qm-hero):not(.qm-hero-pages):not(.service-catalog-services):not(.service-catalog-service) {
-    padding-top: 132px;
+    padding-top: 116px;
   }
 
   @media (max-width: 1023px) {
@@ -302,25 +292,36 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     .gl-header.rt-retro-header.is-scrolled,
     .gl-header.rt-retro-header.gl-header-absolute,
     .gl-header.rt-retro-header.gl-header-sticky.is-scrolled {
-      padding: 12px 0 12px;
-      margin-bottom: -92px !important;
+      background: var(--rt-mobile-header-bg, #F9F9FA) !important;
+      background-color: var(--rt-mobile-header-bg, #F9F9FA) !important;
+      box-shadow: 0px 4px 16px rgba(26, 31, 51, 0.08) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 0;
+      margin-bottom: 0 !important;
     }
 
     .gl-header.rt-retro-header ~ nav[aria-label="Breadcrumb"] {
-      padding-top: 96px;
+      padding-top: 16px;
     }
 
     .gl-header.rt-retro-header ~ main#main-content > section:first-child:not(.qm-hero):not(.qm-hero-pages):not(.service-catalog-services):not(.service-catalog-service) {
-      padding-top: 104px;
+      padding-top: 24px;
     }
   }
 
   .gl-header.rt-retro-header > .gl-container {
     width: 100%;
-    max-width: var(--container, 1520px);
+    max-width: var(--container, 1280px);
     margin: 0 auto;
     padding-inline: 24px;
     box-sizing: border-box;
+  }
+
+  @media (max-width: 1023px) {
+    .gl-header.rt-retro-header > .gl-container {
+      padding-inline: 16px;
+    }
   }
 
   .rt-retro-header-inner {
@@ -329,13 +330,13 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     justify-content: space-between;
     gap: 20px;
     width: 100%;
-    min-height: 72px;
-    height: auto;
-    padding: 10px 28px;
-    background-color: var(--rt-header-bg, #ffffff);
-    border: 1px solid var(--rt-header-border, #171717);
-    border-radius: 999px;
-    box-shadow: 4px 4px 0 var(--rt-header-border, #171717);
+    min-height: 100px;
+    height: 100px;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     box-sizing: border-box;
     position: relative;
   }
@@ -344,87 +345,85 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 4px;
     flex-wrap: wrap;
   }
 
   .qm-header-nav__link {
-    color: var(--rt-header-text, #171717);
-    text-decoration: none;
-    font-family: var(--font-heading, inherit);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.4;
-    transition: color 0.18s ease;
-    white-space: nowrap;
-  }
-
-  .qm-header-nav__link:hover {
-    color: var(--color-primary, #FF6B55);
-  }
-
-  .qm-header-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 140px;
-    height: 44px;
-    padding: 0 26px;
-    border-radius: 999px;
-    background-color: var(--color-background-subtle, #F8F6F0);
-    border: 1px solid var(--rt-header-border, #171717);
-    color: var(--rt-header-text, #171717);
-    font-family: var(--font-heading, inherit);
-    font-size: 0.95rem;
-    font-weight: 700;
+    height: 52px;
+    padding: 0 16px;
+    border-radius: 12px;
+    color: var(--rt-header-text, #090909);
     text-decoration: none;
+    font-family: var(--font-body, inherit);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 25px;
+    transition: color 0.18s ease, background-color 0.18s ease;
     white-space: nowrap;
-    transition: background-color 180ms ease, color 180ms ease, transform 150ms ease;
-    box-sizing: border-box;
   }
 
-  .qm-header-cta:hover {
-    background-color: var(--color-primary, #FF6B55);
-    color: #ffffff;
-    transform: translateY(-1px);
+  .qm-header-nav__link:hover,
+  .qm-header-nav__link.is-active {
+    color: #BF9101;
   }
 
-  @media (max-width: 991px) {
+  .qm-header-nav__link.is-active {
+    font-weight: 600;
+  }
+
+  @media (max-width: 1023px) {
     .rt-retro-header {
-      padding: 12px 0 4px;
+      padding: 0;
     }
     .rt-mobile-header-inner {
       min-height: 64px;
-      padding: 8px 20px;
-      background-color: var(--rt-mobile-header-bg, #ffffff);
-      box-shadow: 0 4px 0 var(--rt-header-border, #000000);
+      height: 64px;
+      padding: 10px 0;
+      background-color: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
     .rt-mobile-header-inner .rt-menu-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
       border: 0;
-      background: transparent;
-      color: var(--rt-header-text, #171717);
-      width: 32px;
-      height: 32px;
+      background-color: var(--color-surface-soft, #E1F0FD);
+      color: var(--text-color, #090A0C);
+    }
+    .rt-mobile-header-inner .rt-menu-toggle:hover {
+      background-color: var(--color-border-soft, #C6E2FC);
+      color: var(--color-secondary, #052846);
+      transform: none;
+    }
+    .rt-mobile-header-inner .rt-menu-toggle svg {
+      width: 22px;
+      height: 22px;
     }
   }
 
   /* -------------------------------------------------------------
-     2. Action Buttons (Qimmah Pill-Matched Circle Icons)
+     2. Action Buttons (Fluffy Figma Clean Search + Gold Pill Language)
      ------------------------------------------------------------- */
   .qm-header-actions {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
     flex-shrink: 0;
   }
 
   .rt-icon-btn {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
-    border: 1px solid var(--rt-header-border, #171717);
-    background-color: var(--color-background-subtle, #F8F6F0);
-    color: var(--rt-header-text, #171717);
+    border: 0;
+    background-color: transparent;
+    color: var(--rt-header-text, #1C1D21);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -438,14 +437,41 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   }
 
   .rt-icon-btn:hover {
-    background-color: var(--color-primary, #FF6B55);
-    color: #ffffff;
-    border-color: var(--rt-header-border, #171717);
+    background-color: rgba(153, 104, 1, 0.08);
+    color: #996801;
     transform: translateY(-1px);
   }
 
   .rt-icon-btn:active {
     transform: scale(0.95);
+  }
+
+  .rt-icon-btn.rt-lang-btn {
+    width: auto;
+    min-width: 73px;
+    height: 50px;
+    padding: 10px 14px;
+    gap: 6px;
+    border: 1px solid #996801;
+    border-radius: 1000px;
+    background-color: transparent;
+    color: #996801;
+    font-family: var(--font-body, inherit);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .rt-icon-btn.rt-lang-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .rt-icon-btn.rt-lang-btn:hover {
+    background-color: rgba(153, 104, 1, 0.08);
+    color: #996801;
+    border-color: #996801;
   }
 
   .rt-icon-btn svg {
@@ -458,15 +484,15 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 
   .rt-user-btn.is-logged-in {
     overflow: hidden;
-    background-color: var(--color-primary, #D54612);
-    color: var(--text-color-secondary, #FFFFFF);
-    border-color: var(--color-primary, #D54612);
+    background-color: var(--rt-header-icon-color, var(--color-primary, #FED102));
+    color: var(--color-secondary, #052846);
+    border-color: var(--rt-header-icon-color, var(--color-primary, #FED102));
   }
 
   .rt-user-btn.is-logged-in:hover {
-    background-color: var(--color-primary, #D54612);
-    color: var(--text-color-secondary, #FFFFFF);
-    opacity: 0.92;
+    background-color: var(--color-secondary, #052846);
+    color: var(--rt-header-icon-color, var(--color-primary, #FED102));
+    opacity: 0.95;
   }
 
   .rt-user-avatar {
@@ -503,8 +529,8 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: var(--color-primary, #D54612);
-    color: var(--text-color-secondary, #FFFFFF);
+    background-color: var(--rt-header-icon-color, var(--color-primary, #FED102));
+    color: var(--color-secondary, #052846);
   }
 
   .rt-bottom-nav-item .rt-user-initials {
@@ -516,8 +542,8 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     position: absolute;
     top: -5px;
     right: -5px;
-    background-color: var(--color-primary, #D54612);
-    color: var(--text-color-secondary, #ffffff);
+    background-color: var(--rt-header-icon-color, var(--color-primary, #FED102));
+    color: var(--color-secondary, #052846);
     font-size: 11px;
     font-weight: 700;
     min-width: 17px;
@@ -590,7 +616,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     font-family: inherit;
     font-size: 14px;
     background: #ffffff;
-    color: var(--text-color, #160803);
+    color: var(--text-color, #090A0C);
     outline: none;
     box-sizing: border-box;
     transition: border-color 150ms ease;
@@ -602,7 +628,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   }
 
   .rt-header-search-input:focus {
-    border-color: var(--color-primary, #D54612);
+    border-color: var(--color-primary, #FED102);
   }
 
   .rt-header-search-icon-btn {
@@ -640,7 +666,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 
   @media (max-width: 1023px) {
     .rt-retro-header {
-      background-color: var(--rt-mobile-header-bg, var(--color-background, #FFF9DD)) !important;
+      background-color: var(--rt-mobile-header-bg, #F9F9FA) !important;
     }
 
     .rt-desktop-header-inner {
@@ -710,15 +736,15 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   }
 
   /* -------------------------------------------------------------
-     5. Retro Drawer Menu (Desktop & Mobile)
+     5. Fluffy Mobile & Side Drawer Menu (Matches Side Menu - Mobile 375.svg)
      ------------------------------------------------------------- */
   .rt-drawer-overlay,
   .gl-mobile-overlay#mobileOverlay {
     position: fixed !important;
     inset: 0 !important;
-    background-color: rgba(22, 8, 3, 0.45) !important;
-    backdrop-filter: blur(3px) !important;
-    -webkit-backdrop-filter: blur(3px) !important;
+    background-color: rgba(5, 40, 70, 0.42) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
     z-index: 99998 !important;
     opacity: 0 !important;
     visibility: hidden !important;
@@ -739,29 +765,38 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     bottom: 0 !important;
     right: 0 !important;
     left: auto !important;
-    width: min(440px, 88vw) !important;
-    max-width: 440px !important;
+    width: min(300px, 82vw) !important;
+    max-width: 320px !important;
     height: 100vh !important;
     height: 100dvh !important;
-    background-color: var(--rt-drawer-bg, var(--color-background, #FFF9DD)) !important;
-    color: var(--rt-drawer-text, var(--text-color, #160803)) !important;
+    background-color: {% if use_custom_colors and section.settings.drawer_bg != blank %}{{ section.settings.drawer_bg }}{% else %}#FFFFFF{% endif %} !important;
+    color: {% if use_custom_colors and section.settings.drawer_text_color != blank %}{{ section.settings.drawer_text_color }}{% else %}#090A0C{% endif %} !important;
+    border-top-left-radius: 24px !important;
+    border-bottom-left-radius: 24px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
     z-index: 99999 !important;
     transform: translateX(100%) !important;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
-    box-shadow: -8px 0 32px rgba(22, 8, 3, 0.18) !important;
+    box-shadow: -8px 0 36px rgba(5, 40, 70, 0.16) !important;
     box-sizing: border-box !important;
     visibility: hidden;
   }
 
   [dir="ltr"] .rt-drawer-menu,
+  .rt-drawer-menu[dir="ltr"],
   .ltr .rt-drawer-menu {
     right: auto !important;
     left: 0 !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
     transform: translateX(-100%) !important;
-    box-shadow: 8px 0 32px rgba(22, 8, 3, 0.18) !important;
+    box-shadow: 8px 0 36px rgba(5, 40, 70, 0.16) !important;
   }
 
   .rt-drawer-menu.is-active,
@@ -773,118 +808,122 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     visibility: visible !important;
   }
 
-  /* Drawer Top Bar */
+  /* Drawer Top Bar: Close Button + Brand Logo */
   .rt-drawer-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24px 24px 16px;
-    border-bottom: 1px solid transparent;
-  }
-
-  .rt-drawer-title {
-    font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif;
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--rt-drawer-text, var(--text-color, #160803));
-    margin: 0;
-    line-height: 1.2;
+    padding: 16px 20px;
+    border-bottom: 1px solid {% if use_custom_colors and section.settings.drawer_divider_color != blank %}{{ section.settings.drawer_divider_color }}{% else %}#ECEEEF{% endif %};
+    gap: 12px;
   }
 
   .rt-drawer-close {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 2px solid var(--rt-drawer-text, var(--text-color, #160803));
-    background: transparent;
-    color: var(--rt-drawer-text, var(--text-color, #160803));
-    display: flex;
+    border: 0;
+    background: #E1F0FD;
+    color: #090A0C;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 0;
-    transition: transform 150ms ease, background-color 150ms ease;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, transform 0.2s ease;
   }
 
   .rt-drawer-close:hover {
-    background-color: color-mix(in srgb, var(--text-color, #160803) 10%, transparent);
+    background-color: var(--color-primary, #FED102);
     transform: scale(1.05);
   }
 
-  /* Drawer Brand & Action Icons */
-  .rt-drawer-brand {
-    padding: 8px 24px 16px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
+  .rt-drawer-logo {
+    display: inline-flex;
     align-items: center;
+    text-decoration: none;
   }
 
   .rt-drawer-logo img {
-    max-height: 68px;
-    height: auto;
+    max-height: 44px;
+    height: 44px;
     width: auto;
     object-fit: contain;
-    margin: 0 auto 16px;
     display: block;
-  }
-
-  .rt-drawer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 4px;
-  }
-
-  .rt-drawer-lang-btn {
-    display: none;
-  }
-
-  @media (max-width: 1023px) {
-    .rt-drawer-lang-btn {
-      display: inline-flex;
-    }
   }
 
   /* Drawer Nav List */
   .rt-drawer-nav {
-    padding: 8px 24px 32px;
+    padding: 18px 16px;
     display: flex;
     flex-direction: column;
+    gap: 6px;
     flex: 1;
   }
 
   .rt-drawer-nav-item {
-    border-bottom: 1px solid var(--rt-drawer-divider, var(--rt-cart-border, #F2BAA6));
+    border-bottom: 0;
+  }
+
+  .rt-drawer-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
   }
 
   .rt-drawer-nav-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 15px 4px;
-    {% comment %} font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif; {% endcomment %}
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--rt-drawer-text, var(--text-color, #160803));
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: {% if use_custom_colors and section.settings.drawer_text_color != blank %}{{ section.settings.drawer_text_color }}{% else %}#090A0C{% endif %};
     text-decoration: none;
-    transition: color 150ms ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
   }
 
-  .rt-drawer-nav-link:hover,
+  .rt-drawer-nav-chevron {
+    color: #9CA3AF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.18s ease, color 0.18s ease;
+  }
+
+  [dir="ltr"] .rt-drawer-nav-chevron svg {
+    transform: rotate(180deg);
+  }
+
+  .rt-drawer-nav-link:hover {
+    background-color: #F4F9FE;
+    color: var(--color-secondary, #052846);
+  }
+
   .rt-drawer-nav-link.active {
-    color: var(--color-primary, #D54612);
+    background-color: #FEF7DC;
+    color: #A67C00;
+    font-weight: 700;
+  }
+
+  .rt-drawer-nav-link.active .rt-drawer-nav-chevron {
+    color: #A67C00;
   }
 
   .rt-drawer-nav-toggle {
     background: transparent;
     border: none;
-    padding: 6px;
+    padding: 8px;
     cursor: pointer;
-    color: currentColor;
+    color: #6B7280;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -892,7 +931,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 
   .rt-drawer-submenu {
     display: none;
-    padding: 4px 12px 14px;
+    padding: 4px 16px 10px;
     list-style: none;
     margin: 0;
   }
@@ -903,16 +942,77 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 
   .rt-drawer-submenu-link {
     display: block;
-    padding: 8px 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-color, #160803);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #4B5563;
     text-decoration: none;
-    transition: color 150ms ease;
+    transition: color 0.15s ease, background-color 0.15s ease;
   }
 
   .rt-drawer-submenu-link:hover {
-    color: var(--color-primary, #D54612);
+    color: var(--color-secondary, #052846);
+    background-color: #F4F9FE;
+  }
+
+  /* Drawer Bottom Pinned Actions (CTA + Language Pill) */
+  .rt-drawer-footer {
+    margin-top: auto;
+    padding: 12px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rt-drawer-cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 48px;
+    border-radius: 9999px;
+    background-color: var(--color-primary, #FED102);
+    color: var(--color-secondary, #052846);
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+
+  .rt-drawer-cta-btn:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
+
+  [dir="ltr"] .rt-drawer-cta-arrow {
+    transform: rotate(180deg);
+  }
+
+  .rt-drawer-lang-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    border-radius: 9999px;
+    background-color: #FFFFFF;
+    border: 1.5px solid #A67C00;
+    color: #A67C00;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .rt-drawer-lang-pill:hover {
+    background-color: #FEF7DC;
   }
 
   /* -------------------------------------------------------------
@@ -977,7 +1077,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 
   .rt-bottom-nav-item.is-active,
   .rt-bottom-nav-item:hover {
-    color: var(--rt-bottom-bar-active, var(--color-primary, #D54612));
+    color: var(--rt-bottom-bar-active, var(--color-primary, #FED102));
     font-weight: 700;
   }
 
@@ -988,7 +1088,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     left: 15%;
     right: 15%;
     height: 3px;
-    background-color: var(--rt-bottom-bar-active, var(--color-primary, #D54612));
+    background-color: var(--rt-bottom-bar-active, var(--color-primary, #FED102));
     border-radius: 0 0 3px 3px;
   }
 
@@ -1014,7 +1114,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   .ta-promo-ribbon {
     width: 100%;
     direction: ltr !important;
-    background-color: var(--ribbon-bg, #529385);
+    background-color: var(--ribbon-bg, #052846);
     color: var(--ribbon-color, #ffffff);
     overflow: hidden;
     position: relative;
@@ -1273,17 +1373,22 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
           {% assign nav_links = header_menu.links | default: header_menu %}
           {% if nav_links != blank and nav_links.size > 0 %}
             {% for item in nav_links limit: 6 %}
-              <a href="{{ item.url }}" class="qm-header-nav__link" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+              {% assign link_is_active = false %}
+              {% if request.path == item.url %}
+                {% assign link_is_active = true %}
+              {% elsif is_home_page and item.url == '/' %}
+                {% assign link_is_active = true %}
+              {% endif %}
+              <a href="{{ item.url }}" class="qm-header-nav__link{% if link_is_active %} is-active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
                 {{ item.title }}
               </a>
             {% endfor %}
           {% else %}
-            <a href="/" class="qm-header-nav__link">{% if is_rtl %}الرئيسية{% else %}Home{% endif %}</a>
+            <a href="/" class="qm-header-nav__link{% if is_home_page %} is-active{% endif %}">{% if is_rtl %}الرئيسية{% else %}Home{% endif %}</a>
             <a href="#about" class="qm-header-nav__link">{% if is_rtl %}من نحن{% else %}About Us{% endif %}</a>
             <a href="#services" class="qm-header-nav__link">{% if is_rtl %}خدماتنا{% else %}Services{% endif %}</a>
-            <a href="#work" class="qm-header-nav__link">{% if is_rtl %}أعمالنا{% else %}Our Work{% endif %}</a>
-            <a href="#team" class="qm-header-nav__link">{% if is_rtl %}الفريق{% else %}Team{% endif %}</a>
-            <a href="/blogs" class="qm-header-nav__link">{% if is_rtl %}المدونة{% else %}Blog{% endif %}</a>
+            <a href="#packages" class="qm-header-nav__link">{% if is_rtl %}الباقات{% else %}Packages{% endif %}</a>
+            <a href="/contact-us" class="qm-header-nav__link">{% if is_rtl %}تواصل معنا{% else %}Contact Us{% endif %}</a>
           {% endif %}
         </nav>
       </div>
@@ -1299,16 +1404,6 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
               </button>
-            {% endif %}
-            {% if show_lang %}
-            <!-- Language Switcher Button -->
-            <button type="button" class="rt-icon-btn rt-lang-btn" onclick="openLocalePopup()" aria-label="{{ translations.header.change_language | default: 'Change language' }}" title="Language">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-            </button>
             {% endif %}
 
             {% if show_cart %}
@@ -1422,11 +1517,19 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
                 </div>
               </div>
             {% endif %}
-          </div>
-        {% endif %}
 
-        {% if show_cta_btn %}
-          <a href="{{ cta_btn_url }}" class="qm-header-cta">{{ cta_btn_text }}</a>
+            {% if show_lang %}
+              <!-- Language Switcher Button (Figma Gold Pill) -->
+              <button type="button" class="rt-icon-btn rt-lang-btn" onclick="openLocalePopup()" aria-label="{{ translations.header.change_language | default: 'Change language' }}" title="Language">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>{% if is_rtl %}EN{% else %}AR{% endif %}</span>
+              </button>
+            {% endif %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -1516,103 +1619,55 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
   </div>
 </header>
 
-<!-- Retro Drawer Menu (Desktop & Mobile) -->
+<!-- Fluffy Mobile Drawer Menu (Matches Side Menu - Mobile 375.svg) -->
 <div class="rt-drawer-overlay" id="rt-drawer-overlay" onclick="closeDrawerMenu(event)"></div>
-<aside class="rt-drawer-menu" id="mobileMenu" aria-label="Navigation Drawer" aria-hidden="true">
-  <!-- Top Bar: Title & Circle Close Button -->
+<aside class="rt-drawer-menu" id="mobileMenu" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}" aria-label="Navigation Drawer" aria-hidden="true">
+  <!-- Top Bar: Circular Close Button + Brand Logo -->
   <div class="rt-drawer-head">
-    <h2 class="rt-drawer-title">{{ drawer_title_text }}</h2>
-    <button type="button" class="rt-drawer-close" onclick="closeDrawerMenu(event)" aria-label="Close menu">✕</button>
-  </div>
+    <button type="button" class="rt-drawer-close" onclick="closeDrawerMenu(event)" aria-label="{% if is_rtl %}إغلاق القائمة{% else %}Close menu{% endif %}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
 
-  {% if drawer_show_logo or drawer_show_actions %}
-  <!-- Brand Section: Logo + Action Icons -->
-  <div class="rt-drawer-brand">
     {% if drawer_show_logo %}
-    <a href="/" class="rt-drawer-logo" aria-label="{{ store_display_name | escape }}">
-      {% if header_logo_url != blank %}
-        <img src="{{ header_logo_url }}" alt="{{ store_display_name | escape }}">
-      {% else %}
-        <span style="font-family:'Baloo Bhaijaan 2', sans-serif; font-size:24px; font-weight:800; color:var(--color-primary, #D54612);">
-          {{ store_display_name }}
-        </span>
-      {% endif %}
-    </a>
-    {% endif %}
-    
-    {% if drawer_show_actions %}
-    <!-- Action Icons Row below logo -->
-    <div class="rt-drawer-actions">
-      {% if show_lang %}
-      <!-- Language / Globe (Mobile only in drawer, since desktop header already has it) -->
-      <button type="button" class="rt-icon-btn rt-drawer-lang-btn" onclick="openLocalePopup()" aria-label="Language">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="2" y1="12" x2="22" y2="12"></line>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-        </svg>
-      </button>
-      {% endif %}
-
-      {% if show_cart %}
-      <!-- Cart -->
-      <a href="/checkout/cart" class="rt-icon-btn" aria-label="Cart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-          <path d="M9 7v2a3 3 0 0 0 6 0V7"></path>
-        </svg>
+      <a href="/" class="rt-drawer-logo" aria-label="{{ store_display_name | escape }}">
+        {% if header_logo_url != blank %}
+          <img src="{{ header_logo_url }}" alt="{{ store_display_name | escape }}">
+        {% else %}
+          <span style="font-size:20px; font-weight:800; color:var(--color-secondary, #052846);">
+            {{ store_display_name }}
+          </span>
+        {% endif %}
       </a>
-      {% endif %}
-
-      {% if show_fav %}
-      <!-- Wishlist -->
-      <a href="{% if is_logged_in %}{{ api_routes.customer_wishlist | default: '/customer/account/wishlist' }}{% else %}{{ api_routes.customer_login | default: '/customer/login' }}{% endif %}"
-         class="rt-icon-btn"
-         aria-label="Wishlist"
-         data-gl-auth-href
-         data-auth-href-auth="{{ api_routes.customer_wishlist | default: '/customer/account/wishlist' }}"
-         data-auth-href-guest="{{ api_routes.customer_login | default: '/customer/login' }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-        </svg>
-      </a>
-      {% endif %}
-
-      {% if show_user %}
-      <!-- User Account -->
-      <a href="{% if is_logged_in %}{{ api_routes.customer_profile | default: '/customer/account/profile' }}{% else %}{{ api_routes.customer_login | default: '/customer/login' }}{% endif %}"
-         class="rt-icon-btn rt-user-btn {% if is_logged_in %}is-logged-in{% endif %}"
-         aria-label="User"
-         data-gl-auth-toggle
-         data-gl-auth-href
-         data-auth-href-auth="{{ api_routes.customer_profile | default: '/customer/account/profile' }}"
-         data-auth-href-guest="{{ api_routes.customer_login | default: '/customer/login' }}">
-        <svg data-gl-auth-guest-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" {% if is_logged_in %}style="display:none;"{% endif %}>
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span class="rt-user-avatar" data-gl-auth-customer-avatar {% unless is_logged_in %}style="display:none;"{% endunless %}>
-          <img data-gl-auth-avatar-img src="{{ customer_avatar_url }}" alt="{{ customer_display_name | escape }}" {% if customer_avatar_url == blank %}style="display:none;"{% endif %}>
-          <span class="rt-user-initials" data-gl-auth-initials {% if customer_avatar_url != blank %}style="display:none;"{% endif %}>{{ customer_initials }}</span>
-        </span>
-      </a>
-      {% endif %}
-    </div>
     {% endif %}
   </div>
-  {% endif %}
 
   <!-- Navigation Menu List -->
-  <nav class="rt-drawer-nav">
+  <nav class="rt-drawer-nav" aria-label="{% if is_rtl %}القائمة الرئيسية{% else %}Main Navigation{% endif %}">
     {% for item in header_menu %}
+      {% assign is_nav_active = false %}
+      {% if item.active or item.url == request.path %}
+        {% assign is_nav_active = true %}
+      {% elsif is_home_page and item.url == '/' %}
+        {% assign is_nav_active = true %}
+      {% endif %}
       <div class="rt-drawer-nav-item">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <a href="{{ item.url }}" class="rt-drawer-nav-link {% if item.active %}active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
-            {{ item.title }}
+        <div class="rt-drawer-nav-row">
+          <a href="{{ item.url }}" class="rt-drawer-nav-link {% if is_nav_active %}active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+            <span>{{ item.title }}</span>
+            {% if item.children.size == 0 %}
+              <span class="rt-drawer-nav-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </span>
+            {% endif %}
           </a>
           {% if item.children.size > 0 %}
             <button type="button" class="rt-drawer-nav-toggle" onclick="toggleDrawerSubmenu(this)" aria-label="Toggle submenu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
@@ -1632,6 +1687,30 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
       </div>
     {% endfor %}
   </nav>
+
+  <!-- Bottom Pinned Actions: Primary CTA + Language Switcher -->
+  <div class="rt-drawer-footer">
+    <a href="{{ section.settings.drawer_cta_url | default: '/services' }}" class="rt-drawer-cta-btn">
+      <span>{% if is_rtl %}{{ section.settings.drawer_cta_ar | default: 'احجز جليسة' }}{% else %}{{ section.settings.drawer_cta_en | default: 'Book a Sitter' }}{% endif %}</span>
+      <span class="rt-drawer-cta-arrow" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </span>
+    </a>
+
+    {% if show_lang %}
+      <button type="button" class="rt-drawer-lang-pill" onclick="closeDrawerMenu(event); openLocalePopup();">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>{% if is_rtl %}English{% else %}العربية{% endif %}</span>
+      </button>
+    {% endif %}
+  </div>
 </aside>
 
 {% comment %} Mobile Bottom Navigation Bar {% endcomment %}
@@ -1703,7 +1782,7 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
 {% endif %}
 
 <!-- Locale Selection Modal -->
-<div id="ta-locale-modal" class="ta-locale-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ta-locale-title">
+<div id="ta-locale-modal" class="ta-locale-modal" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ta-locale-title">
   <div class="ta-locale-backdrop" onclick="closeLocalePopup()"></div>
   <div class="ta-locale-dialog">
     <div class="ta-locale-header">

@@ -1,0 +1,1744 @@
+{% assign section_id = section.id | default: 'fl-pricing' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = true %}
+{% if section.settings.show_subtitle == false %}
+  {% assign show_subtitle = false %}
+{% endif %}
+
+{% assign show_curve_line = false %}
+{% if section.settings.show_curve_line == true %}
+  {% assign show_curve_line = true %}
+{% endif %}
+
+{% assign layout_mode = section.settings.layout_mode | default: 'grid' %}
+{% assign cols_d = section.settings.columns_desktop | default: 3 %}
+{% assign cols_t = section.settings.columns_tablet | default: 2 %}
+{% assign cols_m = section.settings.columns_mobile | default: '1' %}
+
+{% assign show_arrows = true %}
+{% if section.settings.show_arrows == false %}
+  {% assign show_arrows = false %}
+{% endif %}
+
+{% assign show_dots = true %}
+{% if section.settings.show_dots == false %}
+  {% assign show_dots = false %}
+{% endif %}
+
+{% assign loop_slider = false %}
+{% if section.settings.loop == true %}
+  {% assign loop_slider = true %}
+{% endif %}
+
+{% assign autoplay_slider = false %}
+{% if section.settings.autoplay == true %}
+  {% assign autoplay_slider = true %}
+{% endif %}
+{% assign autoplay_speed = section.settings.autoplay_speed | default: 4500 %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Pricing **& Packages**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'الأسعار **والباقات**' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: "Choose the right package for your pet's stay" %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'اختر الباقة المناسبة لمدة إقامة حيوانك' %}
+{% endif %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 56 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 36 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 36 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign packages = section.settings.packages %}
+{% assign prev_label = 'Prev' %}
+{% assign next_label = 'Next' %}
+{% if is_rtl %}
+  {% assign prev_label = 'السابق' %}
+  {% assign next_label = 'التالي' %}
+{% endif %}
+
+<section
+  id="fl-pricing-{{ section_id }}"
+  class="fl-pricing fl-pricing--{{ sec_width }} fl-pricing--{{ layout_mode }}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-layout="{{ layout_mode }}"
+  data-loop="{% if loop_slider %}true{% else %}false{% endif %}"
+  data-autoplay="{% if autoplay_slider %}true{% else %}false{% endif %}"
+  data-autoplay-speed="{{ autoplay_speed }}"
+  data-debug="{{ debug_mode }}"
+  style="
+    {% if bg_type == 'color' %}
+      --fl-pr-sec-bg: {{ section.settings.section_bg | default: 'var(--color-background, #F8F6F0)' }};
+    {% else %}
+      --fl-pr-sec-bg: transparent;
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-hdr-title: {{ section.settings.heading_color | default: '#090A0C' }};
+      --fl-hdr-accent: {{ section.settings.heading_accent_color | default: '#EBBF02' }};
+      --fl-hdr-subtitle: {{ section.settings.subtitle_color | default: '#43464C' }};
+      --fl-hdr-divider: {{ section.settings.heading_accent_color | default: '#FED102' }};
+    {% else %}
+      --fl-hdr-title: var(--text-color, #090A0C);
+      --fl-hdr-accent: var(--color-primary, #EBBF02);
+      --fl-hdr-subtitle: color-mix(in srgb, var(--text-color, #090A0C) 70%, transparent);
+      --fl-hdr-divider: var(--color-primary, #FED102);
+    {% endif %}
+    --fl-pr-cols-d: {{ cols_d }};
+    --fl-pr-cols-t: {{ cols_t }};
+    --fl-pr-cols-m: {{ cols_m }};
+    --fl-pr-pt-d: {{ pad_top_d }}px;
+    --fl-pr-pb-d: {{ pad_bot_d }}px;
+    --fl-pr-pt-m: {{ pad_top_m }}px;
+    --fl-pr-pb-m: {{ pad_bot_m }}px;
+    --fl-pr-mb-d: {{ margin_bot_d }}px;
+    --fl-pr-mb-m: {{ margin_bot_m }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-pricing__bg-media" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-pricing__bg-media" aria-hidden="true">
+      <video autoplay muted loop playsinline src="{{ section.settings.section_bg_video }}"></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-pricing__inner">
+    {% render 'fl-section-header',
+      class_name: 'fl-pricing__header',
+      show_divider: show_paw_divider,
+      divider_icon_type: section.settings.divider_icon_type,
+      divider_icon_class: section.settings.divider_icon_class,
+      divider_icon_image: section.settings.divider_icon_image,
+      divider_icon_svg: section.settings.divider_icon_svg,
+      heading: heading_text,
+      show_subtitle: show_subtitle,
+      subtitle: subtitle_text,
+      show_curve_line: show_curve_line
+    %}
+
+    {% if packages != blank and packages.size > 0 %}
+      <div class="fl-pricing__carousel">
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-pricing__arrow fl-pricing__arrow--prev"
+            aria-label="{{ prev_label }}"
+            data-fl-pr-prev
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        {% endif %}
+
+        <div class="fl-pricing__track" data-fl-pr-track>
+          {% for pkg in packages %}
+            {% assign is_featured = false %}
+            {% if pkg.is_featured == true %}
+              {% assign is_featured = true %}
+            {% endif %}
+
+            {% assign pkg_title = pkg.title | default: '' %}
+            {% assign pkg_subtitle = pkg.subtitle | default: '' %}
+            {% assign pkg_period = pkg.period | default: '' %}
+            {% assign pkg_currency = pkg.currency | default: 'SAR' %}
+            {% assign pkg_badge = pkg.badge_text | default: 'Most Popular' %}
+            {% assign pkg_features_raw = pkg.features | default: '' %}
+            {% assign pkg_cta_text = pkg.cta_text | default: 'Book This Package' %}
+
+            {% if shop.locale == 'ar' %}
+              {% assign pkg_title = pkg.title_ar | default: pkg_title %}
+              {% assign pkg_subtitle = pkg.subtitle_ar | default: pkg_subtitle %}
+              {% assign pkg_period = pkg.period_ar | default: pkg_period %}
+              {% assign pkg_currency = pkg.currency_ar | default: 'ر.س' %}
+              {% assign pkg_badge = pkg.badge_text_ar | default: 'الأكثر طلبًا' %}
+              {% assign pkg_features_raw = pkg.features_ar | default: pkg_features_raw %}
+              {% assign pkg_cta_text = pkg.cta_text_ar | default: 'احجز هذه الباقة' %}
+            {% endif %}
+
+            {% assign pkg_price = pkg.price | default: '90' %}
+            {% assign pkg_cta_url = pkg.cta_url | default: '/services' %}
+            {% assign features_list = pkg_features_raw | newline_to_br | split: '<br />' %}
+
+            <article
+              class="fl-pkg-card{% if is_featured %} fl-pkg-card--featured{% endif %}"
+              data-fl-pr-item
+              {% if use_custom_colors %}
+                style="
+                  --fl-pkg-bg: {{ pkg.card_bg | default: '#FFFFFF' }};
+                  --fl-pkg-title: {{ pkg.title_color | default: '#090A0C' }};
+                  --fl-pkg-subtitle: {{ pkg.subtitle_color | default: '#575B62' }};
+                  --fl-pkg-price: {{ pkg.price_color | default: '#000000' }};
+                  --fl-pkg-currency: {{ pkg.currency_color | default: '#052846' }};
+                  --fl-pkg-period: {{ pkg.period_color | default: '#575B62' }};
+                  --fl-pkg-divider: {{ pkg.divider_color | default: '#E8EEF5' }};
+                  --fl-pkg-feature: {{ pkg.feature_text_color | default: '#43464C' }};
+                  --fl-pkg-check-bg: {{ pkg.check_bg_color | default: '#E1F0FD' }};
+                  --fl-pkg-check-icon: {{ pkg.check_icon_color | default: '#052846' }};
+                  --fl-pkg-badge-bg: {{ pkg.badge_bg_color | default: '#FED102' }};
+                  --fl-pkg-badge-text: {{ pkg.badge_text_color | default: '#090A0C' }};
+                  --fl-btn-bg: {{ pkg.cta_bg_color | default: '#052846' }};
+                  --fl-btn-text: {{ pkg.cta_text_color | default: '#F9F9FA' }};
+                  --fl-btn-icon-bg: {{ pkg.cta_icon_bg_color | default: '#FED102' }};
+                  --fl-pkg-btn-icon-color: {{ pkg.cta_icon_color | default: '#090A0C' }};
+                  --fl-btn-hover-bg: {{ pkg.cta_hover_bg_color | default: '#FED102' }};
+                  --fl-btn-hover-text: {{ pkg.cta_hover_text_color | default: '#090A0C' }};
+                "
+              {% endif %}
+            >
+              {% if is_featured and pkg_badge != blank %}
+                <span class="fl-pkg-card__badge">{{ pkg_badge }}</span>
+              {% endif %}
+
+              <div class="fl-pkg-card__top">
+                {% if pkg_title != blank %}
+                  <h3 class="fl-pkg-card__title">{{ pkg_title }}</h3>
+                {% endif %}
+                {% if pkg_subtitle != blank %}
+                  <p class="fl-pkg-card__subtitle">{{ pkg_subtitle }}</p>
+                {% endif %}
+              </div>
+
+              <div class="fl-pkg-card__price-row">
+                <span class="fl-pkg-card__price">{{ pkg_price }}</span>
+                {% if pkg_currency != blank %}
+                  <span class="fl-pkg-card__currency">{{ pkg_currency }}</span>
+                {% endif %}
+                {% if pkg_period != blank %}
+                  <span class="fl-pkg-card__period">{{ pkg_period }}</span>
+                {% endif %}
+              </div>
+
+              <div class="fl-pkg-card__divider" aria-hidden="true"></div>
+
+              {% if pkg_features_raw != blank %}
+                <ul class="fl-pkg-card__features">
+                  {% for feat in features_list %}
+                    {% assign clean_feat = feat | strip %}
+                    {% if clean_feat != blank %}
+                      <li class="fl-pkg-card__feature">
+                        <span class="fl-pkg-card__check" aria-hidden="true">
+                          <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="11.5 3.5 5.5 10 2.5 7"></polyline>
+                          </svg>
+                        </span>
+                        <span class="fl-pkg-card__feature-text">{{ clean_feat }}</span>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              {% if pkg_cta_text != blank %}
+                <div class="fl-pkg-card__cta">
+                  {% render 'fl-cta-button',
+                    label: pkg_cta_text,
+                    url: pkg_cta_url,
+                    class_name: 'fl-pkg-card__btn',
+                    icon_class_name: 'fl-pkg-card__btn-icon',
+                    icon_type: 'paw',
+                    data_action: 'pricing-book'
+                  %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-pricing__arrow fl-pricing__arrow--next"
+            aria-label="{{ next_label }}"
+            data-fl-pr-next
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+
+      {% if layout_mode == 'slider' and show_dots %}
+        <div class="fl-pricing__dots" data-fl-pr-dots aria-label="Pagination"></div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #fl-pricing-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--fl-pr-sec-bg, transparent);
+    padding-block-start: var(--fl-pr-pt-d, 56px);
+    padding-block-end: var(--fl-pr-pb-d, 56px);
+    margin-block-end: var(--fl-pr-mb-d, 0px);
+    box-sizing: border-box;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__bg-media img,
+  #fl-pricing-{{ section_id }} .fl-pricing__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container-max-width, 1280px);
+    margin-inline: auto;
+    padding-inline: var(--container-padding, 16px);
+    box-sizing: border-box;
+  }
+
+  #fl-pricing-{{ section_id }}.fl-pricing--full_width .fl-pricing__inner {
+    max-width: 100%;
+    padding-inline: 24px;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__header {
+    margin-block-end: 48px;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #fl-pricing-{{ section_id }}.fl-pricing--grid .fl-pricing__track {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(var(--fl-pr-cols-d, 3), minmax(0, 1fr));
+    gap: 24px;
+    align-items: end;
+  }
+
+  #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pricing__track {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 24px;
+    align-items: flex-end;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-block: 16px 24px;
+  }
+
+  #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pricing__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pkg-card {
+    flex: 0 0 calc((100% - (var(--fl-pr-cols-d, 3) - 1) * 24px) / var(--fl-pr-cols-d, 3));
+    scroll-snap-align: start;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card {
+    position: relative;
+    background-color: var(--fl-pkg-bg, var(--color-background-card, #FFFFFF));
+    border-radius: 40px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+    min-height: 484px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured {
+    background-color: var(--fl-pkg-bg, var(--color-secondary, #052846));
+    min-height: 539px;
+    box-shadow: 0 16px 24px rgba(26, 31, 51, 0.18);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured:hover {
+    box-shadow: 0 22px 36px rgba(26, 31, 51, 0.26);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__badge {
+    position: absolute;
+    top: 32px;
+    inset-inline-end: 32px;
+    background-color: var(--fl-pkg-badge-bg, var(--color-primary, #FED102));
+    color: var(--fl-pkg-badge-text, #090A0C);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__top {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: start;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__title {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.3;
+    color: var(--fl-pkg-title, var(--text-color, #090A0C));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__title {
+    color: var(--fl-pkg-title, var(--text-color-secondary, #FFFFFF));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__subtitle {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fl-pkg-subtitle, #575B62);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__subtitle {
+    color: var(--fl-pkg-subtitle, #C6E2FC);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    text-align: start;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__price {
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 1.25;
+    color: var(--fl-pkg-price, var(--text-color, #000000));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__price {
+    color: var(--fl-pkg-price, var(--text-color-secondary, #FFFFFF));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__currency {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--fl-pkg-currency, var(--color-secondary, #052846));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__currency {
+    color: var(--fl-pkg-currency, var(--color-primary, #FED102));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__period {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--fl-pkg-period, #575B62);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__period {
+    color: var(--fl-pkg-period, #C6E2FC);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--fl-pkg-divider, #E8EEF5);
+    flex-shrink: 0;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__divider {
+    background-color: var(--fl-pkg-divider, #1D4166);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: start;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__check {
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background-color: var(--fl-pkg-check-bg, #E1F0FD);
+    color: var(--fl-pkg-check-icon, var(--color-secondary, #052846));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__check {
+    background-color: var(--fl-pkg-check-bg, var(--color-primary, #FED102));
+    color: var(--fl-pkg-check-icon, #090A0C);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__feature-text {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fl-pkg-feature, #43464C);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__feature-text {
+    color: var(--fl-pkg-feature, var(--text-color-secondary, #FFFFFF));
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card__cta {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card .fl-pkg-card__btn {
+    width: 100%;
+    height: 48px;
+    min-width: 0;
+    --fl-btn-bg: var(--color-secondary, #052846);
+    --fl-btn-text: #F9F9FA;
+    --fl-btn-icon-bg: var(--color-primary, #FED102);
+    --fl-btn-hover-bg: var(--color-primary, #FED102);
+    --fl-btn-hover-text: #090A0C;
+    --fl-btn-hover-icon-bg: #FFFFFF;
+    box-shadow: none;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card--featured .fl-pkg-card__btn {
+    --fl-btn-bg: var(--color-primary, #FED102);
+    --fl-btn-text: #090A0C;
+    --fl-btn-icon-bg: #FFFFFF;
+    --fl-btn-hover-bg: #FFFFFF;
+    --fl-btn-hover-text: var(--color-secondary, #052846);
+    --fl-btn-hover-icon-bg: var(--color-primary, #FED102);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pkg-card .fl-pkg-card__btn-icon {
+    color: var(--fl-pkg-btn-icon-color, #090A0C);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: var(--color-secondary, #052846);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__arrow:hover:not(.is-disabled) {
+    background: var(--color-primary, #FED102);
+    color: #090A0C;
+    border-color: transparent;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__arrow.is-disabled,
+  #fl-pricing-{{ section_id }} .fl-pricing__arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  [dir="rtl"] #fl-pricing-{{ section_id }} .fl-pricing__arrow svg {
+    transform: scaleX(-1);
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+    border: none;
+    padding: 0;
+    background: #CBD5E1;
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  #fl-pricing-{{ section_id }} .fl-pricing__dot.is-active {
+    width: 28px;
+    background: var(--color-primary, #FED102);
+  }
+
+  @media (max-width: 1024px) {
+    #fl-pricing-{{ section_id }}.fl-pricing--grid .fl-pricing__track {
+      grid-template-columns: repeat(var(--fl-pr-cols-t, 2), minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pkg-card {
+      flex: 0 0 calc((100% - (var(--fl-pr-cols-t, 2) - 1) * 20px) / var(--fl-pr-cols-t, 2));
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pkg-card,
+    #fl-pricing-{{ section_id }} .fl-pkg-card--featured {
+      min-height: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #fl-pricing-{{ section_id }} {
+      padding-block-start: var(--fl-pr-pt-m, 36px);
+      padding-block-end: var(--fl-pr-pb-m, 36px);
+      margin-block-end: var(--fl-pr-mb-m, 0px);
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pricing__header {
+      margin-block-end: 28px;
+    }
+
+    #fl-pricing-{{ section_id }}.fl-pricing--grid .fl-pricing__track {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pricing__track {
+      gap: 16px;
+    }
+
+    #fl-pricing-{{ section_id }}.fl-pricing--slider .fl-pkg-card {
+      flex: 0 0 calc(100% / var(--fl-pr-cols-m, 1));
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pricing__arrow {
+      display: none;
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pkg-card {
+      padding: 24px 20px;
+      border-radius: 28px;
+      gap: 16px;
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pkg-card__badge {
+      top: 24px;
+      inset-inline-end: 20px;
+      font-size: 12px;
+      padding: 5px 12px;
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pkg-card__title {
+      font-size: 24px;
+    }
+
+    #fl-pricing-{{ section_id }} .fl-pkg-card__price {
+      font-size: 40px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-pricing-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const debug = root.dataset.debug === 'true';
+    const layout = root.dataset.layout;
+    if (debug) {
+      console.info('[FL-pricing] Initialized', { sectionId: '{{ section_id }}', layout });
+    }
+
+    if (layout !== 'slider') return;
+
+    const track = root.querySelector('[data-fl-pr-track]');
+    const prevBtn = root.querySelector('[data-fl-pr-prev]');
+    const nextBtn = root.querySelector('[data-fl-pr-next]');
+    const dotsWrap = root.querySelector('[data-fl-pr-dots]');
+    if (!track) return;
+
+    const items = Array.from(track.querySelectorAll('[data-fl-pr-item]'));
+    if (items.length === 0) return;
+
+    const loop = root.dataset.loop === 'true';
+    const autoplay = root.dataset.autoplay === 'true';
+    const autoplaySpeed = parseInt(root.dataset.autoplaySpeed || '4500', 10);
+
+    let currentIndex = 0;
+    let scrollLockUntil = 0;
+    let scrollTimer = null;
+    let autoTimer = null;
+
+    function getMaxIndex() {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 2) return 0;
+      const step = items.length > 1
+        ? Math.abs(items[1].offsetLeft - items[0].offsetLeft)
+        : track.clientWidth;
+      if (step <= 0) return 0;
+      return Math.max(0, Math.round(maxScroll / step));
+    }
+
+    function updateState() {
+      const maxIdx = getMaxIndex();
+      if (currentIndex > maxIdx) currentIndex = maxIdx;
+      if (currentIndex < 0) currentIndex = 0;
+
+      if (prevBtn) {
+        const disablePrev = maxIdx <= 0 || (!loop && currentIndex <= 0);
+        prevBtn.disabled = disablePrev;
+        prevBtn.setAttribute('aria-disabled', disablePrev ? 'true' : 'false');
+        prevBtn.classList.toggle('is-disabled', disablePrev);
+      }
+
+      if (nextBtn) {
+        const disableNext = maxIdx <= 0 || (!loop && currentIndex >= maxIdx);
+        nextBtn.disabled = disableNext;
+        nextBtn.setAttribute('aria-disabled', disableNext ? 'true' : 'false');
+        nextBtn.classList.toggle('is-disabled', disableNext);
+      }
+
+      if (dotsWrap) {
+        const dots = dotsWrap.querySelectorAll('.fl-pricing__dot');
+        dots.forEach((d, idx) => d.classList.toggle('is-active', idx === currentIndex));
+      }
+    }
+
+    function buildDots() {
+      if (!dotsWrap) return;
+      dotsWrap.innerHTML = '';
+      const maxIdx = getMaxIndex();
+      if (maxIdx <= 0) return;
+      for (let i = 0; i <= maxIdx; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'fl-pricing__dot' + (i === currentIndex ? ' is-active' : '');
+        dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function goTo(index) {
+      const maxIdx = getMaxIndex();
+      if (maxIdx <= 0) return;
+
+      if (loop) {
+        if (index < 0) index = maxIdx;
+        else if (index > maxIdx) index = 0;
+      } else {
+        index = Math.max(0, Math.min(index, maxIdx));
+      }
+
+      currentIndex = index;
+      scrollLockUntil = Date.now() + 450;
+
+      const targetLeft = items[currentIndex].offsetLeft - items[0].offsetLeft;
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      updateState();
+
+      if (debug) {
+        console.info('[FL-pricing] Slider goTo', { index: currentIndex, maxIdx });
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+    track.addEventListener('scroll', () => {
+      if (Date.now() < scrollLockUntil) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const baseLeft = items[0].offsetLeft;
+        const currentScroll = track.scrollLeft;
+        let closestIdx = 0;
+        let minDiff = Infinity;
+        items.forEach((item, idx) => {
+          const diff = Math.abs((item.offsetLeft - baseLeft) - currentScroll);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+        const maxIdx = getMaxIndex();
+        currentIndex = Math.min(closestIdx, maxIdx);
+        updateState();
+      }, 60);
+    });
+
+    function startAutoplay() {
+      if (!autoplay) return;
+      stopAutoplay();
+      autoTimer = setInterval(() => {
+        const maxIdx = getMaxIndex();
+        if (maxIdx <= 0) return;
+        const nextIdx = currentIndex >= maxIdx ? (loop ? 0 : maxIdx) : currentIndex + 1;
+        if (!loop && currentIndex >= maxIdx) return;
+        goTo(nextIdx);
+      }, autoplaySpeed);
+    }
+
+    function stopAutoplay() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+    root.addEventListener('focusin', stopAutoplay);
+    root.addEventListener('focusout', startAutoplay);
+
+    window.addEventListener('resize', () => {
+      buildDots();
+      updateState();
+    });
+
+    buildDots();
+    updateState();
+    startAutoplay();
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-pricing",
+  "name": {
+    "en": "Pricing Packages - Fluffy",
+    "ar": "الأسعار والباقات - فلافي"
+  },
+  "category": "content",
+  "template": "sections/FL-pricing.liquid",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798546152_Screenshot2026-12-29140848.webp",
+  "sort_order": 50,
+  "reusable": true,
+  "page_types": [
+    "home",
+    "services",
+    "service",
+    "about-us",
+    "custom"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section Background",
+      "content_ar": "خلفية القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "Default / Transparent",
+          "label_ar": "الافتراضي (شفاف)"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color",
+          "label_ar": "لون موحد"
+        },
+        {
+          "value": "image",
+          "label": "Image",
+          "label_ar": "صورة"
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "label_ar": "فيديو"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية القسم (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container",
+          "label_ar": "محتوى داخل حاوية (Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width",
+          "label_ar": "عرض كامل (Full Width)"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "رأس القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paw_divider",
+      "label": "Add Title Decorative Icons",
+      "label_ar": "إضافة أيقونات للعنوان الرئيسي",
+      "info_ar": "فعّل الخيار لإظهار أيقونات زخرفية في بداية العنوان ونهايته.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Title Icon Type",
+      "label_ar": "نوع أيقونات العنوان",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        {
+          "value": "paw",
+          "label": "Fluffy Decoration (SVG)",
+          "label_ar": "زخرفة فلافي (SVG)."
+        },
+        {
+          "value": "fa",
+          "label": "Font Awesome Icon",
+          "label_ar": "أيقونة Font Awesome"
+        },
+        {
+          "value": "image",
+          "label": "Custom Icon Image",
+          "label_ar": "صورة أيقونية مخصصة."
+        },
+        {
+          "value": "custom_svg",
+          "label": "Custom SVG Code",
+          "label_ar": "كود SVG مخصص."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Font Awesome Class",
+      "label_ar": "كلاس Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Custom Icon Image",
+      "label_ar": "صورة الأيقونة",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG المخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "الأسعار **والباقات**"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Pricing **& Packages**"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_accent_color",
+      "label": "Accent Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Add Subtitle",
+      "label_ar": "إضافة عنوان فرعي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "العنوان الفرعي بالعربية",
+      "default": "اختر الباقة المناسبة لمدة إقامة حيوانك",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "العنوان الفرعي بالإنجليزية",
+      "default": "Choose the right package for your pet's stay",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "label_ar": "لون العنوان الفرعي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_curve_line",
+      "label": "Show Curved Line",
+      "label_ar": "إظهار الخط المنحني أسفل العنوان",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Layout & Slider",
+      "content_ar": "التخطيط والشرائح"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Layout Mode",
+      "label_ar": "نمط العرض",
+      "default": "grid",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid",
+          "label_ar": "شبكة (Grid)"
+        },
+        {
+          "value": "slider",
+          "label": "Slider",
+          "label_ar": "شريط تمرير (Slider)"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns – Desktop",
+      "label_ar": "عدد الأعمدة – شاشة كبيرة",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Columns – Tablet",
+      "label_ar": "عدد الأعمدة – تابلت",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns – Mobile",
+      "label_ar": "عدد الأعمدة – جوال",
+      "default": "1",
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 Card",
+          "label_ar": "بطاقة واحدة"
+        },
+        {
+          "value": "1.15",
+          "label": "1.15 Cards (Peek)",
+          "label_ar": "1.15 بطاقة (معاينة)"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show Arrows",
+      "label_ar": "إظهار أسهم التنقل",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show Dots",
+      "label_ar": "إظهار نقاط التنقل",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Infinite Loop",
+      "label_ar": "تكرار لا نهائي للشرائح",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "label_ar": "تشغيل الشرائح تلقائيًا",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay Speed (ms)",
+      "label_ar": "مدة عرض الشريحة (بالمللي ثانية)",
+      "min": 2000,
+      "max": 9000,
+      "step": 500,
+      "default": 4500,
+      "visible_if": "{{ section.settings.autoplay == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Packages",
+      "content_ar": "الباقات"
+    },
+    {
+      "type": "repeater",
+      "id": "packages",
+      "label": "Pricing Packages",
+      "label_ar": "باقات الأسعار",
+      "default": [],
+      "item_label": "title_ar",
+      "fields": [
+        {
+          "type": "checkbox",
+          "id": "is_featured",
+          "label": "Featured Package",
+          "label_ar": "باقة مميزة",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "badge_text_ar",
+          "label": "Badge Text (Arabic)",
+          "label_ar": "نص الشارة بالعربية",
+          "default": "الأكثر طلبًا"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge Text (English)",
+          "label_ar": "نص الشارة بالإنجليزية",
+          "default": "Most Popular"
+        },
+        {
+          "type": "color",
+          "id": "badge_bg_color",
+          "label": "Badge Background",
+          "label_ar": "لون خلفية الشارة",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "badge_text_color",
+          "label": "Badge Text Color",
+          "label_ar": "لون نص الشارة",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "title_ar",
+          "label": "Package Title (Arabic)",
+          "label_ar": "اسم الباقة بالعربية",
+          "default": "يومي"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Package Title (English)",
+          "label_ar": "اسم الباقة بالإنجليزية",
+          "default": "Daily"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Title Color",
+          "label_ar": "لون اسم الباقة",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "subtitle_ar",
+          "label": "Subtitle (Arabic)",
+          "label_ar": "وصف الباقة بالعربية",
+          "default": "للإقامات القصيرة، ليلة أو ليلتين"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle (English)",
+          "label_ar": "وصف الباقة بالإنجليزية",
+          "default": "For short stays, 1 or 2 nights"
+        },
+        {
+          "type": "color",
+          "id": "subtitle_color",
+          "label": "Subtitle Color",
+          "label_ar": "لون وصف الباقة",
+          "default": "#575B62",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price",
+          "label_ar": "السعر",
+          "default": "90"
+        },
+        {
+          "type": "color",
+          "id": "price_color",
+          "label": "Price Color",
+          "label_ar": "لون السعر",
+          "default": "#000000",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "currency_ar",
+          "label": "Currency (Arabic)",
+          "label_ar": "العملة بالعربية",
+          "default": "ر.س"
+        },
+        {
+          "type": "text",
+          "id": "currency",
+          "label": "Currency (English)",
+          "label_ar": "العملة بالإنجليزية",
+          "default": "SAR"
+        },
+        {
+          "type": "color",
+          "id": "currency_color",
+          "label": "Currency Color",
+          "label_ar": "لون العملة",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "period_ar",
+          "label": "Period (Arabic)",
+          "label_ar": "المدة بالعربية",
+          "default": "/ ليلة"
+        },
+        {
+          "type": "text",
+          "id": "period",
+          "label": "Period (English)",
+          "label_ar": "المدة بالإنجليزية",
+          "default": "/ night"
+        },
+        {
+          "type": "color",
+          "id": "period_color",
+          "label": "Period Color",
+          "label_ar": "لون المدة",
+          "default": "#575B62",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "divider_color",
+          "label": "Divider Color",
+          "label_ar": "لون الخط الفاصل",
+          "default": "#E8EEF5",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "textarea",
+          "id": "features_ar",
+          "label": "Features (Arabic, one per line)",
+          "label_ar": "المميزات بالعربية (سطر لكل ميزة)",
+          "default": "صور وتحديثات يومية\nوجبات حسب نظامه\nلعب ونشاط يوميًا\nغرفة نظيفة ومريحة"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Features (English, one per line)",
+          "label_ar": "المميزات بالإنجليزية (سطر لكل ميزة)",
+          "default": "Daily photos & updates\nCustom meal plan\nDaily play & activity\nClean, cozy room"
+        },
+        {
+          "type": "color",
+          "id": "feature_text_color",
+          "label": "Feature Text Color",
+          "label_ar": "لون نص المميزات",
+          "default": "#43464C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "check_bg_color",
+          "label": "Check Circle Background",
+          "label_ar": "لون دائرة الصح",
+          "default": "#E1F0FD",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "check_icon_color",
+          "label": "Check Icon Color",
+          "label_ar": "لون علامة الصح",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "cta_text_ar",
+          "label": "Button Text (Arabic)",
+          "label_ar": "نص الزر بالعربية",
+          "default": "احجز هذه الباقة"
+        },
+        {
+          "type": "text",
+          "id": "cta_text",
+          "label": "Button Text (English)",
+          "label_ar": "نص الزر بالإنجليزية",
+          "default": "Book This Package"
+        },
+        {
+          "type": "text",
+          "id": "cta_url",
+          "label": "Button URL",
+          "label_ar": "رابط الزر",
+          "default": "/services"
+        },
+        {
+          "type": "color",
+          "id": "cta_bg_color",
+          "label": "Button Background",
+          "label_ar": "لون خلفية الزر",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_text_color",
+          "label": "Button Text Color",
+          "label_ar": "لون نص الزر",
+          "default": "#F9F9FA",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_icon_bg_color",
+          "label": "Button Icon Circle Color",
+          "label_ar": "لون دائرة الأيقونة",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_icon_color",
+          "label": "Button Icon Color",
+          "label_ar": "لون أيقونة الزر",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_bg_color",
+          "label": "Button Hover Background",
+          "label_ar": "لون خلفية الزر عند التمرير",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "cta_hover_text_color",
+          "label": "Button Hover Text Color",
+          "label_ar": "لون نص الزر عند التمرير",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Spacing & Layout",
+      "content_ar": "المسافات والتخطيط"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top Padding – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Padding – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top Padding – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Padding – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Bottom Margin – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Margin – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "section_width": "container",
+    "show_paw_divider": true,
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "heading_ar": "الأسعار **والباقات**",
+    "heading": "Pricing **& Packages**",
+    "heading_color": "#090A0C",
+    "heading_accent_color": "#EBBF02",
+    "show_subtitle": true,
+    "subtitle_ar": "اختر الباقة المناسبة لمدة إقامة حيوانك",
+    "subtitle": "Choose the right package for your pet's stay",
+    "subtitle_color": "#43464C",
+    "show_curve_line": false,
+    "layout_mode": "grid",
+    "columns_desktop": 3,
+    "columns_tablet": 2,
+    "columns_mobile": "1",
+    "show_arrows": true,
+    "show_dots": true,
+    "loop": false,
+    "autoplay": false,
+    "autoplay_speed": 4500,
+    "packages": [
+      {
+        "is_featured": false,
+        "badge_text_ar": "الأكثر طلبًا",
+        "badge_text": "Most Popular",
+        "badge_bg_color": "#FED102",
+        "badge_text_color": "#090A0C",
+        "card_bg": "#FFFFFF",
+        "title_ar": "يومي",
+        "title": "Daily",
+        "title_color": "#090A0C",
+        "subtitle_ar": "للإقامات القصيرة، ليلة أو ليلتين",
+        "subtitle": "For short stays, 1 or 2 nights",
+        "subtitle_color": "#575B62",
+        "price": "90",
+        "price_color": "#000000",
+        "currency_ar": "ر.س",
+        "currency": "SAR",
+        "currency_color": "#052846",
+        "period_ar": "/ ليلة",
+        "period": "/ night",
+        "period_color": "#575B62",
+        "divider_color": "#E8EEF5",
+        "features_ar": "صور وتحديثات يومية\nوجبات حسب نظامه\nلعب ونشاط يوميًا\nغرفة نظيفة ومريحة",
+        "features": "Daily photos & updates\nCustom meal plan\nDaily play & activity\nClean, cozy room",
+        "feature_text_color": "#43464C",
+        "check_bg_color": "#E1F0FD",
+        "check_icon_color": "#052846",
+        "cta_text_ar": "احجز هذه الباقة",
+        "cta_text": "Book This Package",
+        "cta_url": "/services",
+        "cta_bg_color": "#052846",
+        "cta_text_color": "#F9F9FA",
+        "cta_icon_bg_color": "#FED102",
+        "cta_icon_color": "#090A0C",
+        "cta_hover_bg_color": "#FED102",
+        "cta_hover_text_color": "#090A0C"
+      },
+      {
+        "is_featured": true,
+        "badge_text_ar": "الأكثر طلبًا",
+        "badge_text": "Most Popular",
+        "badge_bg_color": "#FED102",
+        "badge_text_color": "#090A0C",
+        "card_bg": "#052846",
+        "title_ar": "أسبوعي",
+        "title": "Weekly",
+        "title_color": "#FFFFFF",
+        "subtitle_ar": "الأنسب لإجازة قصيرة (7 ليالٍ)",
+        "subtitle": "Best for a short vacation (7 nights)",
+        "subtitle_color": "#C6E2FC",
+        "price": "570",
+        "price_color": "#FFFFFF",
+        "currency_ar": "ر.س",
+        "currency": "SAR",
+        "currency_color": "#FED102",
+        "period_ar": "/ أسبوع",
+        "period": "/ week",
+        "period_color": "#C6E2FC",
+        "divider_color": "#1D4166",
+        "features_ar": "كل مميزات الباقة اليومية\nتنظيف وعناية أسبوعية\nمكالمة فيديو عند الطلب\nأولوية في الحجز",
+        "features": "All Daily package features\nWeekly grooming & care\nVideo call on request\nPriority booking",
+        "feature_text_color": "#FFFFFF",
+        "check_bg_color": "#FED102",
+        "check_icon_color": "#090A0C",
+        "cta_text_ar": "احجز هذه الباقة",
+        "cta_text": "Book This Package",
+        "cta_url": "/services",
+        "cta_bg_color": "#FED102",
+        "cta_text_color": "#090A0C",
+        "cta_icon_bg_color": "#FFFFFF",
+        "cta_icon_color": "#090A0C",
+        "cta_hover_bg_color": "#FFFFFF",
+        "cta_hover_text_color": "#052846"
+      },
+      {
+        "is_featured": false,
+        "badge_text_ar": "الأكثر طلبًا",
+        "badge_text": "Most Popular",
+        "badge_bg_color": "#FED102",
+        "badge_text_color": "#090A0C",
+        "card_bg": "#FFFFFF",
+        "title_ar": "شهري",
+        "title": "Monthly",
+        "title_color": "#090A0C",
+        "subtitle_ar": "للسفر الطويل بأفضل سعر",
+        "subtitle": "For long trips at the best value",
+        "subtitle_color": "#575B62",
+        "price": "1900",
+        "price_color": "#000000",
+        "currency_ar": "ر.س",
+        "currency": "SAR",
+        "currency_color": "#052846",
+        "period_ar": "/ شهر",
+        "period": "/ month",
+        "period_color": "#575B62",
+        "divider_color": "#E8EEF5",
+        "features_ar": "كل مميزات الباقة الأسبوعية\nتقرير صحي أسبوعي\nتوصيل واستلام من البيت\nخصم على الخدمات الإضافية",
+        "features": "All Weekly package features\nWeekly health report\nHome pickup & delivery\nDiscount on add-on services",
+        "feature_text_color": "#43464C",
+        "check_bg_color": "#E1F0FD",
+        "check_icon_color": "#052846",
+        "cta_text_ar": "احجز هذه الباقة",
+        "cta_text": "Book This Package",
+        "cta_url": "/services",
+        "cta_bg_color": "#052846",
+        "cta_text_color": "#F9F9FA",
+        "cta_icon_bg_color": "#FED102",
+        "cta_icon_color": "#090A0C",
+        "cta_hover_bg_color": "#FED102",
+        "cta_hover_text_color": "#090A0C"
+      }
+    ],
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 36,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

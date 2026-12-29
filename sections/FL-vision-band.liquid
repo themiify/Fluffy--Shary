@@ -1,0 +1,1233 @@
+{% comment %}
+  Fluffy Theme — Vision Band Section (FL-vision-band)
+  Matches Figma: Section / Vision band (Desktop 338:932 & Mobile 386:2525)
+  100% Dynamic, Bilingual (AR/EN), Theme-Token Driven, keepsuit/liquid Compliant.
+{% endcomment %}
+
+{% assign section_id = section.id | default: 'fl-vision-band' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23FCE99A%22/%3E%3Cg fill=%22%23EBBF02%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
+
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_badge = true %}
+{% if section.settings.show_badge == false %}
+  {% assign show_badge = false %}
+{% endif %}
+
+{% assign show_description = true %}
+{% if section.settings.show_description == false %}
+  {% assign show_description = false %}
+{% endif %}
+
+{% assign show_features = true %}
+{% if section.settings.show_features == false %}
+  {% assign show_features = false %}
+{% endif %}
+
+{% assign show_cta = true %}
+{% if section.settings.show_cta == false %}
+  {% assign show_cta = false %}
+{% endif %}
+
+{% assign show_image = true %}
+{% if section.settings.show_image == false %}
+  {% assign show_image = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% if shop.locale == 'ar' %}
+  {% assign badge_text = section.settings.badge_text_ar | default: 'رؤيتنا' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'عالم يرتاح فيه **كل حيوان**، ويطمئن فيه كل صاحب' %}
+  {% assign desc_text = section.settings.description_ar | default: 'نطمح أن نكون المنصة الأولى للثقة في رعاية الحيوانات الأليفة في المنطقة، حيث تُبنى كل حجوزات الرعاية على الأمان والشفافية والحب.' %}
+  {% assign cta_text = section.settings.cta_text_ar | default: 'احجز الآن' %}
+{% else %}
+  {% assign badge_text = section.settings.badge_text | default: 'Our Vision' %}
+  {% assign heading_text = section.settings.heading | default: 'A world where **every pet** rests easy, and every owner feels at ease' %}
+  {% assign desc_text = section.settings.description | default: 'We aspire to be the region’s most trusted pet care platform, where every care booking is built on safety, transparency, and love.' %}
+  {% assign cta_text = section.settings.cta_text | default: 'Book Now' %}
+{% endif %}
+{% assign cta_url = section.settings.cta_url | default: '/services' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign side_img_raw = section.settings.image %}
+{% assign side_img_url = fl_fallback_url %}
+{% assign side_img_cand = '' %}
+{% if side_img_raw != blank %}
+  {% if side_img_raw.url != blank %}
+    {% assign side_img_cand = side_img_raw.url %}
+  {% elsif side_img_raw.src != blank %}
+    {% assign side_img_cand = side_img_raw.src %}
+  {% else %}
+    {% assign side_img_cand = side_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if side_img_cand != blank %}
+  {% assign side_img_url = side_img_cand %}
+{% endif %}
+
+{% assign side_img_mob_raw = section.settings.image_mobile %}
+{% assign side_img_mob_url = '' %}
+{% if side_img_mob_raw != blank %}
+  {% if side_img_mob_raw.url != blank %}
+    {% assign side_img_mob_url = side_img_mob_raw.url %}
+  {% elsif side_img_mob_raw.src != blank %}
+    {% assign side_img_mob_url = side_img_mob_raw.src %}
+  {% else %}
+    {% assign side_img_mob_url = side_img_mob_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign badge_icon_type = section.settings.badge_icon_type | default: 'paw' %}
+{% assign badge_icon_class = section.settings.badge_icon_class | default: 'fa-solid fa-paw' %}
+{% assign badge_icon_img_raw = section.settings.badge_icon_image %}
+{% assign badge_icon_img_url = '' %}
+{% if badge_icon_img_raw != blank %}
+  {% if badge_icon_img_raw.url != blank %}
+    {% assign badge_icon_img_url = badge_icon_img_raw.url %}
+  {% elsif badge_icon_img_raw.src != blank %}
+    {% assign badge_icon_img_url = badge_icon_img_raw.src %}
+  {% else %}
+    {% assign badge_icon_img_url = badge_icon_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 88 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 88 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 16 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 24 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% capture heading_html %}
+  {% if heading_text contains '**' %}
+    {% assign h_parts = heading_text | split: '**' %}
+    {% for part in h_parts %}
+      {% assign mod = forloop.index0 | modulo: 2 %}
+      {% if mod == 1 %}
+        <span class="fl-vision__accent">{{ part }}</span>
+      {% else %}
+        {{ part }}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {{ heading_text }}
+  {% endif %}
+{% endcapture %}
+
+<section
+  id="fl-vision-band-{{ section_id }}"
+  class="fl-vision fl-vision--{{ sec_width }}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-debug="{{ debug_mode }}"
+  style="
+    {% if bg_type == 'color' %}
+      --fl-vb-sec-bg: {{ section.settings.section_bg | default: 'var(--color-background, #FFF9DD)' }};
+    {% else %}
+      --fl-vb-sec-bg: transparent;
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-vb-card-bg: {{ section.settings.card_bg_color | default: '#F1F8FE' }};
+      --fl-vb-badge-bg: {{ section.settings.badge_bg_color | default: '#E1F0FD' }};
+      --fl-vb-badge-text: {{ section.settings.badge_text_color | default: '#052846' }};
+      --fl-vb-title: {{ section.settings.heading_color | default: '#090A0C' }};
+      --fl-vb-accent: {{ section.settings.heading_accent_color | default: '#EBBF02' }};
+      --fl-vb-desc: {{ section.settings.description_color | default: '#575B62' }};
+      --fl-vb-img-bg: {{ section.settings.image_bg_color | default: '#FCE99A' }};
+      --fl-btn-bg: {{ section.settings.cta_bg_color | default: '#FED102' }};
+      --fl-btn-text: {{ section.settings.cta_text_color | default: '#090A0C' }};
+      --fl-btn-icon-bg: {{ section.settings.cta_icon_bg_color | default: '#FFFFFF' }};
+      --fl-btn-hover-bg: {{ section.settings.cta_hover_bg_color | default: '#052846' }};
+      --fl-btn-hover-text: {{ section.settings.cta_hover_text_color | default: '#FFFFFF' }};
+    {% else %}
+      --fl-vb-card-bg: var(--color-background-subtle, #F1F8FE);
+      --fl-vb-badge-bg: #E1F0FD;
+      --fl-vb-badge-text: var(--color-secondary, #052846);
+      --fl-vb-title: var(--text-color, #090A0C);
+      --fl-vb-accent: var(--color-primary, #EBBF02);
+      --fl-vb-desc: color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent);
+      --fl-vb-img-bg: #FCE99A;
+      --fl-btn-bg: var(--color-primary, #FED102);
+      --fl-btn-text: var(--text-color, #090A0C);
+      --fl-btn-icon-bg: #FFFFFF;
+      --fl-btn-hover-bg: var(--color-secondary, #052846);
+      --fl-btn-hover-text: #FFFFFF;
+    {% endif %}
+    --fl-vb-pt-d: {{ pad_top_d }}px;
+    --fl-vb-pb-d: {{ pad_bot_d }}px;
+    --fl-vb-pt-m: {{ pad_top_m }}px;
+    --fl-vb-pb-m: {{ pad_bot_m }}px;
+    --fl-vb-mb-d: {{ margin_bot_d }}px;
+    --fl-vb-mb-m: {{ margin_bot_m }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-vision__media-bg" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-vision__media-bg" aria-hidden="true">
+      <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-vision__container">
+    <div class="fl-vision__card">
+      <div class="fl-vision__grid {% unless show_image %}fl-vision__grid--no-image{% endunless %}">
+        <!-- Content Column (Start / Right in RTL) -->
+        <div class="fl-vision__content">
+          {% if show_badge and badge_text != blank %}
+            <div class="fl-vision__badge">
+              <span>{{ badge_text }}</span>
+              <span class="fl-vision__badge-icon" aria-hidden="true">
+                {% if badge_icon_type == 'fa' and badge_icon_class != blank %}
+                  <i class="{{ badge_icon_class }}" aria-hidden="true"></i>
+                {% elsif badge_icon_type == 'image' and badge_icon_img_url != blank %}
+                  <img src="{{ badge_icon_img_url }}" alt="" loading="lazy">
+                {% elsif badge_icon_type == 'custom_svg' and section.settings.badge_icon_svg != blank %}
+                  {{ section.settings.badge_icon_svg }}
+                {% else %}
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                    <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                    <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                    <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                    <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                    <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                  </svg>
+                {% endif %}
+              </span>
+            </div>
+          {% endif %}
+
+          {% if heading_text != blank %}
+            <h2 class="fl-vision__heading">{{ heading_html }}</h2>
+          {% endif %}
+
+          {% if show_description and desc_text != blank %}
+            <p class="fl-vision__desc">{{ desc_text }}</p>
+          {% endif %}
+
+          {% if show_features and section.settings.features.size > 0 %}
+            <ul class="fl-vision__checklist">
+              {% for item in section.settings.features %}
+                {% if shop.locale == 'ar' %}
+                  {% assign feat_label = item.text_ar | default: item.text %}
+                {% else %}
+                  {% assign feat_label = item.text | default: item.text_ar %}
+                {% endif %}
+                {% if feat_label != blank %}
+                  {% assign feat_icon_class = item.icon_class | default: 'fa-solid fa-check' %}
+                  <li
+                    class="fl-vision__check-item"
+                    style="
+                      {% if use_custom_colors %}
+                        --fl-vb-item-chk-bg: {{ item.icon_bg_color | default: '#FED102' }};
+                        --fl-vb-item-chk-color: {{ item.icon_color | default: '#052846' }};
+                        --fl-vb-item-text: {{ item.text_color | default: '#090A0C' }};
+                      {% else %}
+                        --fl-vb-item-chk-bg: var(--color-primary, #FED102);
+                        --fl-vb-item-chk-color: var(--color-secondary, #052846);
+                        --fl-vb-item-text: var(--text-color, #090A0C);
+                      {% endif %}
+                    "
+                  >
+                    <span class="fl-vision__check-badge" aria-hidden="true">
+                      <i class="{{ feat_icon_class }}" aria-hidden="true"></i>
+                    </span>
+                    <span class="fl-vision__check-text">{{ feat_label }}</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if show_cta and cta_text != blank %}
+            <div class="fl-vision__cta-wrap">
+              {% render 'fl-cta-button',
+                label: cta_text,
+                url: cta_url,
+                class_name: 'fl-vision__cta-btn',
+                icon_class_name: 'fl-vision__cta-icon',
+                icon_type: section.settings.cta_icon_type,
+                icon_class: section.settings.cta_icon_class,
+                icon_image: section.settings.cta_icon_image,
+                icon_svg: section.settings.cta_icon_svg,
+                data_action: 'vision_cta'
+              %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Media Column (End / Left in RTL, Top on Mobile) -->
+        {% if show_image %}
+          <div class="fl-vision__media">
+            <div class="fl-vision__photo-card">
+              <img
+                src="{{ side_img_url }}"
+                alt="{{ heading_text | remove: '**' | escape }}"
+                class="fl-vision__photo {% if side_img_mob_url != blank %}fl-vision__photo--desktop{% endif %}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';"
+              >
+              {% if side_img_mob_url != blank %}
+                <img
+                  src="{{ side_img_mob_url }}"
+                  alt="{{ heading_text | remove: '**' | escape }}"
+                  class="fl-vision__photo fl-vision__photo--mobile"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';"
+                >
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-vision-band-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    background-color: var(--fl-vb-sec-bg, transparent);
+    margin-bottom: var(--fl-vb-mb-d, 0px);
+    padding-block: 24px;
+    overflow: hidden;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    box-sizing: border-box;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__media-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__media-bg img,
+  #fl-vision-band-{{ section_id }} .fl-vision__media-bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container-max-width, var(--container, 1280px));
+    margin-inline: auto;
+    padding-inline: var(--container-padding, 16px);
+    box-sizing: border-box;
+  }
+
+  #fl-vision-band-{{ section_id }}.fl-vision--full_width .fl-vision__container {
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__card {
+    background-color: var(--fl-vb-card-bg, #F1F8FE);
+    border-radius: 48px;
+    padding-top: var(--fl-vb-pt-d, 88px);
+    padding-bottom: var(--fl-vb-pb-d, 88px);
+    padding-inline: clamp(28px, 4.5vw, 64px);
+    box-sizing: border-box;
+  }
+
+  #fl-vision-band-{{ section_id }}.fl-vision--full_width .fl-vision__card {
+    border-radius: 0;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__grid--no-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    background-color: var(--fl-vb-badge-bg, #E1F0FD);
+    color: var(--fl-vb-badge-text, #052846);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 18px;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__badge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__badge-icon img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__heading {
+    margin: 0 0 14px;
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 800;
+    line-height: 1.32;
+    color: var(--fl-vb-title, #090A0C);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__accent {
+    color: var(--fl-vb-accent, #EBBF02);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__desc {
+    margin: 0 0 28px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--fl-vb-desc, #575B62);
+    max-width: 600px;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__checklist {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: start;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__check-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--fl-vb-item-chk-bg, #FED102);
+    color: var(--fl-vb-item-chk-color, #052846);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__check-text {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--fl-vb-item-text, #090A0C);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__cta-wrap {
+    display: inline-flex;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__cta-btn {
+    flex-direction: {% if is_rtl %}row-reverse{% else %}row{% endif %};
+    background-color: var(--fl-btn-bg, #FED102);
+    color: var(--fl-btn-text, #090A0C);
+    border-radius: 9999px;
+    padding: 8px 20px;
+    min-height: 52px;
+    font-weight: 700;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__cta-btn:hover {
+    background-color: var(--fl-btn-hover-bg, #052846);
+    color: var(--fl-btn-hover-text, #FFFFFF);
+    transform: translateY(-2px);
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__cta-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--fl-btn-icon-bg, #FFFFFF);
+    color: #090A0C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Media Column */
+  #fl-vision-band-{{ section_id }} .fl-vision__media {
+    width: 100%;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__photo-card {
+    width: 100%;
+    border-radius: 32px;
+    overflow: hidden;
+    background-color: var(--fl-vb-img-bg, #FCE99A);
+    aspect-ratio: 446 / 460;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  #fl-vision-band-{{ section_id }} .fl-vision__photo--mobile {
+    display: none;
+  }
+
+  /* Mobile Layout (Matches Figma Section / Vision band Mobile 386:2525) */
+  @media (max-width: 1023px) {
+    #fl-vision-band-{{ section_id }} {
+      margin-bottom: var(--fl-vb-mb-m, 0px);
+      padding-block: 16px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__card {
+      border-radius: 32px;
+      padding: var(--fl-vb-pt-m, 16px) 16px var(--fl-vb-pb-m, 24px);
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__media {
+      order: -1;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__photo-card {
+      border-radius: 24px;
+      aspect-ratio: 311 / 280;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__photo--desktop {
+      display: none;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__photo--mobile {
+      display: block;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__content {
+      align-items: center;
+      text-align: center;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__badge {
+      align-self: flex-start;
+      margin-bottom: 14px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__heading {
+      font-size: 24px;
+      line-height: 1.35;
+      margin-bottom: 12px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__desc {
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__checklist {
+      gap: 14px 12px;
+      margin-bottom: 24px;
+      max-width: 100%;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__check-text {
+      font-size: 14px;
+    }
+
+    #fl-vision-band-{{ section_id }} .fl-vision__cta-wrap {
+      align-self: center;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    var root = document.getElementById('fl-vision-band-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var debug = root.dataset.debug === 'true';
+    if (debug) {
+      console.info('[FL-vision-band] Initialized', { sectionId: root.dataset.sectionId });
+    }
+
+    var cta = root.querySelector('.fl-vision__cta-btn');
+    if (cta) {
+      cta.addEventListener('click', function() {
+        if (debug) {
+          console.info('[FL-vision-band] Action clicked', { href: cta.getAttribute('href') });
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-vision-band",
+  "name": {
+    "en": "Vision Band - Fluffy",
+    "ar": "شريط الرؤية - فلافي"
+  },
+  "category": "content",
+  "preview": "",
+  "page_types": ["home", "about-us", "services", "custom"],
+  "reusable": true,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors & Background",
+      "content_ar": "الألوان والخلفية"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "Transparent (Inherit Theme)", "label_ar": "شفاف (يرث خلفية الثيم)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Background Image", "label_ar": "صورة خلفية" },
+        { "value": "video", "label": "Background Video", "label_ar": "فيديو خلفية" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#FFF9DD",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Vision Card Background",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Badge",
+      "content_ar": "الشارة العلوية"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show Badge",
+      "label_ar": "إظهار الشارة",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text_ar",
+      "label": "Badge Text (Arabic)",
+      "label_ar": "نص الشارة بالعربية",
+      "default": "رؤيتنا",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text (English)",
+      "label_ar": "نص الشارة بالإنجليزية",
+      "default": "Our Vision",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "select",
+      "id": "badge_icon_type",
+      "label": "Badge Icon Type",
+      "label_ar": "نوع أيقونة الشارة",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_badge == true }}",
+      "options": [
+        { "value": "paw", "label": "Fluffy Paw (بصمة فلافي)", "label_ar": "بصمة فلافي" },
+        { "value": "fa", "label": "Font Awesome Class", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "badge_icon_class",
+      "label": "Badge Font Awesome Class",
+      "label_ar": "كلاس أيقونة الشارة",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.badge_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "badge_icon_image",
+      "label": "Badge Icon Image",
+      "label_ar": "صورة أيقونة الشارة",
+      "visible_if": "{{ section.settings.badge_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "badge_icon_svg",
+      "label": "Badge Custom SVG",
+      "label_ar": "كود SVG لأيقونة الشارة",
+      "default": "",
+      "visible_if": "{{ section.settings.badge_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg_color",
+      "label": "Badge Background Color",
+      "label_ar": "لون خلفية الشارة",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge Text Color",
+      "label_ar": "لون نص الشارة",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Heading & Description",
+      "content_ar": "العنوان والوصف"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Heading (Arabic)",
+      "label_ar": "العنوان بالعربية",
+      "info": "Wrap highlighted words with **...**",
+      "info_ar": "ضع الكلمات المميزة بين **...**",
+      "default": "عالم يرتاح فيه **كل حيوان**، ويطمئن فيه كل صاحب"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (English)",
+      "label_ar": "العنوان بالإنجليزية",
+      "info": "Wrap highlighted words with **...**",
+      "info_ar": "ضع الكلمات المميزة بين **...**",
+      "default": "A world where **every pet** rests easy, and every owner feels at ease"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "label_ar": "لون العنوان",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_accent_color",
+      "label": "Highlighted Word Color",
+      "label_ar": "لون الكلمة المميزة",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show Description",
+      "label_ar": "إظهار الوصف",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "description_ar",
+      "label": "Description (Arabic)",
+      "label_ar": "الوصف بالعربية",
+      "default": "نطمح أن نكون المنصة الأولى للثقة في رعاية الحيوانات الأليفة في المنطقة، حيث تُبنى كل حجوزات الرعاية على الأمان والشفافية والحب.",
+      "visible_if": "{{ section.settings.show_description == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description (English)",
+      "label_ar": "الوصف بالإنجليزية",
+      "default": "We aspire to be the region’s most trusted pet care platform, where every care booking is built on safety, transparency, and love.",
+      "visible_if": "{{ section.settings.show_description == true }}"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Color",
+      "label_ar": "لون الوصف",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Checklist Items",
+      "content_ar": "قائمة المزايا"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_features",
+      "label": "Show Checklist Items",
+      "label_ar": "إظهار قائمة المزايا",
+      "default": true
+    },
+    {
+      "type": "repeater",
+      "id": "features",
+      "label": "Checklist Items",
+      "label_ar": "عناصر القائمة",
+      "visible_if": "{{ section.settings.show_features == true }}",
+      "fields": [
+        {
+          "type": "text",
+          "id": "text_ar",
+          "label": "Text (Arabic)",
+          "label_ar": "النص بالعربية",
+          "default": "رعاية منزلية يومية"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text (English)",
+          "label_ar": "النص بالإنجليزية",
+          "default": "Daily Home Care"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "label_ar": "لون النص",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "icon_class",
+          "label": "Icon Class (Font Awesome)",
+          "label_ar": "كلاس الأيقونة",
+          "default": "fa-solid fa-check"
+        },
+        {
+          "type": "color",
+          "id": "icon_bg_color",
+          "label": "Icon Background Color",
+          "label_ar": "لون خلفية الأيقونة",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon Color",
+          "label_ar": "لون الأيقونة",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        }
+      ],
+      "default": [
+        { "text_ar": "رعاية منزلية يومية", "text": "Daily Home Care", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+        { "text_ar": "رعاية أثناء السفر", "text": "Travel Pet Care", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+        { "text_ar": "إقامة مؤقتة آمنة", "text": "Safe Boarding", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+        { "text_ar": "صور وتحديثات يومية", "text": "Daily Photo Updates", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+        { "text_ar": "زيارات منزلية", "text": "Home Visits", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+        { "text_ar": "دعم على مدار الساعة", "text": "24/7 Support", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "CTA Button",
+      "content_ar": "زر الدعوة للإجراء"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show Button",
+      "label_ar": "إظهار الزر",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "احجز الآن",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Book Now",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button URL",
+      "label_ar": "رابط الزر",
+      "default": "/services",
+      "visible_if": "{{ section.settings.show_cta == true }}"
+    },
+    {
+      "type": "select",
+      "id": "cta_icon_type",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_cta == true }}",
+      "options": [
+        { "value": "paw", "label": "Fluffy Paw (بصمة فلافي)", "label_ar": "بصمة فلافي" },
+        { "value": "fa", "label": "Font Awesome Class", "label_ar": "أيقونة Font Awesome" },
+        { "value": "image", "label": "Custom Image", "label_ar": "صورة مخصصة" },
+        { "value": "custom_svg", "label": "Custom SVG", "label_ar": "كود SVG مخصص" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cta_icon_class",
+      "label": "Button Font Awesome Class",
+      "label_ar": "كلاس أيقونة الزر",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.cta_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "cta_icon_image",
+      "label": "Button Icon Image",
+      "label_ar": "صورة أيقونة الزر",
+      "visible_if": "{{ section.settings.cta_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "cta_icon_svg",
+      "label": "Button Custom SVG",
+      "label_ar": "كود SVG لأيقونة الزر",
+      "default": "",
+      "visible_if": "{{ section.settings.cta_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg_color",
+      "label": "Button Hover Background",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text_color",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Image",
+      "content_ar": "الصورة"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show Side Image",
+      "label_ar": "إظهار الصورة الجانبية",
+      "default": true
+    },
+    {
+      "type": "image",
+      "id": "image",
+      "label": "Side Image (Desktop)",
+      "label_ar": "الصورة الجانبية (شاشة كبيرة)",
+      "visible_if": "{{ section.settings.show_image == true }}"
+    },
+    {
+      "type": "image",
+      "id": "image_mobile",
+      "label": "Side Image (Mobile Override)",
+      "label_ar": "الصورة الجانبية (تخصيص للموبايل)",
+      "visible_if": "{{ section.settings.show_image == true }}"
+    },
+    {
+      "type": "color",
+      "id": "image_bg_color",
+      "label": "Image Card Background",
+      "label_ar": "لون خلفية إطار الصورة",
+      "default": "#FCE99A",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing",
+      "content_ar": "التخطيط والمسافات"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل الحاوية" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top Padding (Desktop)",
+      "label_ar": "الحشوة العلوية (ديسكتوب)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Padding (Desktop)",
+      "label_ar": "الحشوة السفلية (ديسكتوب)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top Padding (Mobile)",
+      "label_ar": "الحشوة العلوية (موبايل)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Padding (Mobile)",
+      "label_ar": "الحشوة السفلية (موبايل)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Bottom Margin (Desktop)",
+      "label_ar": "الهامش السفلي (ديسكتوب)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Margin (Mobile)",
+      "label_ar": "الهامش السفلي (موبايل)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#FFF9DD",
+    "section_bg_video": "",
+    "card_bg_color": "#F1F8FE",
+    "show_badge": true,
+    "badge_text_ar": "رؤيتنا",
+    "badge_text": "Our Vision",
+    "badge_icon_type": "paw",
+    "badge_icon_class": "fa-solid fa-paw",
+    "badge_icon_svg": "",
+    "badge_bg_color": "#E1F0FD",
+    "badge_text_color": "#052846",
+    "heading_ar": "عالم يرتاح فيه **كل حيوان**، ويطمئن فيه كل صاحب",
+    "heading": "A world where **every pet** rests easy, and every owner feels at ease",
+    "heading_color": "#090A0C",
+    "heading_accent_color": "#EBBF02",
+    "show_description": true,
+    "description_ar": "نطمح أن نكون المنصة الأولى للثقة في رعاية الحيوانات الأليفة في المنطقة، حيث تُبنى كل حجوزات الرعاية على الأمان والشفافية والحب.",
+    "description": "We aspire to be the region’s most trusted pet care platform, where every care booking is built on safety, transparency, and love.",
+    "description_color": "#575B62",
+    "show_features": true,
+    "features": [
+      { "text_ar": "رعاية منزلية يومية", "text": "Daily Home Care", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+      { "text_ar": "رعاية أثناء السفر", "text": "Travel Pet Care", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+      { "text_ar": "إقامة مؤقتة آمنة", "text": "Safe Boarding", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+      { "text_ar": "صور وتحديثات يومية", "text": "Daily Photo Updates", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+      { "text_ar": "زيارات منزلية", "text": "Home Visits", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" },
+      { "text_ar": "دعم على مدار الساعة", "text": "24/7 Support", "text_color": "#090A0C", "icon_class": "fa-solid fa-check", "icon_bg_color": "#FED102", "icon_color": "#052846" }
+    ],
+    "show_cta": true,
+    "cta_text_ar": "احجز الآن",
+    "cta_text": "Book Now",
+    "cta_url": "/services",
+    "cta_icon_type": "paw",
+    "cta_icon_class": "fa-solid fa-paw",
+    "cta_icon_svg": "",
+    "cta_bg_color": "#FED102",
+    "cta_text_color": "#090A0C",
+    "cta_icon_bg_color": "#FFFFFF",
+    "cta_hover_bg_color": "#052846",
+    "cta_hover_text_color": "#FFFFFF",
+    "show_image": true,
+    "image_bg_color": "#FCE99A",
+    "section_width": "container",
+    "padding_top_desktop": 88,
+    "padding_bottom_desktop": 88,
+    "padding_top_mobile": 16,
+    "padding_bottom_mobile": 24,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

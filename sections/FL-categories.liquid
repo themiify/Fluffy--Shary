@@ -1,4 +1,19 @@
 {% assign section_id = section.id | default: 'fl-categories' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23E1F0FD%22/%3E%3Cg fill=%22%23A5C2DC%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
 {% assign is_rtl = false %}
 {% if request.is_rtl or shop.locale == 'ar' %}
   {% assign is_rtl = true %}
@@ -258,9 +273,9 @@
               <a href="{{ c_url }}" class="fl-cats__card">
                 <div class="fl-cats__media">
                   {% if c_img != blank %}
-                    <img src="{{ c_img }}" alt="{{ c_title }}" loading="lazy">
+                    <img src="{{ c_img }}" alt="{{ c_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
                   {% else %}
-                    <img src="/assets/images/fl-category-fallback.png" alt="{{ c_title }}" loading="lazy">
+                    <img src="{{ fl_fallback_url }}" alt="{{ c_title }}" loading="lazy">
                   {% endif %}
                 </div>
                 <div class="fl-cats__body">
@@ -307,9 +322,9 @@
             >
               <div class="fl-cats__media">
                 {% if p_img_url != blank %}
-                  <img src="{{ p_img_url }}" alt="{{ p_title }}" loading="lazy">
+                  <img src="{{ p_img_url }}" alt="{{ p_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
                 {% else %}
-                  <img src="/assets/images/fl-category-fallback.png" alt="{{ p_title }}" loading="lazy">
+                  <img src="{{ fl_fallback_url }}" alt="{{ p_title }}" loading="lazy">
                 {% endif %}
               </div>
               <div class="fl-cats__body">
@@ -779,7 +794,7 @@
     "ar": "التصنيفات - فلافي"
   },
   "category": "categories",
-  "preview": "",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798541998_Screenshot2026-12-29125841.webp",
   "page_types": [
     "home",
     "category",

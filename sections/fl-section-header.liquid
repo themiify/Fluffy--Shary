@@ -12,6 +12,21 @@
     - subtitle: string (optional description text)
     - show_curve_line: boolean (default: false)
 {% endcomment %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23E1F0FD%22/%3E%3Cg fill=%22%23A5C2DC%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
 
 {% assign hdr_show_divider = true %}
 {% if show_divider == false %}
@@ -53,7 +68,7 @@
         {% if hdr_icon_type == 'fa' and divider_icon_class != blank %}
           <i class="{{ divider_icon_class }}" aria-hidden="true"></i>
         {% elsif hdr_icon_type == 'image' and hdr_icon_img_url != blank %}
-          <img src="{{ hdr_icon_img_url }}" alt="" loading="lazy">
+          <img src="{{ hdr_icon_img_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
         {% elsif hdr_icon_type == 'custom_svg' and divider_icon_svg != blank %}
           {{ divider_icon_svg }}
         {% else %}

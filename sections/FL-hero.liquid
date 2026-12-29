@@ -1,4 +1,19 @@
 {% assign section_id = section.id | default: 'fl-hero' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23E1F0FD%22/%3E%3Cg fill=%22%23A5C2DC%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
 {% assign is_rtl = false %}
 {% if request.is_rtl or shop.locale == 'ar' %}
   {% assign is_rtl = true %}
@@ -113,27 +128,35 @@
 {% endif %}
 
 {% assign hero_img_raw = section.settings.hero_image %}
-{% assign hero_img_url = '/assets/images/fl-hero-pet.png' %}
+{% assign hero_img_url = fl_fallback_url %}
+{% assign hero_img_url_cand = '' %}
 {% if hero_img_raw != blank %}
   {% if hero_img_raw.url != blank %}
-    {% assign hero_img_url = hero_img_raw.url %}
+    {% assign hero_img_url_cand = hero_img_raw.url %}
   {% elsif hero_img_raw.src != blank %}
-    {% assign hero_img_url = hero_img_raw.src %}
+    {% assign hero_img_url_cand = hero_img_raw.src %}
   {% else %}
-    {% assign hero_img_url = hero_img_raw | image_url %}
+    {% assign hero_img_url_cand = hero_img_raw | image_url %}
   {% endif %}
+{% endif %}
+{% if hero_img_url_cand != blank %}
+  {% assign hero_img_url = hero_img_url_cand %}
 {% endif %}
 
 {% assign profile_img_raw = section.settings.profile_image %}
-{% assign profile_img_url = '/assets/images/fl-hero-testimonial.png' %}
+{% assign profile_img_url = fl_fallback_url %}
+{% assign profile_img_url_cand = '' %}
 {% if profile_img_raw != blank %}
   {% if profile_img_raw.url != blank %}
-    {% assign profile_img_url = profile_img_raw.url %}
+    {% assign profile_img_url_cand = profile_img_raw.url %}
   {% elsif profile_img_raw.src != blank %}
-    {% assign profile_img_url = profile_img_raw.src %}
+    {% assign profile_img_url_cand = profile_img_raw.src %}
   {% else %}
-    {% assign profile_img_url = profile_img_raw | image_url %}
+    {% assign profile_img_url_cand = profile_img_raw | image_url %}
   {% endif %}
+{% endif %}
+{% if profile_img_url_cand != blank %}
+  {% assign profile_img_url = profile_img_url_cand %}
 {% endif %}
 
 {% assign bg_img_raw = section.settings.section_bg_image %}
@@ -204,22 +227,22 @@
       --fl-hero-award-title: {{ section.settings.award_title_color | default: '#2286D2' }};
       --fl-hero-award-sub: {{ section.settings.award_subtitle_color | default: '#575B62' }};
     {% else %}
-      --fl-hero-grad-top: var(--color-surface-soft, #E1F0FD);
-      --fl-hero-grad-bottom: var(--color-background, #FFFFFF);
+      --fl-hero-grad-top: color-mix(in srgb, var(--color-discrimination, #0E4674) 12%, #FFFFFF);
+      --fl-hero-grad-bottom: var(--color-background, #F8F6F0);
       --fl-hero-eyebrow: var(--text-color, #090A0C);
       --fl-hero-title: var(--color-primary, #FED102);
       --fl-hero-subtitle: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
       --fl-hero-rec-title: var(--color-secondary, #052846);
       --fl-hero-cta-bg: var(--color-primary, #FED102);
       --fl-hero-cta-text: var(--text-color, #090A0C);
-      --fl-hero-cta-icon-bg: var(--color-background-card, #FFFFFF);
+      --fl-hero-cta-icon-bg: #FFFFFF;
       --fl-hero-cta-hover-bg: var(--color-secondary, #052846);
       --fl-hero-cta-hover-text: var(--text-color-secondary, #FFFFFF);
       --fl-hero-cta-hover-icon-bg: var(--color-primary, #FED102);
       --fl-hero-cta-hover-icon: var(--text-color, #090A0C);
-      --fl-hero-card-bg: var(--color-border-soft, #C6E2FC);
-      --fl-hero-pillbar-bg: var(--color-surface-soft, #F1F8FE);
-      --fl-hero-pillbar-border: var(--color-border-soft, #C6E2FC);
+      --fl-hero-card-bg: color-mix(in srgb, var(--color-discrimination, #0E4674) 22%, #FFFFFF);
+      --fl-hero-pillbar-bg: var(--color-background-subtle, #F1F8FE);
+      --fl-hero-pillbar-border: color-mix(in srgb, var(--color-discrimination, #0E4674) 22%, #FFFFFF);
       --fl-hero-chip-border: var(--color-discrimination, #0E4674);
       --fl-hero-chip-text: var(--color-secondary, #052846);
       --fl-hero-paw-ring: var(--color-discrimination, #0E4674);
@@ -249,7 +272,7 @@
 
   {% if show_paw_pattern %}
     {% assign watermark_raw = section.settings.paw_pattern_image %}
-    {% assign watermark_url = '/assets/images/fl-hero-bg-pattern.png' %}
+    {% assign watermark_url = '' %}
     {% if watermark_raw != blank %}
       {% if watermark_raw.url != blank %}
         {% assign watermark_url = watermark_raw.url %}
@@ -259,14 +282,17 @@
         {% assign watermark_url = watermark_raw | image_url %}
       {% endif %}
     {% endif %}
+    {% if watermark_url != blank %}
     <div class="fl-hero-paws-bg" aria-hidden="true">
       <img
         src="{{ watermark_url }}"
         alt=""
         loading="eager"
         class="fl-hero-bg-watermark"
+        onerror="this.style.display='none';"
       >
     </div>
+    {% endif %}
   {% endif %}
 
   <div class="fl-hero-inner {% if sec_width == 'full_width' %}fl-hero-full{% else %}fl-hero-container{% endif %}{% if overlap_headline_pet %} fl-hero-overlap-on{% endif %}">
@@ -296,13 +322,12 @@
               <span class="fl-hero-rec-title">{{ rec_label }}</span>
             {% endif %}
             <div class="fl-hero-avatars">
-              {% assign av_fallbacks = '/assets/images/fl-hero-rec-3.png,/assets/images/fl-hero-rec-2.png,/assets/images/fl-hero-rec-1.png' | split: ',' %}
               {% assign av_default_bgs = '#FFF2C5,#052846,#FED102' | split: ',' %}
               {% assign rec_items = section.settings.recommenders %}
               {% if rec_items.size > 0 %}
                 {% for rec in rec_items %}
                   {% assign fallback_idx = forloop.index0 | modulo: 3 %}
-                  {% assign av_url = av_fallbacks[fallback_idx] %}
+                  {% assign av_url = fl_fallback_url %}
                   {% if rec.image != blank %}
                     {% if rec.image.url != blank %}
                       {% assign av_url = rec.image.url %}
@@ -317,13 +342,13 @@
                     {% assign av_bg = rec.bg_color %}
                   {% endif %}
                   <span class="fl-hero-avatar" style="background-color: {{ av_bg }};">
-                    <img src="{{ av_url }}" alt="{{ rec_label }}" loading="lazy">
+                    <img src="{{ av_url }}" alt="{{ rec_label }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
                   </span>
                 {% endfor %}
               {% else %}
-                {% for fb_url in av_fallbacks %}
+                {% for i in (1..3) %}
                   <span class="fl-hero-avatar" style="background-color: {{ av_default_bgs[forloop.index0] }};">
-                    <img src="{{ fb_url }}" alt="" loading="lazy">
+                    <img src="{{ fl_fallback_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
                   </span>
                 {% endfor %}
               {% endif %}
@@ -336,9 +361,10 @@
         {% endif %}
 
         {% if show_cta and cta_label != blank %}
+          {% assign cta_url = section.settings.cta_url | default: '/contact-us' %}
           {% render 'fl-cta-button',
             label: cta_label,
-            url: section.settings.cta_url | default: '/contact-us',
+            url: cta_url,
             class_name: 'fl-hero-cta-btn',
             icon_class_name: 'fl-hero-cta-icon',
             label_class_name: 'fl-hero-cta-label',
@@ -366,6 +392,7 @@
               class="fl-hero-pet-img"
               loading="eager"
               fetchpriority="high"
+              onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';"
             >
           </div>
 
@@ -416,7 +443,7 @@
         {% if show_profile_card %}
           <div class="fl-hero-profile-card">
             <div class="fl-hero-profile-avatar">
-              <img src="{{ profile_img_url }}" alt="{{ profile_name }}" loading="lazy">
+              <img src="{{ profile_img_url }}" alt="{{ profile_name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
             </div>
 
             <div class="fl-hero-profile-body">
@@ -554,7 +581,7 @@
     margin: 0;
     font-family: inherit;
     font-weight: 700;
-    font-size: clamp(2.8rem, 5.8vw, 5.5rem);
+    font-size: clamp(3.2rem, 6vw, 5.8rem);
     line-height: 1.2;
     color: var(--fl-hero-title, #DCB101);
     text-align: center;
@@ -660,13 +687,13 @@
   /* Primary Yellow Button with Paw Circle */
   #fl-hero-{{ section_id }} .fl-hero-cta-btn {
     display: inline-flex;
-    flex-direction: row;
+    flex-direction: {% if is_rtl %}row-reverse{% else %}row{% endif %};
     align-items: center;
     justify-content: center;
     gap: 12px;
     min-width: 216px;
     height: 56px;
-    padding-inline: 10px 32px;
+    padding: {% if is_rtl %}6px 26px 6px 10px{% else %}6px 10px 6px 26px{% endif %};
     border-radius: 40px;
     background-color: var(--fl-hero-cta-bg, #FED102);
     color: var(--fl-hero-cta-text, #090A0C);
@@ -677,24 +704,7 @@
     line-height: 24px;
     box-sizing: border-box;
     transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
-    box-shadow: 0 10px 24px rgba(254, 209, 2, 0.28);
-  }
-
-  #fl-hero-{{ section_id }}[dir="ltr"] .fl-hero-cta-btn {
-    padding-inline: 10px 32px;
-  }
-
-  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-btn {
-    padding-inline: 32px 10px;
-    flex-direction: row;
-  }
-
-  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-label {
-    order: 1;
-  }
-
-  #fl-hero-{{ section_id }}[dir="rtl"] .fl-hero-cta-icon {
-    order: 2;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--fl-hero-cta-bg, #FED102) 28%, transparent);
   }
 
   #fl-hero-{{ section_id }} .fl-hero-cta-btn:hover {
@@ -769,8 +779,8 @@
     bottom: 53px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(454px, 82%);
-    height: clamp(320px, 31vw, 455px);
+    width: min(404px, 73%);
+    height: clamp(275px, 23.5vw, 355px);
     border-radius: 32px;
     background-color: var(--fl-hero-card-bg, #C6E2FC);
     z-index: 0;
@@ -825,7 +835,7 @@
 
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-col-center {
       align-self: start;
-      margin-top: clamp(-145px, -9.8vw, -110px);
+      margin-top: clamp(-105px, -7vw, -78px);
     }
 
     #fl-hero-{{ section_id }} .fl-hero-overlap-on .fl-hero-pet-wrap {
@@ -867,7 +877,7 @@
     border: 1px solid var(--fl-hero-pillbar-border, #C6E2FC);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
     box-sizing: border-box;
     box-shadow: 0 12px 30px rgba(14, 70, 116, 0.06);
@@ -893,8 +903,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    flex: 1;
-    min-width: 0;
+    flex: 0 0 auto;
   }
 
   #fl-hero-{{ section_id }} .fl-hero-chip {
@@ -1041,11 +1050,17 @@
   @media (max-width: 1320px) and (min-width: 641px) {
     #fl-hero-{{ section_id }} .fl-hero-pillbar {
       padding: 20px 14px;
+      gap: 8px;
+    }
+
+    #fl-hero-{{ section_id }} .fl-hero-paw-deco {
+      width: 38px;
+      height: 38px;
     }
 
     #fl-hero-{{ section_id }} .fl-hero-chip {
-      padding: 8px 13px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       height: 38px;
     }
   }
@@ -1274,7 +1289,7 @@
   },
   "category": "hero",
   "template": "sections/FL-hero.liquid",
-  "preview": "",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798541999_Screenshot2026-12-29125748.webp",
   "sort_order": 1,
   "reusable": true,
   "page_types": [
@@ -1448,7 +1463,7 @@
       "id": "heading_ar",
       "label": "Main Title (Arabic)",
       "label_ar": "العنوان الرئيسي بالعربية",
-      "default": "مطمّــــــــــــــــن عليه"
+      "default": "مطمّــــــــــــــــــــن عليه"
     },
     {
       "type": "text",
@@ -2035,7 +2050,7 @@
     "eyebrow_ar": "لما تغيب، خلي قلبك",
     "eyebrow": "When you're away, keep your heart",
     "eyebrow_color": "#1C1D21",
-    "heading_ar": "مطمّــــــــــــــــن عليه",
+    "heading_ar": "مطمّــــــــــــــــــــن عليه",
     "heading": "At ease about them",
     "overlap_headline_pet": true,
     "title_color": "#DCB101",

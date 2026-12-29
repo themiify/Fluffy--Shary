@@ -1,0 +1,935 @@
+{% assign section_id = section.id | default: 'fl-help-band' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_subtitle = true %}
+{% if section.settings.show_subtitle == false %}
+  {% assign show_subtitle = false %}
+{% endif %}
+
+{% assign show_primary_cta = true %}
+{% if section.settings.show_primary_cta == false %}
+  {% assign show_primary_cta = false %}
+{% endif %}
+
+{% assign show_secondary_cta = true %}
+{% if section.settings.show_secondary_cta == false %}
+  {% assign show_secondary_cta = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Not sure which service **fits your pet**?' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'مش متأكد أي خدمة **تناسب حيوانك**؟' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: 'Contact us and we will recommend the best option based on your pet and their needs.' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'تواصل معنا وسنرشّح لك الأنسب حسب نوع حيوانك واحتياجاته.' %}
+{% endif %}
+
+{% assign primary_cta_text = section.settings.primary_cta_text | default: 'Book Care' %}
+{% if shop.locale == 'ar' %}
+  {% assign primary_cta_text = section.settings.primary_cta_text_ar | default: 'احجز رعاية' %}
+{% endif %}
+{% assign primary_cta_url = section.settings.primary_cta_url | default: '/services' %}
+
+{% assign secondary_cta_text = section.settings.secondary_cta_text | default: 'Contact Us' %}
+{% if shop.locale == 'ar' %}
+  {% assign secondary_cta_text = section.settings.secondary_cta_text_ar | default: 'تواصل معنا' %}
+{% endif %}
+{% assign secondary_cta_url = section.settings.secondary_cta_url | default: '/contact-us' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 32 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 32 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 20 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 20 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% capture heading_html %}
+  {% if heading_text contains '**' %}
+    {% assign h_parts = heading_text | split: '**' %}
+    {% for part in h_parts %}
+      {% assign mod = forloop.index0 | modulo: 2 %}
+      {% if mod == 1 %}
+        <span class="fl-help-band__accent">{{ part }}</span>
+      {% else %}
+        {{ part }}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {{ heading_text }}
+  {% endif %}
+{% endcapture %}
+
+<section
+  id="fl-help-band-{{ section_id }}"
+  class="fl-help-band fl-help-band--{{ sec_width }}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-debug="{{ debug_mode }}"
+  style="
+    {% if bg_type == 'color' %}
+      --fl-hb-sec-bg: {{ section.settings.section_bg | default: 'var(--color-background, #FFF9DD)' }};
+    {% else %}
+      --fl-hb-sec-bg: transparent;
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-hb-card-bg: {{ section.settings.banner_bg_color | default: '#052846' }};
+      --fl-hb-title: {{ section.settings.heading_color | default: '#FFFFFF' }};
+      --fl-hb-accent: {{ section.settings.heading_accent_color | default: '#EBBF02' }};
+      --fl-hb-subtitle: {{ section.settings.subtitle_color | default: '#C6E2FC' }};
+      --fl-btn-bg: {{ section.settings.primary_cta_bg_color | default: '#FED102' }};
+      --fl-btn-text: {{ section.settings.primary_cta_text_color | default: '#090A0C' }};
+      --fl-btn-icon-bg: {{ section.settings.primary_cta_icon_bg_color | default: '#FFFFFF' }};
+      --fl-btn-hover-bg: {{ section.settings.primary_cta_hover_bg_color | default: '#FFFFFF' }};
+      --fl-btn-hover-text: {{ section.settings.primary_cta_hover_text_color | default: '#052846' }};
+      --fl-hb-sec-btn-bg: {{ section.settings.secondary_cta_bg_color | default: '#FFFFFF' }};
+      --fl-hb-sec-btn-text: {{ section.settings.secondary_cta_text_color | default: '#052846' }};
+      --fl-hb-sec-btn-border: {{ section.settings.secondary_cta_border_color | default: '#C6E2FC' }};
+      --fl-hb-sec-btn-hover-bg: {{ section.settings.secondary_cta_hover_bg_color | default: '#E1F0FD' }};
+      --fl-hb-sec-btn-hover-text: {{ section.settings.secondary_cta_hover_text_color | default: '#052846' }};
+    {% else %}
+      --fl-hb-card-bg: var(--color-secondary, #052846);
+      --fl-hb-title: var(--text-color-secondary, #FFFFFF);
+      --fl-hb-accent: var(--color-primary, #EBBF02);
+      --fl-hb-subtitle: color-mix(in srgb, var(--text-color-secondary, #FFFFFF) 82%, var(--color-secondary, #052846));
+      --fl-btn-bg: var(--color-primary, #FED102);
+      --fl-btn-text: var(--text-color, #090A0C);
+      --fl-btn-icon-bg: #FFFFFF;
+      --fl-btn-hover-bg: #FFFFFF;
+      --fl-btn-hover-text: var(--color-secondary, #052846);
+      --fl-hb-sec-btn-bg: #FFFFFF;
+      --fl-hb-sec-btn-text: var(--color-secondary, #052846);
+      --fl-hb-sec-btn-border: color-mix(in srgb, var(--text-color-secondary, #FFFFFF) 75%, var(--color-secondary, #052846));
+      --fl-hb-sec-btn-hover-bg: color-mix(in srgb, #FFFFFF 88%, var(--color-primary, #FED102));
+      --fl-hb-sec-btn-hover-text: var(--color-secondary, #052846);
+    {% endif %}
+    --fl-hb-pt-d: {{ pad_top_d }}px;
+    --fl-hb-pb-d: {{ pad_bot_d }}px;
+    --fl-hb-pt-m: {{ pad_top_m }}px;
+    --fl-hb-pb-m: {{ pad_bot_m }}px;
+    --fl-hb-mb-d: {{ margin_bot_d }}px;
+    --fl-hb-mb-m: {{ margin_bot_m }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-help-band__bg-media" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-help-band__bg-media" aria-hidden="true">
+      <video autoplay muted loop playsinline src="{{ section.settings.section_bg_video }}"></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-help-band__inner">
+    <div class="fl-help-band__card">
+      <div class="fl-help-band__text">
+        {% if heading_text != blank %}
+          <h2 class="fl-help-band__heading">{{ heading_html }}</h2>
+        {% endif %}
+        {% if show_subtitle and subtitle_text != blank %}
+          <p class="fl-help-band__subtitle">{{ subtitle_text }}</p>
+        {% endif %}
+      </div>
+
+      {% if show_primary_cta or show_secondary_cta %}
+        <div class="fl-help-band__actions">
+          {% if show_primary_cta and primary_cta_text != blank %}
+            {% render 'fl-cta-button',
+              label: primary_cta_text,
+              url: primary_cta_url,
+              class_name: 'fl-help-band__primary-btn',
+              icon_class_name: 'fl-help-band__primary-icon',
+              icon_type: section.settings.primary_cta_icon_type,
+              icon_class: section.settings.primary_cta_icon_class,
+              icon_image: section.settings.primary_cta_icon_image,
+              icon_svg: section.settings.primary_cta_icon_svg,
+              data_action: 'help-band-primary'
+            %}
+          {% endif %}
+
+          {% if show_secondary_cta and secondary_cta_text != blank %}
+            <a
+              href="{{ secondary_cta_url }}"
+              class="fl-help-band__secondary-btn"
+              data-fl-help-action="help-band-secondary"
+            >
+              {{ secondary_cta_text }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-help-band-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--fl-hb-sec-bg, transparent);
+    padding-block-start: var(--fl-hb-pt-d, 32px);
+    padding-block-end: var(--fl-hb-pb-d, 32px);
+    margin-block-end: var(--fl-hb-mb-d, 0px);
+    box-sizing: border-box;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__bg-media img,
+  #fl-help-band-{{ section_id }} .fl-help-band__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container-max-width, 1280px);
+    margin-inline: auto;
+    padding-inline: var(--container-padding, 16px);
+    box-sizing: border-box;
+  }
+
+  #fl-help-band-{{ section_id }}.fl-help-band--full_width .fl-help-band__inner {
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__card {
+    background-color: var(--fl-hb-card-bg, #052846);
+    border-radius: 40px;
+    padding: 40px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-sizing: border-box;
+  }
+
+  #fl-help-band-{{ section_id }}.fl-help-band--full_width .fl-help-band__card {
+    border-radius: 0;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: start;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__heading {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(24px, 2.5vw, 32px);
+    line-height: 1.25;
+    color: var(--fl-hb-title, #FFFFFF);
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__accent {
+    color: var(--fl-hb-accent, #EBBF02);
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__subtitle {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--fl-hb-subtitle, #C6E2FC);
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__primary-btn {
+    min-width: auto;
+    height: 48px;
+    padding: 6px 28px 6px 8px;
+    box-shadow: none;
+  }
+
+  [dir="rtl"] #fl-help-band-{{ section_id }} .fl-help-band__primary-btn {
+    padding: 6px 8px 6px 28px;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__primary-icon {
+    width: 36px;
+    height: 36px;
+    background-color: var(--fl-btn-icon-bg, #FFFFFF);
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 12px 32px;
+    border-radius: 28px;
+    border: 2px solid var(--fl-hb-sec-btn-border, #C6E2FC);
+    background-color: var(--fl-hb-sec-btn-bg, #FFFFFF);
+    color: var(--fl-hb-sec-btn-text, #052846);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  }
+
+  #fl-help-band-{{ section_id }} .fl-help-band__secondary-btn:hover {
+    background-color: var(--fl-hb-sec-btn-hover-bg, #E1F0FD);
+    color: var(--fl-hb-sec-btn-hover-text, #052846);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 991px) {
+    #fl-help-band-{{ section_id }} .fl-help-band__card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 32px 28px;
+      border-radius: 32px;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__text {
+      align-items: center;
+      text-align: center;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__actions {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #fl-help-band-{{ section_id }} {
+      padding-block-start: var(--fl-hb-pt-m, 20px);
+      padding-block-end: var(--fl-hb-pb-m, 20px);
+      margin-block-end: var(--fl-hb-mb-m, 0px);
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__card {
+      padding: 28px 20px;
+      border-radius: 24px;
+      gap: 20px;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__heading {
+      font-size: 22px;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__subtitle {
+      font-size: 14px;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__actions {
+      width: 100%;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    #fl-help-band-{{ section_id }} .fl-help-band__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #fl-help-band-{{ section_id }} .fl-help-band__primary-btn,
+    #fl-help-band-{{ section_id }} .fl-help-band__secondary-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-help-band-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const debug = root.dataset.debug === 'true';
+    if (debug) {
+      console.info('[FL-help-band] Initialized', { sectionId: '{{ section_id }}' });
+    }
+
+    root.addEventListener('click', function (e) {
+      const target = e.target.closest('[data-fl-hero-action], [data-fl-help-action]');
+      if (target && debug) {
+        console.info('[FL-help-band] Action clicked', {
+          action: target.getAttribute('data-fl-hero-action') || target.getAttribute('data-fl-help-action'),
+          href: target.getAttribute('href'),
+        });
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-help-band",
+  "name": {
+    "en": "Promo Banner - Fluffy",
+    "ar": "بانر ترويجي - فلافي"
+  },
+  "category": "content",
+  "template": "sections/FL-help-band.liquid",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798546152_Screenshot2026-12-29140858.webp",
+  "sort_order": 55,
+  "reusable": true,
+  "page_types": [
+    "home",
+    "services",
+    "service",
+    "about-us",
+    "contact-us",
+    "custom"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section Background",
+      "content_ar": "خلفية القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "Default / Transparent",
+          "label_ar": "الافتراضي (شفاف)"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color",
+          "label_ar": "لون موحد"
+        },
+        {
+          "value": "image",
+          "label": "Image",
+          "label_ar": "صورة"
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "label_ar": "فيديو"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#FFF9DD",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية القسم (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container",
+          "label_ar": "محتوى داخل حاوية (Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width",
+          "label_ar": "عرض كامل (Full Width)"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Banner Card",
+      "content_ar": "بطاقة البانر"
+    },
+    {
+      "type": "color",
+      "id": "banner_bg_color",
+      "label": "Banner Background Color",
+      "label_ar": "لون خلفية البانر",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Content & Headings",
+      "content_ar": "المحتوى والعناوين"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "مش متأكد أي خدمة **تناسب حيوانك**؟"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Not sure which service **fits your pet**?"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_accent_color",
+      "label": "Highlighted Word Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Add Subtitle",
+      "label_ar": "إضافة عنوان فرعي",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "العنوان الفرعي بالعربية",
+      "default": "تواصل معنا وسنرشّح لك الأنسب حسب نوع حيوانك واحتياجاته.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "العنوان الفرعي بالإنجليزية",
+      "default": "Contact us and we will recommend the best option based on your pet and their needs.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "label_ar": "لون العنوان الفرعي",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Primary Action Button",
+      "content_ar": "زر الإجراء الرئيسي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_primary_cta",
+      "label": "Show Primary Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "احجز رعاية",
+      "visible_if": "{{ section.settings.show_primary_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Book Care",
+      "visible_if": "{{ section.settings.show_primary_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_url",
+      "label": "Button URL",
+      "label_ar": "رابط الزر",
+      "default": "/services",
+      "visible_if": "{{ section.settings.show_primary_cta == true }}"
+    },
+    {
+      "type": "select",
+      "id": "primary_cta_icon_type",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_primary_cta == true }}",
+      "options": [
+        {
+          "value": "paw",
+          "label": "Fluffy Paw Icon",
+          "label_ar": "زخرفة فلافي (SVG)."
+        },
+        {
+          "value": "fa",
+          "label": "Font Awesome Icon",
+          "label_ar": "أيقونة Font Awesome"
+        },
+        {
+          "value": "image",
+          "label": "Custom Icon Image",
+          "label_ar": "صورة أيقونية مخصصة."
+        },
+        {
+          "value": "custom_svg",
+          "label": "Custom SVG Code",
+          "label_ar": "كود SVG مخصص."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_icon_class",
+      "label": "Font Awesome Class",
+      "label_ar": "كلاس Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.primary_cta_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "primary_cta_icon_image",
+      "label": "Custom Icon Image",
+      "label_ar": "صورة الأيقونة",
+      "visible_if": "{{ section.settings.primary_cta_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "primary_cta_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG المخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.primary_cta_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_cta_bg_color",
+      "label": "Primary Button Background",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_cta_text_color",
+      "label": "Primary Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_cta_icon_bg_color",
+      "label": "Primary Button Icon Circle Color",
+      "label_ar": "لون دائرة الأيقونة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_cta_hover_bg_color",
+      "label": "Primary Button Hover Background",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "primary_cta_hover_text_color",
+      "label": "Primary Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Secondary Action Button",
+      "content_ar": "الزر الثانوي"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_cta",
+      "label": "Show Secondary Button",
+      "label_ar": "إظهار الزر الثانوي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_text_ar",
+      "label": "Secondary Button Text (Arabic)",
+      "label_ar": "نص الزر الثانوي بالعربية",
+      "default": "تواصل معنا",
+      "visible_if": "{{ section.settings.show_secondary_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_text",
+      "label": "Secondary Button Text (English)",
+      "label_ar": "نص الزر الثانوي بالإنجليزية",
+      "default": "Contact Us",
+      "visible_if": "{{ section.settings.show_secondary_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_url",
+      "label": "Secondary Button URL",
+      "label_ar": "رابط الزر الثانوي",
+      "default": "/contact-us",
+      "visible_if": "{{ section.settings.show_secondary_cta == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_cta_bg_color",
+      "label": "Secondary Button Background",
+      "label_ar": "لون خلفية الزر الثانوي",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_cta_text_color",
+      "label": "Secondary Button Text Color",
+      "label_ar": "لون نص الزر الثانوي",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_cta_border_color",
+      "label": "Secondary Button Border Color",
+      "label_ar": "لون حدود الزر الثانوي",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_cta_hover_bg_color",
+      "label": "Secondary Button Hover Background",
+      "label_ar": "لون خلفية الزر الثانوي عند التمرير",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "secondary_cta_hover_text_color",
+      "label": "Secondary Button Hover Text Color",
+      "label_ar": "لون نص الزر الثانوي عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing & Layout",
+      "content_ar": "المسافات والتخطيط"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top Padding – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Padding – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top Padding – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Padding – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Bottom Margin – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Margin – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#FFF9DD",
+    "section_bg_video": "",
+    "section_width": "container",
+    "banner_bg_color": "#052846",
+    "heading_ar": "مش متأكد أي خدمة **تناسب حيوانك**؟",
+    "heading": "Not sure which service **fits your pet**?",
+    "heading_color": "#FFFFFF",
+    "heading_accent_color": "#EBBF02",
+    "show_subtitle": true,
+    "subtitle_ar": "تواصل معنا وسنرشّح لك الأنسب حسب نوع حيوانك واحتياجاته.",
+    "subtitle": "Contact us and we will recommend the best option based on your pet and their needs.",
+    "subtitle_color": "#C6E2FC",
+    "show_primary_cta": true,
+    "primary_cta_text_ar": "احجز رعاية",
+    "primary_cta_text": "Book Care",
+    "primary_cta_url": "/services",
+    "primary_cta_icon_type": "paw",
+    "primary_cta_icon_class": "fa-solid fa-paw",
+    "primary_cta_icon_svg": "",
+    "primary_cta_bg_color": "#FED102",
+    "primary_cta_text_color": "#090A0C",
+    "primary_cta_icon_bg_color": "#FFFFFF",
+    "primary_cta_hover_bg_color": "#FFFFFF",
+    "primary_cta_hover_text_color": "#052846",
+    "show_secondary_cta": true,
+    "secondary_cta_text_ar": "تواصل معنا",
+    "secondary_cta_text": "Contact Us",
+    "secondary_cta_url": "/contact-us",
+    "secondary_cta_bg_color": "#FFFFFF",
+    "secondary_cta_text_color": "#052846",
+    "secondary_cta_border_color": "#C6E2FC",
+    "secondary_cta_hover_bg_color": "#E1F0FD",
+    "secondary_cta_hover_text_color": "#052846",
+    "padding_top_desktop": 32,
+    "padding_bottom_desktop": 32,
+    "padding_top_mobile": 20,
+    "padding_bottom_mobile": 20,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

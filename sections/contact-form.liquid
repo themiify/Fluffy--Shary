@@ -61,16 +61,16 @@
     {% assign cf_secondary = section.settings.secondary_accent | default: 'var(--color-secondary)' %}
     {% assign cf_btn_text = section.settings.button_text_color | default: 'var(--text-color)' %}
   {% else %}
-    {% assign cf_bg = 'var(--color-background)' %}
+    {% assign cf_bg = 'var(--color-background, #FFFFFF)' %}
     {% assign cf_form_bg = 'var(--color-background-card, #FFFFFF)' %}
-    {% assign cf_form_text = 'var(--text-color)' %}
-    {% assign cf_info_bg = 'var(--text-color)' %}
-    {% assign cf_info_title = 'var(--text-color-secondary)' %}
-    {% assign cf_info_text = 'var(--text-color-secondary)' %}
-    {% assign cf_accent = 'var(--color-primary)' %}
-    {% assign cf_highlight = 'var(--color-discrimination)' %}
-    {% assign cf_secondary = 'var(--color-secondary)' %}
-    {% assign cf_btn_text = 'var(--text-color)' %}
+    {% assign cf_form_text = 'var(--text-color, #052846)' %}
+    {% assign cf_info_bg = 'var(--color-secondary, #052846)' %}
+    {% assign cf_info_title = 'var(--text-color, #052846)' %}
+    {% assign cf_info_text = 'var(--text-color, #052846)' %}
+    {% assign cf_accent = 'var(--color-primary, #FED102)' %}
+    {% assign cf_highlight = 'var(--color-primary, #FED102)' %}
+    {% assign cf_secondary = 'var(--color-discrimination, #0E4674)' %}
+    {% assign cf_btn_text = 'var(--text-color, #052846)' %}
   {% endif %}
 
   <section
@@ -91,35 +91,52 @@
       --qm-cf-highlight: {{ cf_highlight }};
       --qm-cf-secondary: {{ cf_secondary }};
       --qm-cf-btn-text: {{ cf_btn_text }};
-      --qm-cf-ink: var(--text-color, #171717);
-      --qm-cf-input-bg: var(--color-background-subtle, #F8F6F0);
-      --qm-cf-input-border: color-mix(in srgb, var(--text-color, #171717) 22%, transparent);
-      --qm-cf-info-item-bg: rgba(255, 255, 255, 0.06);
-      --qm-cf-info-item-border: rgba(255, 255, 255, 0.18);
-      --qm-cf-pt-desktop: {{ section.settings.padding_top_desktop | default: 64 }}px;
-      --qm-cf-pb-desktop: {{ section.settings.padding_bottom_desktop | default: 80 }}px;
-      --qm-cf-pt-mobile: {{ section.settings.padding_top_mobile | default: 40 }}px;
-      --qm-cf-pb-mobile: {{ section.settings.padding_bottom_mobile | default: 56 }}px;
+      --qm-cf-ink: var(--text-color, #052846);
+      --qm-cf-input-bg: var(--color-background-card, #FFFFFF);
+      --qm-cf-input-border: var(--color-border-soft, #C6E2FC);
+      --qm-cf-info-item-bg: var(--color-background-card, #FFFFFF);
+      --qm-cf-info-item-border: var(--color-border, #C6E2FC);
+      --qm-cf-pt-desktop: {{ section.settings.padding_top_desktop | default: 96 }}px;
+      --qm-cf-pb-desktop: {{ section.settings.padding_bottom_desktop | default: 96 }}px;
+      --qm-cf-pt-mobile: {{ section.settings.padding_top_mobile | default: 32 }}px;
+      --qm-cf-pb-mobile: {{ section.settings.padding_bottom_mobile | default: 48 }}px;
       --qm-cf-mb-desktop: {{ section.settings.section_margin_bottom | default: 0 }}px;
       --qm-cf-mb-mobile: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
     "
   >
     <div class="gl-container sharry-contact-section__container qm-contact__container">
+      <header class="qm-contact__page-head">
+        <div class="qm-contact__brand-mark" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 40 40" fill="none">
+            <ellipse cx="20" cy="25" rx="10" ry="8" fill="var(--qm-cf-highlight)"/>
+            <ellipse cx="9" cy="16" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
+            <ellipse cx="16" cy="9" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
+            <ellipse cx="24" cy="9" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
+            <ellipse cx="31" cy="16" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
+          </svg>
+          <span></span>
+        </div>
+        <h1 class="qm-contact__page-title">
+          {% if is_rtl %}تواصل <span>معنا</span>{% else %}Contact <span>us</span>{% endif %}
+        </h1>
+        <p class="qm-contact__page-copy">
+          {% if is_rtl %}يسعدنا سماعك! اكتب لنا أو تواصل مباشرة وسنرد عليك بأسرع وقت{% else %}We’d love to hear from you. Send us a message or get in touch directly and we’ll reply as soon as we can.{% endif %}
+        </p>
+      </header>
       <div class="qm-contact__grid{% unless show_info_card %} is-single{% endunless %}">
         <!-- Form Card -->
         <div class="sharry-contact-section__shell qm-contact__card qm-contact__card--form">
-          {% if section.settings.show_title != false and contact_form.title != blank %}
+          {% if section.settings.show_title != false %}
             <h2 id="sharry-contact-title-{{ section_id }}" class="sharry-contact-section__title qm-contact__title">
-              {{ contact_form.title }}
+              {% if is_rtl %}أرسل لنا <span>رسالة</span>{% else %}Send us a <span>message</span>{% endif %}
             </h2>
           {% endif %}
-
-          {% if section.settings.show_intro != false and contact_form.intro != blank %}
+          {% if section.settings.show_intro != false %}
             <p id="sharry-contact-intro-{{ section_id }}" class="sharry-contact-section__intro qm-contact__intro">
-              {{ contact_form.intro }}
+              {% if is_rtl %}املأ النموذج وسيتواصل معك فريقنا قريبًا.{% else %}Fill out the form and our team will get back to you soon.{% endif %}
             </p>
           {% endif %}
-
           <div
             id="sharry-contact-feedback-{{ section_id }}"
             class="sharry-contact-form__feedback qm-contact__feedback"
@@ -252,7 +269,7 @@
 
                   {% else %}
                     {% assign is_full = false %}
-                    {% if field.type == 'textarea' or field.type == 'email' or field.type == 'phone' or field.type == 'service' or field.type == 'product' or field.type == 'category' or field.type == 'file' %}
+                    {% if field.type == 'textarea' or field.type == 'email' or field.type == 'service' or field.type == 'product' or field.type == 'category' or field.type == 'file' %}
                       {% assign is_full = true %}
                     {% endif %}
                     <div
@@ -399,136 +416,44 @@
           </form>
         </div>
 
-        <!-- Contact Information & Map Card -->
+        <!-- Contact Channels and Working Hours -->
         {% if show_info_card %}
+          {% assign info_hours_parts = info_hours | split: ':' %}
+          {% assign info_hours_days = info_hours_parts | first %}
+          {% assign info_hours_time = info_hours_parts | last %}
           <aside class="qm-contact__card qm-contact__card--info" aria-label="{{ info_title | escape }}">
-            <div class="qm-contact__info-head">
-              {% if info_eyebrow != blank %}
-                <span class="qm-contact__eyebrow">{{ info_eyebrow }}</span>
-              {% endif %}
-              {% if info_title != blank %}
-                <h3 class="qm-contact__info-title">{{ info_title }}</h3>
-              {% endif %}
-              {% if info_subtitle != blank %}
-                <p class="qm-contact__info-subtitle">{{ info_subtitle }}</p>
-              {% endif %}
-            </div>
-
-            <div class="qm-contact__info-box">
-              <div class="qm-contact__info-list">
+            <div class="qm-contact__info-list">
               {% if info_phone != blank %}
-                <a href="tel:{{ info_phone | escape }}" class="qm-contact__info-item">
-                  <span class="qm-contact__info-label-row">
-                    <span class="qm-contact__icon-badge" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="408 233 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M419.55 247.95L417.7 249.8C417.31 250.19 416.69 250.19 416.29 249.81C416.18 249.7 416.07 249.6 415.96 249.49C414.93 248.45 414 247.36 413.17 246.22C412.35 245.08 411.69 243.94 411.21 242.81C410.74 241.67 410.5 240.58 410.5 239.54C410.5 238.86 410.62 238.21 410.86 237.61C411.1 237 411.48 236.44 412.01 235.94C412.65 235.31 413.35 235 414.09 235C414.37 235 414.65 235.06 414.9 235.18C415.16 235.3 415.39 235.48 415.57 235.74L417.89 239.01C418.07 239.26 418.2 239.49 418.29 239.71C418.38 239.92 418.43 240.13 418.43 240.32C418.43 240.56 418.36 240.8 418.22 241.03C418.09 241.26 417.9 241.5 417.66 241.74L416.9 242.53C416.79 242.64 416.74 242.77 416.74 242.93C416.74 243.01 416.75 243.08 416.77 243.16C416.8 243.24 416.83 243.3 416.85 243.36C417.03 243.69 417.34 244.12 417.78 244.64C418.23 245.16 418.71 245.69 419.23 246.22C419.33 246.32 419.44 246.42 419.54 246.52C419.94 246.91 419.95 247.55 419.55 247.95Z" fill="var(--qm-cf-highlight)" stroke="var(--qm-cf-ink)" stroke-width="1.2"/>
-                        <path d="M430.47 251.33C430.47 251.61 430.42 251.9 430.32 252.18C430.29 252.26 430.26 252.34 430.22 252.42C430.05 252.78 429.83 253.12 429.54 253.44C429.05 253.98 428.51 254.37 427.9 254.62C427.89 254.62 427.88 254.63 427.87 254.63C427.28 254.87 426.64 255 425.95 255C424.93 255 423.84 254.76 422.69 254.27C421.54 253.78 420.39 253.12 419.25 252.29C418.86 252 418.47 251.71 418.1 251.4L421.37 248.13C421.65 248.34 421.9 248.5 422.11 248.61C422.16 248.63 422.22 248.66 422.29 248.69C422.37 248.72 422.45 248.73 422.54 248.73C422.71 248.73 422.84 248.67 422.95 248.56L423.71 247.81C423.96 247.56 424.2 247.37 424.43 247.25C424.66 247.11 424.89 247.04 425.14 247.04C425.33 247.04 425.53 247.08 425.75 247.17C425.97 247.26 426.2 247.39 426.45 247.56L429.76 249.91C430.02 250.09 430.2 250.3 430.31 250.55C430.41 250.8 430.47 251.05 430.47 251.33Z" fill="var(--qm-cf-highlight)" stroke="var(--qm-cf-ink)" stroke-width="1.2"/>
-                      </svg>
-                    </span>
-                    <span class="qm-contact__info-label">{{ phone_label }}</span>
-                  </span>
-                  <strong class="qm-contact__info-value" dir="ltr">{{ info_phone }}</strong>
-                </a>
+                <div class="qm-contact__info-item">
+                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.9-5.6a8.4 8.4 0 1 1 16.1-3.9Z"/><path d="M8.8 8.5c.5 2.8 2.1 4.4 4.9 5.1l1-1.1 2.1 1c-.2 1.4-1.1 2.1-2.4 2-3.7-.4-6.4-3.1-6.8-6.8-.1-1.3.6-2.2 2-2.4l1 2.1-1.1 1.1"/></svg></span>
+                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{% if is_rtl %}واتساب{% else %}WhatsApp{% endif %}</span><strong class="qm-contact__info-value" dir="ltr">{{ info_phone }}</strong></span>
+                  <a class="qm-contact__channel-action" href="{{ section.settings.social_whatsapp | default: '#sharry-contact-form-' | append: section_id | escape }}"{% if section.settings.social_whatsapp != blank %} target="_blank" rel="noopener noreferrer"{% endif %}>{% if is_rtl %}ابدأ محادثة{% else %}Chat now{% endif %}</a>
+                </div>
+                <div class="qm-contact__info-item">
+                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></span>
+                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{{ phone_label }}</span><strong class="qm-contact__info-value" dir="ltr">{{ info_phone }}</strong></span>
+                  <a class="qm-contact__channel-action" href="tel:{{ info_phone | escape }}">{% if is_rtl %}اتصل الآن{% else %}Call now{% endif %}</a>
+                </div>
               {% endif %}
-
               {% if info_email != blank %}
-                <a href="mailto:{{ info_email | escape }}" class="qm-contact__info-item">
-                  <span class="qm-contact__info-label-row">
-                    <span class="qm-contact__icon-badge" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="644 233 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M661 236.5H651C648 236.5 646 238 646 241.5V248.5C646 252 648 253.5 651 253.5H661C664 253.5 666 252 666 248.5V241.5C666 238 664 236.5 661 236.5ZM661.47 242.59L658.34 245.09C657.68 245.62 656.84 245.88 656 245.88C655.16 245.88 654.31 245.62 653.66 245.09L650.53 242.59C650.21 242.33 650.16 241.85 650.41 241.53C650.67 241.21 651.14 241.15 651.46 241.41L654.59 243.91C655.35 244.52 656.64 244.52 657.4 243.91L660.53 241.41C660.85 241.15 661.33 241.2 661.58 241.53C661.84 241.85 661.79 242.33 661.47 242.59Z" fill="var(--qm-cf-highlight)" stroke="var(--qm-cf-ink)" stroke-width="1.2"/>
-                      </svg>
-                    </span>
-                    <span class="qm-contact__info-label">{{ email_label }}</span>
-                  </span>
-                  <strong class="qm-contact__info-value">{{ info_email }}</strong>
-                </a>
-              {% endif %}
-
-              {% if info_address != blank %}
                 <div class="qm-contact__info-item">
-                  <span class="qm-contact__info-label-row">
-                    <span class="qm-contact__icon-badge" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="174 233 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M195.12 241.45C194.07 236.83 190.04 234.75 186.5 234.75C186.5 234.75 186.5 234.75 186.49 234.75C182.96 234.75 178.92 236.82 177.87 241.44C176.7 246.6 179.86 250.97 182.72 253.72C183.78 254.74 185.14 255.25 186.5 255.25C187.86 255.25 189.22 254.74 190.27 253.72C193.13 250.97 196.29 246.61 195.12 241.45ZM186.5 246.46C184.76 246.46 183.35 245.05 183.35 243.31C183.35 241.57 184.76 240.16 186.5 240.16C188.24 240.16 189.65 241.57 189.65 243.31C189.65 245.05 188.24 246.46 186.5 246.46Z" fill="var(--qm-cf-highlight)" stroke="var(--qm-cf-ink)" stroke-width="1.2"/>
-                      </svg>
-                    </span>
-                    <span class="qm-contact__info-label">{{ address_label }}</span>
-                  </span>
-                  <strong class="qm-contact__info-value">{{ info_address }}</strong>
-                </div>
-              {% endif %}
-
-              {% if info_hours != blank %}
-                <div class="qm-contact__info-item">
-                  <span class="qm-contact__info-label-row">
-                    <span class="qm-contact__icon-badge" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--qm-cf-highlight)" stroke="var(--qm-cf-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"/>
-                        <polyline points="12 6 12 12 16 14"/>
-                      </svg>
-                    </span>
-                    <span class="qm-contact__info-label">{{ hours_label }}</span>
-                  </span>
-                  <strong class="qm-contact__info-value">{{ info_hours }}</strong>
+                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{{ email_label }}</span><strong class="qm-contact__info-value">{{ info_email }}</strong></span>
+                  <a class="qm-contact__channel-action" href="mailto:{{ info_email | escape }}">{% if is_rtl %}أرسل رسالة{% else %}Email us{% endif %}</a>
                 </div>
               {% endif %}
             </div>
 
-            <div class="qm-contact__divider" aria-hidden="true"></div>
-
-            {% if section.settings.social_instagram != blank or section.settings.social_twitter != blank or section.settings.social_linkedin != blank or section.settings.social_whatsapp != blank %}
-              <div class="qm-contact__socials">
-                {% if section.settings.social_instagram != blank %}
-                  <a href="{{ section.settings.social_instagram | escape }}" target="_blank" rel="noopener noreferrer" class="qm-contact__social-btn" aria-label="Instagram">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                  </a>
-                {% endif %}
-                {% if section.settings.social_twitter != blank %}
-                  <a href="{{ section.settings.social_twitter | escape }}" target="_blank" rel="noopener noreferrer" class="qm-contact__social-btn" aria-label="X / Twitter">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
-                  </a>
-                {% endif %}
-                {% if section.settings.social_linkedin != blank %}
-                  <a href="{{ section.settings.social_linkedin | escape }}" target="_blank" rel="noopener noreferrer" class="qm-contact__social-btn" aria-label="LinkedIn">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-                  </a>
-                {% endif %}
-                {% if section.settings.social_whatsapp != blank %}
-                  <a href="{{ section.settings.social_whatsapp | escape }}" target="_blank" rel="noopener noreferrer" class="qm-contact__social-btn" aria-label="WhatsApp">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                  </a>
-                {% endif %}
+            {% if info_hours != blank %}
+              <div class="qm-contact__hours-card">
+                <div class="qm-contact__hours-heading">
+                  <span>{% if is_rtl %}ساعات العمل{% else %}Working hours{% endif %}</span>
+                  <span class="qm-contact__hours-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                </div>
+                <div class="qm-contact__hours-row"><strong>{{ info_hours_days }}</strong><span>{{ info_hours_time | default: info_hours }}</span></div>
+                <div class="qm-contact__hours-row"><strong>{% if is_rtl %}الجمعة{% else %}Friday{% endif %}</strong><span>{% if is_rtl %}مغلق{% else %}Closed{% endif %}</span></div>
               </div>
             {% endif %}
-
-            {% if show_map %}
-              <div class="qm-contact__map-wrap">
-                {% if map_url != blank %}
-                  <a href="{{ map_url | escape }}" target="_blank" rel="noopener noreferrer" class="qm-contact__map-link" aria-label="{{ map_badge_label | escape }}">
-                {% endif %}
-                  <div class="qm-contact__map-frame">
-                    {% if map_img != blank %}
-                      <img src="{{ map_img }}" alt="{{ info_address | default: info_title | escape }}" loading="lazy">
-                    {% else %}
-                      <div class="qm-contact__map-placeholder">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                          <circle cx="12" cy="10" r="3"/>
-                        </svg>
-                        <span>{{ info_address | default: map_badge_label }}</span>
-                      </div>
-                    {% endif %}
-                    {% if map_url != blank %}
-                      <span class="qm-contact__map-pill">{{ map_badge_label }}</span>
-                    {% endif %}
-                  </div>
-                {% if map_url != blank %}
-                  </a>
-                {% endif %}
-              </div>
-            {% endif %}
-            </div>
           </aside>
         {% endif %}
       </div>
@@ -1016,6 +941,510 @@
       white-space: nowrap;
       border: 0;
     }
+
+    /* Figma contact layout: centered intro, blue outlines and yellow actions. */
+    #sharry-contact-section-{{ section_id }}.qm-contact {
+      background: var(--qm-cf-bg);
+      color: var(--qm-cf-ink);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__container {
+      width: 100%;
+      max-width: 1232px;
+      padding-inline: 24px;
+      box-sizing: border-box;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__page-head {
+      max-width: 720px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark {
+      display: flex;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark span {
+      width: 120px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--qm-cf-highlight);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark svg {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__page-title {
+      margin: 0;
+      color: var(--qm-cf-ink);
+      font-family: var(--font-heading, var(--font-body));
+      font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__page-title span,
+    #sharry-contact-section-{{ section_id }} .qm-contact__title span {
+      color: var(--qm-cf-highlight);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__page-copy {
+      max-width: 640px;
+      margin: 16px auto 0;
+      color: var(--qm-cf-ink);
+      font-size: 1rem;
+      line-height: 1.65;
+      opacity: 0.78;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__title {
+      margin: 0;
+      color: var(--qm-cf-form-text);
+      font-size: clamp(2rem, 2.7vw, 2.75rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__intro {
+      margin: 12px 0 0;
+      max-width: 560px;
+      color: var(--qm-cf-form-text);
+      opacity: 0.78;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__grid {
+      width: 100%;
+      min-width: 0;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__card {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      border-radius: 40px;
+      box-shadow: none;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
+      grid-column: 2;
+      order: initial;
+      padding: 40px;
+      background: var(--qm-cf-form-bg);
+      color: var(--qm-cf-form-text);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
+      grid-column: 1;
+      order: initial;
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--qm-cf-info-text);
+    }
+
+    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__card--form {
+      grid-column: 1;
+    }
+
+    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__card--info {
+      grid-column: 2;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__form {
+      margin-top: 22px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__fields {
+      column-gap: 22px;
+      row-gap: 24px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field {
+      gap: 10px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__label {
+      color: var(--qm-cf-form-text);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__control {
+      min-height: 54px;
+      padding: 14px 18px;
+      border: 1.5px solid var(--qm-cf-input-border);
+      border-radius: 19px;
+      background: var(--qm-cf-input-bg);
+      color: var(--qm-cf-form-text);
+      font-size: 1rem;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"],
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"],
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"] {
+      position: relative;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"]::after,
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"]::after,
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"]::after {
+      position: absolute;
+      bottom: 17px;
+      left: 17px;
+      width: 20px;
+      height: 20px;
+      background-color: var(--qm-cf-secondary);
+      content: "";
+      pointer-events: none;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"]::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"]::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z'/%3E%3C/svg%3E");
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"]::after {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E");
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"] .qm-contact__control,
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"] .qm-contact__control,
+    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"] .qm-contact__control {
+      padding-left: 48px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__textarea {
+      min-height: 138px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__submit {
+      width: 183px;
+      min-height: 56px;
+      margin: 20px 0 0 auto;
+      padding: 14px 24px;
+      border: 0;
+      border-radius: 28px;
+      box-shadow: none;
+      background: var(--qm-cf-accent);
+      color: var(--qm-cf-btn-text);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__submit:hover {
+      box-shadow: none;
+      filter: brightness(0.97);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
+      display: flex;
+      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      gap: 16px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
+      min-height: 96px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--qm-cf-info-text);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
+      border-radius: 50%;
+      background-color: color-mix(in srgb, var(--qm-cf-input-border) 52%, var(--qm-cf-form-bg)) !important;
+      color: var(--qm-cf-info-bg);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      text-align: start;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-label {
+      color: var(--qm-cf-info-text);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-value {
+      color: var(--qm-cf-info-title);
+      font-size: 1.1rem;
+      font-weight: 800;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__channel-action {
+      min-width: 109px;
+      padding: 9px 16px;
+      border-radius: 24px;
+      background: var(--qm-cf-accent);
+      color: var(--qm-cf-btn-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 0;
+      padding: 24px;
+      border-radius: 28px;
+      background: var(--qm-cf-info-bg);
+      color: var(--color-background, #FFFFFF);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 52px;
+      color: var(--color-background, #FFFFFF);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
+      margin-bottom: -4px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading > span:first-child {
+      color: var(--qm-cf-highlight);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon {
+      display: inline-flex;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--qm-cf-highlight);
+      color: var(--qm-cf-ink);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row {
+      display: flex;
+      min-height: 49px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 20px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--qm-cf-info-bg) 76%, var(--color-background, #FFFFFF));
+      color: var(--color-background, #FFFFFF);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row strong {
+      color: var(--qm-cf-highlight);
+    }
+
+    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row span {
+      color: var(--color-background, #FFFFFF);
+      text-align: end;
+    }
+
+    @media (min-width: 992px) {
+      #sharry-contact-section-{{ section_id }} .qm-contact__grid.is-single {
+        grid-template-columns: minmax(0, 640px);
+        justify-content: center;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__grid.is-single .qm-contact__card--form {
+        grid-column: 1;
+      }
+    }
+
+    @media (max-width: 991px) {
+      #sharry-contact-section-{{ section_id }} .qm-contact__grid {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__card--form,
+      #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
+        width: 100%;
+        grid-column: auto;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
+        order: 1;
+        padding: 28px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
+        order: 2;
+      }
+    }
+
+    @media (max-width: 639px) {
+      #sharry-contact-section-{{ section_id }} .qm-contact__container {
+        width: 100%;
+        padding-inline: 16px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__page-head {
+        margin-bottom: 32px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark {
+        height: 32px;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark span {
+        width: 70px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark svg {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__page-title {
+        font-size: 2.5rem;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__page-copy {
+        margin-top: 16px;
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__title {
+        font-size: 2rem;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
+        padding: 24px 20px;
+        border-radius: 32px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__form {
+        margin-top: 18px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__fields {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__field--full {
+        grid-column: 1;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__submit {
+        width: 100%;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
+        gap: 12px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
+        min-height: 80px;
+        gap: 10px;
+        padding-inline: 16px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__channel-action {
+        min-width: 101px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-value {
+        font-size: 0.95rem;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__hours-card {
+        gap: 12px;
+        margin-top: 32px;
+        padding: 20px;
+        border-radius: 28px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
+        min-height: 40px;
+        margin-bottom: 0;
+        font-size: 1.2rem;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__hours-row {
+        min-height: 52px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+      }
+    }
   </style>
 {% endif %}
 
@@ -1333,7 +1762,7 @@
       "max": 160,
       "step": 4,
       "unit": "px",
-      "default": 64
+      "default": 96
     },
     {
       "id": "padding_bottom_desktop",
@@ -1344,7 +1773,7 @@
       "max": 160,
       "step": 4,
       "unit": "px",
-      "default": 80
+      "default": 96
     },
     {
       "id": "padding_top_mobile",
@@ -1355,7 +1784,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "default": 40
+      "default": 32
     },
     {
       "id": "padding_bottom_mobile",
@@ -1366,7 +1795,7 @@
       "max": 120,
       "step": 4,
       "unit": "px",
-      "default": 56
+      "default": 48
     },
     {
       "id": "section_margin_bottom",
@@ -1427,10 +1856,10 @@
     "map_image": "",
     "map_url": "https://maps.google.com",
     "grayscale_map_image": true,
-    "padding_top_desktop": 64,
-    "padding_bottom_desktop": 80,
-    "padding_top_mobile": 40,
-    "padding_bottom_mobile": 56,
+    "padding_top_desktop": 96,
+    "padding_bottom_desktop": 96,
+    "padding_top_mobile": 32,
+    "padding_bottom_mobile": 48,
     "section_margin_bottom": 0,
     "section_margin_bottom_mobile": 0
   }
