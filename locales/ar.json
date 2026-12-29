@@ -335,5 +335,9 @@
     "fl_why_us": {
         "play_video": "تشغيل الفيديو",
         "close_video": "إغلاق الفيديو"
+    },
+    "fl_testimonials": {
+        "prev": "الرأي السابق",
+        "next": "الرأي التالي"
     }
 }

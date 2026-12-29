@@ -1,0 +1,1400 @@
+{% assign section_id = section.id | default: 'fl-care-schedule' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23E1F0FD%22/%3E%3Cg fill=%22%23A5C2DC%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}
+  {% assign show_paw_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = true %}
+{% if section.settings.show_subtitle == false %}
+  {% assign show_subtitle = false %}
+{% endif %}
+
+{% assign show_curve_line = false %}
+{% if section.settings.show_curve_line == true %}
+  {% assign show_curve_line = true %}
+{% endif %}
+
+{% assign show_help_panel = true %}
+{% if section.settings.show_help_panel == false %}
+  {% assign show_help_panel = false %}
+{% endif %}
+
+{% assign show_help_cta = true %}
+{% if section.settings.show_help_cta == false %}
+  {% assign show_help_cta = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Care Day **Schedule**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'جدول يوم **الرعاية**' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: 'How your pet spends their day with us from morning to evening' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'هكذا يقضي حيوانك يومه معنا من الصباح حتى المساء' %}
+{% endif %}
+
+{% assign help_title = section.settings.help_title | default: 'Have a question about the care day?' %}
+{% if shop.locale == 'ar' %}
+  {% assign help_title = section.settings.help_title_ar | default: 'لديك سؤال عن يوم الرعاية؟' %}
+{% endif %}
+
+{% assign help_desc = section.settings.help_desc | default: 'Ask us about meal times, play sessions, or rest hours, and we will walk you through your pet’s day.' %}
+{% if shop.locale == 'ar' %}
+  {% assign help_desc = section.settings.help_desc_ar | default: 'اسألنا عن مواعيد الوجبات أو أوقات اللعب والراحة، ونوضّح لك كيف يقضي حيوانك الأليف يومه معنا.' %}
+{% endif %}
+
+{% assign help_cta_text = section.settings.help_cta_text | default: 'Contact Us' %}
+{% if shop.locale == 'ar' %}
+  {% assign help_cta_text = section.settings.help_cta_text_ar | default: 'تواصل معنا' %}
+{% endif %}
+{% assign help_cta_url = section.settings.help_cta_url | default: '/contact-us' %}
+
+{% assign help_badge_icon_class = section.settings.help_badge_icon_class | default: 'fa-solid fa-question' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign help_img_raw = section.settings.help_image %}
+{% assign help_img_url = fl_fallback_url %}
+{% assign help_img_url_cand = '' %}
+{% if help_img_raw != blank %}
+  {% if help_img_raw.url != blank %}
+    {% assign help_img_url_cand = help_img_raw.url %}
+  {% elsif help_img_raw.src != blank %}
+    {% assign help_img_url_cand = help_img_raw.src %}
+  {% else %}
+    {% assign help_img_url_cand = help_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if help_img_url_cand != blank %}
+  {% assign help_img_url = help_img_url_cand %}
+{% endif %}
+
+{% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
+{% assign pad_bot_d = section.settings.padding_bottom_desktop | default: 56 %}
+{% assign pad_top_m = section.settings.padding_top_mobile | default: 36 %}
+{% assign pad_bot_m = section.settings.padding_bottom_mobile | default: 36 %}
+{% assign margin_bot_d = section.settings.section_margin_bottom | default: 0 %}
+{% assign margin_bot_m = section.settings.section_margin_bottom_mobile | default: 0 %}
+
+{% assign schedule_items = section.settings.schedule_items %}
+
+<section
+  id="fl-care-schedule-{{ section_id }}"
+  class="fl-cs fl-cs--{{ sec_width }}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-debug="{{ debug_mode }}"
+  style="
+    {% if bg_type == 'color' %}
+      --fl-cs-sec-bg: {{ section.settings.section_bg | default: 'var(--color-background, #F8F6F0)' }};
+    {% else %}
+      --fl-cs-sec-bg: transparent;
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-hdr-title: {{ section.settings.heading_color | default: '#090A0C' }};
+      --fl-hdr-accent: {{ section.settings.heading_accent_color | default: '#EBBF02' }};
+      --fl-hdr-subtitle: {{ section.settings.subtitle_color | default: '#43464C' }};
+      --fl-hdr-divider: {{ section.settings.heading_accent_color | default: '#FED102' }};
+      --fl-cs-card-bg: {{ section.settings.schedule_card_bg | default: '#FFFFFF' }};
+      --fl-cs-row-border: {{ section.settings.row_border_color | default: '#E8EEF5' }};
+      --fl-cs-chip-bg: {{ section.settings.time_chip_bg | default: '#E1F0FD' }};
+      --fl-cs-chip-text: {{ section.settings.time_chip_text | default: '#12558B' }};
+      --fl-cs-icon-bg: {{ section.settings.icon_circle_bg | default: '#C6E2FC' }};
+      --fl-cs-row-title: {{ section.settings.row_title_color | default: '#090A0C' }};
+      --fl-cs-row-desc: {{ section.settings.row_desc_color | default: '#43464C' }};
+      --fl-cs-help-bg: {{ section.settings.help_panel_bg | default: '#E1F0FD' }};
+      --fl-cs-help-badge-bg: {{ section.settings.help_badge_bg | default: '#052846' }};
+      --fl-cs-help-badge-border: {{ section.settings.help_badge_border | default: '#F1F8FE' }};
+      --fl-cs-help-badge-text: {{ section.settings.help_badge_text | default: '#FED102' }};
+      --fl-cs-help-title: {{ section.settings.help_title_color | default: '#052846' }};
+      --fl-cs-help-desc: {{ section.settings.help_desc_color | default: '#0E4674' }};
+      --fl-btn-bg: {{ section.settings.help_cta_bg | default: '#FED102' }};
+      --fl-btn-text: {{ section.settings.help_cta_text_color | default: '#090A0C' }};
+      --fl-btn-icon-bg: #FFFFFF;
+      --fl-btn-hover-bg: {{ section.settings.help_cta_hover_bg | default: '#052846' }};
+      --fl-btn-hover-text: {{ section.settings.help_cta_hover_text | default: '#FFFFFF' }};
+    {% else %}
+      --fl-hdr-title: var(--text-color, #090A0C);
+      --fl-hdr-accent: var(--color-primary, #EBBF02);
+      --fl-hdr-subtitle: color-mix(in srgb, var(--text-color, #090A0C) 70%, transparent);
+      --fl-hdr-divider: var(--color-primary, #FED102);
+      --fl-cs-card-bg: var(--color-background-card, #FFFFFF);
+      --fl-cs-row-border: #E8EEF5;
+      --fl-cs-chip-bg: #E1F0FD;
+      --fl-cs-chip-text: var(--color-discrimination, #12558B);
+      --fl-cs-icon-bg: #C6E2FC;
+      --fl-cs-row-title: var(--text-color, #090A0C);
+      --fl-cs-row-desc: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
+      --fl-cs-help-bg: #E1F0FD;
+      --fl-cs-help-badge-bg: var(--color-secondary, #052846);
+      --fl-cs-help-badge-border: #F1F8FE;
+      --fl-cs-help-badge-text: var(--color-primary, #FED102);
+      --fl-cs-help-title: var(--color-secondary, #052846);
+      --fl-cs-help-desc: var(--color-discrimination, #0E4674);
+      --fl-btn-bg: var(--color-primary, #FED102);
+      --fl-btn-text: var(--text-color, #090A0C);
+      --fl-btn-icon-bg: #FFFFFF;
+      --fl-btn-hover-bg: var(--color-secondary, #052846);
+      --fl-btn-hover-text: var(--text-color-secondary, #FFFFFF);
+    {% endif %}
+    --fl-cs-pt-d: {{ pad_top_d }}px;
+    --fl-cs-pb-d: {{ pad_bot_d }}px;
+    --fl-cs-pt-m: {{ pad_top_m }}px;
+    --fl-cs-pb-m: {{ pad_bot_m }}px;
+    --fl-cs-mb-d: {{ margin_bot_d }}px;
+    --fl-cs-mb-m: {{ margin_bot_m }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-cs__bg-media" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-cs__bg-media" aria-hidden="true">
+      <video autoplay muted loop playsinline src="{{ section.settings.section_bg_video }}"></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-cs__inner">
+    {% render 'fl-section-header',
+      class_name: 'fl-cs__header',
+      show_divider: show_paw_divider,
+      divider_icon_type: section.settings.divider_icon_type,
+      divider_icon_class: section.settings.divider_icon_class,
+      divider_icon_image: section.settings.divider_icon_image,
+      divider_icon_svg: section.settings.divider_icon_svg,
+      heading: heading_text,
+      show_subtitle: show_subtitle,
+      subtitle: subtitle_text,
+      show_curve_line: show_curve_line
+    %}
+
+    <div class="fl-cs__grid{% unless show_help_panel %} fl-cs__grid--single{% endunless %}">
+      {% if show_help_panel %}
+        <aside class="fl-cs__help">
+          <div class="fl-cs__help-media">
+            <img src="{{ help_img_url }}" alt="{{ help_title | escape }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+          </div>
+
+          <div class="fl-cs__help-badge" aria-hidden="true">
+            <i class="{{ help_badge_icon_class }}" aria-hidden="true"></i>
+          </div>
+
+          <div class="fl-cs__help-body">
+            {% if help_title != blank %}
+              <h3 class="fl-cs__help-title">{{ help_title }}</h3>
+            {% endif %}
+            {% if help_desc != blank %}
+              <p class="fl-cs__help-desc">{{ help_desc }}</p>
+            {% endif %}
+            {% if show_help_cta and help_cta_text != blank %}
+              <div class="fl-cs__help-cta">
+                {% render 'fl-cta-button',
+                  label: help_cta_text,
+                  url: help_cta_url,
+                  class_name: 'fl-cs__help-btn',
+                  icon_type: 'paw',
+                  data_action: 'schedule-help-cta'
+                %}
+              </div>
+            {% endif %}
+          </div>
+        </aside>
+      {% endif %}
+
+      {% if schedule_items != blank and schedule_items.size > 0 %}
+        <div class="fl-cs__card">
+          {% for item in schedule_items %}
+            {% assign item_time = item.time | default: '' %}
+            {% assign item_title = item.title | default: '' %}
+            {% assign item_desc = item.description | default: '' %}
+            {% if shop.locale == 'ar' %}
+              {% assign item_time = item.time_ar | default: item_time %}
+              {% assign item_title = item.title_ar | default: item_title %}
+              {% assign item_desc = item.description_ar | default: item_desc %}
+            {% endif %}
+
+            {% assign icon_preset = item.icon_preset | default: 'fa' %}
+            {% assign custom_icon_img = '' %}
+            {% if item.custom_icon_image != blank %}
+              {% if item.custom_icon_image.url != blank %}
+                {% assign custom_icon_img = item.custom_icon_image.url %}
+              {% elsif item.custom_icon_image.src != blank %}
+                {% assign custom_icon_img = item.custom_icon_image.src %}
+              {% else %}
+                {% assign custom_icon_img = item.custom_icon_image | image_url %}
+              {% endif %}
+            {% endif %}
+
+            <div class="fl-cs__row">
+              {% if item_time != blank %}
+                <div class="fl-cs__time-chip">
+                  <span>{{ item_time }}</span>
+                </div>
+              {% endif %}
+
+              <div class="fl-cs__icon-circle" aria-hidden="true">
+                {% if icon_preset == 'image' and custom_icon_img != blank %}
+                  <img src="{{ custom_icon_img }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+                {% else %}
+                  <i class="{{ item.icon_class | default: 'fa-solid fa-paw' }}" aria-hidden="true"></i>
+                {% endif %}
+              </div>
+
+              <div class="fl-cs__row-text">
+                {% if item_title != blank %}
+                  <h4 class="fl-cs__row-title">{{ item_title }}</h4>
+                {% endif %}
+                {% if item_desc != blank %}
+                  <p class="fl-cs__row-desc">{{ item_desc }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-care-schedule-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--fl-cs-sec-bg, transparent);
+    padding-block-start: var(--fl-cs-pt-d, 56px);
+    padding-block-end: var(--fl-cs-pb-d, 56px);
+    margin-block-end: var(--fl-cs-mb-d, 0px);
+    box-sizing: border-box;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__bg-media img,
+  #fl-care-schedule-{{ section_id }} .fl-cs__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container-max-width, 1280px);
+    margin-inline: auto;
+    padding-inline: var(--container-padding, 16px);
+    box-sizing: border-box;
+  }
+
+  #fl-care-schedule-{{ section_id }}.fl-cs--full_width .fl-cs__inner {
+    max-width: 100%;
+    padding-inline: 24px;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__header {
+    margin-block-end: 48px;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__grid--single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 820px;
+    margin-inline: auto;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help {
+    position: relative;
+    background-color: var(--fl-cs-help-bg, #E1F0FD);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-media {
+    width: 100%;
+    height: 360px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-badge {
+    width: 75px;
+    height: 75px;
+    margin-top: -38px;
+    border-radius: 50%;
+    background-color: var(--fl-cs-help-badge-bg, #052846);
+    border: 5px solid var(--fl-cs-help-badge-border, #F1F8FE);
+    color: var(--fl-cs-help-badge-text, #FED102);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-body {
+    padding: 18px 28px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-title {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 36px);
+    line-height: 1.25;
+    color: var(--fl-cs-help-title, #052846);
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-desc {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fl-cs-help-desc, #0E4674);
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-cta {
+    display: flex;
+    justify-content: center;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__help-btn {
+    box-shadow: none;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__card {
+    background-color: var(--fl-cs-card-bg, #FFFFFF);
+    border-radius: 40px;
+    padding: 20px 44px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--fl-cs-row-border, #E8EEF5);
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__row:last-child {
+    border-bottom: none;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__time-chip {
+    width: 132px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--fl-cs-chip-bg, #E1F0FD);
+    color: var(--fl-cs-chip-text, #12558B);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.3;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__icon-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: var(--fl-cs-icon-bg, #C6E2FC);
+    color: var(--fl-cs-chip-text, #12558B);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__icon-circle img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__icon-circle i {
+    font-size: 22px;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__row-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: start;
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__row-title {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--fl-cs-row-title, #090A0C);
+  }
+
+  #fl-care-schedule-{{ section_id }} .fl-cs__row-desc {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--fl-cs-row-desc, #43464C);
+  }
+
+  @media (max-width: 1024px) {
+    #fl-care-schedule-{{ section_id }} .fl-cs__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__card {
+      order: 1;
+      padding: 16px 28px;
+      border-radius: 32px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help {
+      order: 2;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-media {
+      height: 280px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #fl-care-schedule-{{ section_id }} {
+      padding-block-start: var(--fl-cs-pt-m, 36px);
+      padding-block-end: var(--fl-cs-pb-m, 36px);
+      margin-block-end: var(--fl-cs-mb-m, 0px);
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__header {
+      margin-block-end: 28px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__card {
+      padding: 12px 20px;
+      border-radius: 24px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__row {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-block: 16px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__time-chip {
+      width: auto;
+      min-width: 96px;
+      padding-inline: 16px;
+      height: 36px;
+      font-size: 14px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__icon-circle {
+      width: 44px;
+      height: 44px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__icon-circle img {
+      width: 22px;
+      height: 22px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__row-text {
+      flex-basis: 100%;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__row-title {
+      font-size: 18px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__row-desc {
+      font-size: 14px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-media {
+      height: 220px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-badge {
+      width: 62px;
+      height: 62px;
+      margin-top: -31px;
+      font-size: 26px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-body {
+      padding: 16px 20px 28px;
+      gap: 14px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-title {
+      font-size: 24px;
+    }
+
+    #fl-care-schedule-{{ section_id }} .fl-cs__help-desc {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-care-schedule-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    if (root.dataset.debug === 'true') {
+      console.info('[FL-care-schedule] Initialized', { sectionId: '{{ section_id }}' });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-care-schedule",
+  "name": {
+    "en": "Care Day Schedule - Fluffy",
+    "ar": "جدول يوم الرعاية - فلافي"
+  },
+  "category": "content",
+  "template": "sections/FL-care-schedule.liquid",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798546223_Screenshot2026-12-29141011.webp",
+  "sort_order": 45,
+  "reusable": true,
+  "page_types": [
+    "home",
+    "services",
+    "service",
+    "about-us",
+    "custom"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section Background",
+      "content_ar": "خلفية القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "Default / Transparent",
+          "label_ar": "الافتراضي (شفاف)"
+        },
+        {
+          "value": "color",
+          "label": "Solid Color",
+          "label_ar": "لون موحد"
+        },
+        {
+          "value": "image",
+          "label": "Image",
+          "label_ar": "صورة"
+        },
+        {
+          "value": "video",
+          "label": "Video",
+          "label_ar": "فيديو"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو خلفية القسم (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Width",
+      "content_ar": "عرض القسم"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container",
+          "label_ar": "محتوى داخل حاوية (Container)"
+        },
+        {
+          "value": "full_width",
+          "label": "Full Width",
+          "label_ar": "عرض كامل (Full Width)"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "رأس القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paw_divider",
+      "label": "Add Title Decorative Icons",
+      "label_ar": "إضافة أيقونات للعنوان الرئيسي",
+      "info_ar": "فعّل الخيار لإظهار أيقونات زخرفية في بداية العنوان ونهايته.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Title Icon Type",
+      "label_ar": "نوع أيقونات العنوان",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        {
+          "value": "paw",
+          "label": "Fluffy Decoration (SVG)",
+          "label_ar": "زخرفة فلافي (SVG)."
+        },
+        {
+          "value": "fa",
+          "label": "Font Awesome Icon",
+          "label_ar": "أيقونة Font Awesome"
+        },
+        {
+          "value": "image",
+          "label": "Custom Icon Image",
+          "label_ar": "صورة أيقونية مخصصة."
+        },
+        {
+          "value": "custom_svg",
+          "label": "Custom SVG Code",
+          "label_ar": "كود SVG مخصص."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Font Awesome Class",
+      "label_ar": "كلاس Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Custom Icon Image",
+      "label_ar": "صورة الأيقونة",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG المخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "جدول يوم **الرعاية**"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Care Day **Schedule**"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "heading_accent_color",
+      "label": "Accent Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Add Subtitle",
+      "label_ar": "إضافة عنوان فرعي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "العنوان الفرعي بالعربية",
+      "default": "هكذا يقضي حيوانك يومه معنا من الصباح حتى المساء",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "العنوان الفرعي بالإنجليزية",
+      "default": "How your pet spends their day with us from morning to evening",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "label_ar": "لون العنوان الفرعي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_curve_line",
+      "label": "Show Curved Line",
+      "label_ar": "إظهار الخط المنحني أسفل العنوان",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Schedule Card",
+      "content_ar": "بطاقة الجدول"
+    },
+    {
+      "type": "color",
+      "id": "schedule_card_bg",
+      "label": "Schedule Card Background",
+      "label_ar": "لون خلفية بطاقة الجدول",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "row_border_color",
+      "label": "Row Divider Color",
+      "label_ar": "لون الفاصل بين الصفوف",
+      "default": "#E8EEF5",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "time_chip_bg",
+      "label": "Time Chip Background",
+      "label_ar": "لون خلفية شارة الوقت",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "time_chip_text",
+      "label": "Time Chip Text Color",
+      "label_ar": "لون نص شارة الوقت",
+      "default": "#12558B",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_circle_bg",
+      "label": "Icon Circle Background",
+      "label_ar": "لون دائرة الأيقونة",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "row_title_color",
+      "label": "Activity Title Color",
+      "label_ar": "لون عنوان النشاط",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "row_desc_color",
+      "label": "Activity Description Color",
+      "label_ar": "لون وصف النشاط",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "repeater",
+      "id": "schedule_items",
+      "label": "Schedule Rows",
+      "label_ar": "فقرات الجدول",
+      "default": [],
+      "item_label": "title_ar",
+      "fields": [
+        {
+          "type": "text",
+          "id": "time_ar",
+          "label": "Time (Arabic)",
+          "label_ar": "الوقت بالعربية",
+          "default": "7:00 ص"
+        },
+        {
+          "type": "text",
+          "id": "time",
+          "label": "Time (English)",
+          "label_ar": "الوقت بالإنجليزية",
+          "default": "7:00 AM"
+        },
+        {
+          "type": "select",
+          "id": "icon_preset",
+          "label": "Icon Type",
+          "label_ar": "نوع الأيقونة",
+          "default": "fa",
+          "options": [
+            {
+              "value": "fa",
+              "label": "Font Awesome",
+              "label_ar": "Font Awesome"
+            },
+            {
+              "value": "image",
+              "label": "Choose Picture",
+              "label_ar": "اختيار صورة"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "icon_class",
+          "label": "Font Awesome Class",
+          "label_ar": "كلاس Font Awesome",
+          "default": "fa-solid fa-paw"
+        },
+        {
+          "type": "image",
+          "id": "custom_icon_image",
+          "label": "Custom Icon Image",
+          "label_ar": "صورة الأيقونة"
+        },
+        {
+          "type": "text",
+          "id": "title_ar",
+          "label": "Title (Arabic)",
+          "label_ar": "العنوان بالعربية",
+          "default": "استقبال وفحص سريع"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title (English)",
+          "label_ar": "العنوان بالإنجليزية",
+          "default": "Welcome & Quick Check"
+        },
+        {
+          "type": "textarea",
+          "id": "description_ar",
+          "label": "Description (Arabic)",
+          "label_ar": "الوصف بالعربية",
+          "default": "نستقبل حيوانك بهدوء ونتأكد من حالته ومتعلقاته."
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description (English)",
+          "label_ar": "الوصف بالإنجليزية",
+          "default": "We calmly welcome your pet and check their condition and belongings."
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Help Side Panel",
+      "content_ar": "بطاقة المساعدة الجانبية"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_help_panel",
+      "label": "Show Help Side Panel",
+      "label_ar": "إظهار بطاقة المساعدة الجانبية",
+      "default": true
+    },
+    {
+      "type": "image",
+      "id": "help_image",
+      "label": "Help Panel Image",
+      "label_ar": "صورة بطاقة المساعدة",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_panel_bg",
+      "label": "Help Panel Background",
+      "label_ar": "لون خلفية بطاقة المساعدة",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_badge_icon_class",
+      "label": "Badge Icon (Font Awesome)",
+      "label_ar": "أيقونة الشارة (Font Awesome)",
+      "default": "fa-solid fa-question",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_badge_bg",
+      "label": "Question Badge Background",
+      "label_ar": "لون خلفية شارة السؤال",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_badge_border",
+      "label": "Question Badge Border",
+      "label_ar": "لون حدود شارة السؤال",
+      "default": "#F1F8FE",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_badge_text",
+      "label": "Question Badge Text Color",
+      "label_ar": "لون علامة الاستفهام",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_title_ar",
+      "label": "Help Title (Arabic)",
+      "label_ar": "عنوان بطاقة المساعدة بالعربية",
+      "default": "لديك سؤال عن يوم الرعاية؟",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_title",
+      "label": "Help Title (English)",
+      "label_ar": "عنوان بطاقة المساعدة بالإنجليزية",
+      "default": "Have a question about the care day?",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_title_color",
+      "label": "Help Title Color",
+      "label_ar": "لون عنوان بطاقة المساعدة",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "help_desc_ar",
+      "label": "Help Description (Arabic)",
+      "label_ar": "وصف بطاقة المساعدة بالعربية",
+      "default": "اسألنا عن مواعيد الوجبات أو أوقات اللعب والراحة، ونوضّح لك كيف يقضي حيوانك الأليف يومه معنا.",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "help_desc",
+      "label": "Help Description (English)",
+      "label_ar": "وصف بطاقة المساعدة بالإنجليزية",
+      "default": "Ask us about meal times, play sessions, or rest hours, and we will walk you through your pet’s day.",
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_desc_color",
+      "label": "Help Description Color",
+      "label_ar": "لون وصف بطاقة المساعدة",
+      "default": "#0E4674",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_help_cta",
+      "label": "Add Interactive Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true,
+      "visible_if": "{{ section.settings.show_help_panel == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_cta_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "تواصل معنا",
+      "visible_if": "{{ section.settings.show_help_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_cta_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Contact Us",
+      "visible_if": "{{ section.settings.show_help_cta == true }}"
+    },
+    {
+      "type": "text",
+      "id": "help_cta_url",
+      "label": "Button URL",
+      "label_ar": "رابط الزر",
+      "default": "/contact-us",
+      "visible_if": "{{ section.settings.show_help_cta == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_cta_bg",
+      "label": "Button Background",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_cta_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_cta_hover_bg",
+      "label": "Button Hover Background",
+      "label_ar": "لون خلفية الزر عند التمرير",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "help_cta_hover_text",
+      "label": "Button Hover Text Color",
+      "label_ar": "لون نص الزر عند التمرير",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing & Layout",
+      "content_ar": "المسافات والتخطيط"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Top Padding – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Bottom Padding – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top Padding – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom Padding – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Bottom Margin – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom_mobile",
+      "label": "Bottom Margin – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح (Debug)",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "section_width": "container",
+    "show_paw_divider": true,
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "heading_ar": "جدول يوم **الرعاية**",
+    "heading": "Care Day **Schedule**",
+    "heading_color": "#090A0C",
+    "heading_accent_color": "#EBBF02",
+    "show_subtitle": true,
+    "subtitle_ar": "هكذا يقضي حيوانك يومه معنا من الصباح حتى المساء",
+    "subtitle": "How your pet spends their day with us from morning to evening",
+    "subtitle_color": "#43464C",
+    "show_curve_line": false,
+    "schedule_card_bg": "#FFFFFF",
+    "row_border_color": "#E8EEF5",
+    "time_chip_bg": "#E1F0FD",
+    "time_chip_text": "#12558B",
+    "icon_circle_bg": "#C6E2FC",
+    "row_title_color": "#090A0C",
+    "row_desc_color": "#43464C",
+    "schedule_items": [
+      {
+        "time_ar": "7:00 ص",
+        "time": "7:00 AM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-shield-heart",
+        "title_ar": "استقبال وفحص سريع",
+        "title": "Welcome & Quick Check",
+        "description_ar": "نستقبل حيوانك بهدوء ونتأكد من حالته ومتعلقاته.",
+        "description": "We calmly welcome your pet and check their condition and belongings."
+      },
+      {
+        "time_ar": "8:30 ص",
+        "time": "8:30 AM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-bowl-food",
+        "title_ar": "وجبة الإفطار",
+        "title": "Breakfast Meal",
+        "description_ar": "وجبة حسب نظامه الغذائي ومواعيده المعتادة.",
+        "description": "A meal tailored to their diet and usual feeding schedule."
+      },
+      {
+        "time_ar": "10:00 ص",
+        "time": "10:00 AM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-baseball",
+        "title_ar": "لعب ونشاط",
+        "title": "Play & Activity",
+        "description_ar": "وقت للجري واللعب مع مقدم الرعاية في مساحة آمنة.",
+        "description": "Time to run and play with our caregiver in a safe space."
+      },
+      {
+        "time_ar": "12:30 م",
+        "time": "12:30 PM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-bed",
+        "title_ar": "راحة وقيلولة",
+        "title": "Rest & Nap",
+        "description_ar": "غرفة هادئة ومريحة ليأخذ قسطه من الراحة.",
+        "description": "A quiet, cozy room for a peaceful midday rest."
+      },
+      {
+        "time_ar": "3:00 م",
+        "time": "3:00 PM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-camera",
+        "title_ar": "صور وتحديثات",
+        "title": "Photos & Updates",
+        "description_ar": "نرسل لك صورًا وفيديو قصيرًا لتطمئن عليه.",
+        "description": "We send you photos and a short video so you stay reassured."
+      },
+      {
+        "time_ar": "6:00 م",
+        "time": "6:00 PM",
+        "icon_preset": "fa",
+        "icon_class": "fa-solid fa-bowl-food",
+        "title_ar": "عشاء وهدوء المساء",
+        "title": "Dinner & Evening Calm",
+        "description_ar": "وجبة العشاء ثم وقت هادئ قبل النوم.",
+        "description": "Evening dinner followed by quiet wind-down time before sleep."
+      }
+    ],
+    "show_help_panel": true,
+    "help_panel_bg": "#E1F0FD",
+    "help_badge_bg": "#052846",
+    "help_badge_icon_class": "fa-solid fa-question",
+    "help_badge_border": "#F1F8FE",
+    "help_badge_text": "#FED102",
+    "help_title_ar": "لديك سؤال عن يوم الرعاية؟",
+    "help_title": "Have a question about the care day?",
+    "help_title_color": "#052846",
+    "help_desc_ar": "اسألنا عن مواعيد الوجبات أو أوقات اللعب والراحة، ونوضّح لك كيف يقضي حيوانك الأليف يومه معنا.",
+    "help_desc": "Ask us about meal times, play sessions, or rest hours, and we will walk you through your pet’s day.",
+    "help_desc_color": "#0E4674",
+    "show_help_cta": true,
+    "help_cta_text_ar": "تواصل معنا",
+    "help_cta_text": "Contact Us",
+    "help_cta_url": "/contact-us",
+    "help_cta_bg": "#FED102",
+    "help_cta_text_color": "#090A0C",
+    "help_cta_hover_bg": "#052846",
+    "help_cta_hover_text": "#FFFFFF",
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 36,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

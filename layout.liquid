@@ -16,7 +16,7 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
     <!-- Fonts (dynamic from theme settings) -->
-    {% assign selected_font = theme.body_font | default: 'Cairo' %}
+    {% assign selected_font = theme.body_font | default: 'Marhey' %}
     {% assign font_param = selected_font | replace: ' ', '+' %}
     {% case selected_font %}
       {% when 'Cairo' or 'Tajawal' or 'Alexandria' or 'Rubik' or 'Mada' or 'Inter' or 'Outfit' or 'Poppins' %}
@@ -36,7 +36,7 @@
     <!-- Async & Deferred Vendor Assets -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
     <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js" defer></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <!-- Custom CSS from tenant -->
     {% if custom_css %}
@@ -49,19 +49,22 @@
     <style>
       @import url('https://fonts.googleapis.com/css2?family={{ font_param }}{{ font_weights }}&display=swap');
 
-      :root {
-        --color-primary: {{ theme.primary_color | default: '#FF6B55' }};
-        --color-secondary: {{ theme.secondary_color | default: '#A58BFA' }};
-        --color-discrimination: {{ theme.discrimination | default: '#F7D84B' }};
+      :root:root {
+        --color-primary: {{ theme.primary_color | default: '#FED102' }};
+        --color-secondary: {{ theme.secondary_color | default: '#052846' }};
+        --color-discrimination: {{ theme.discrimination | default: '#0E4674' }};
         --discrimination: var(--color-discrimination);
         --color-accent: var(--color-discrimination);
-        --text-color: {{ theme.text_color | default: '#171717' }};
+        --text-color: {{ theme.text_color | default: '#090A0C' }};
         --text-color-secondary: {{ theme.text_secondary | default: '#FFFFFF' }};
         --text-secondary: var(--text-color-secondary);
         --text-color-gray: var(--text-color-secondary);
-        --color-background: {{ theme.background_color | default: '#F8F6F0' }};
-        --color-background-subtle: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --text-color-muted: color-mix(in srgb, var(--text-color) 68%, transparent);
+        --color-background: {{ theme.background_color | default: '#FFFFFF' }};
+        --color-background-subtle: {{ theme.subtle_bg | default: '#F1F8FE' }};
         --color-background-card: {{ theme.subtle_bg | default: '#FFFFFF' }};
+        --color-surface-soft: color-mix(in srgb, var(--color-discrimination) 10%, var(--color-background));
+        --color-border-soft: color-mix(in srgb, var(--color-discrimination) 22%, var(--color-background));
         --subtle-bg: var(--color-background-subtle);
         --text-color-light: var(--text-color);
         --color-background-light: var(--color-background);
@@ -120,7 +123,7 @@
       /* Global Store Background Styling (Base Qimmah Color + Pattern Overlay) */
       html {
         min-height: 100%;
-        background-color: var(--color-background, #F8F6F0) !important;
+        background-color: var(--color-background, #FFFFFF) !important;
       }
 
       body {
@@ -320,7 +323,7 @@
     {% if store_logo.url %}
       {% assign store_logo = store_logo.url %}
     {% endif %}
-    {% assign loader_style = theme.loader_style | default: 'sunburst' %}
+    {% assign loader_style = theme.loader_style | default: 'paw_pulse' %}
     {% assign loader_bg_style = theme.loader_bg_style | default: 'theme' %}
     {% assign loader_speed = theme.loader_speed | default: 'normal' %}
     {% assign loader_size = theme.loader_size | default: 'medium' %}
@@ -337,73 +340,98 @@
       id="gl-page-loader"
       aria-hidden="true">
       <div class="gl-loader-inner">
-        {% if loader_style == 'sunburst' %}
-          <!-- Qimmah Sunburst Star Loader -->
-          <div class="qm-loader qm-loader-sunburst" aria-label="Loading...">
-            <svg class="qm-loader-sunburst-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="60" cy="60" r="52" stroke="var(--text-color, #171717)" stroke-width="2" stroke-dasharray="6 8" opacity="0.28" class="qm-sunburst-ring"/>
-              <g class="qm-sunburst-star">
-                <path d="M60 10L68.5 38.5L95 22L80 50L110 60L80 70L95 98L68.5 81.5L60 110L51.5 81.5L25 98L40 70L10 60L40 50L25 22L51.5 38.5L60 10Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.5" stroke-linejoin="round"/>
-                <circle cx="60" cy="60" r="16" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.5"/>
-                <circle cx="60" cy="60" r="6" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2"/>
+        {% if loader_style == 'paw_pulse' or loader_style == 'sunburst' %}
+          <!-- Fluffy Paw Pulse Loader -->
+          <div class="fl-loader fl-loader-paw-pulse" aria-label="Loading...">
+            <svg class="fl-loader-paw-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="52" fill="#FFFFFF" stroke="#D6E9FC" stroke-width="2"/>
+              <circle cx="60" cy="60" r="46" stroke="var(--color-primary, #FED102)" stroke-width="3" stroke-dasharray="14 10" stroke-linecap="round" class="fl-paw-ring"/>
+              <g class="fl-paw-group">
+                <ellipse class="fl-paw-toe fl-paw-toe-1" cx="38" cy="52" rx="6.5" ry="9" transform="rotate(-22 38 52)" fill="var(--color-primary, #FED102)"/>
+                <ellipse class="fl-paw-toe fl-paw-toe-2" cx="51" cy="39" rx="6.5" ry="9.5" transform="rotate(-8 51 39)" fill="var(--color-secondary, #052846)"/>
+                <ellipse class="fl-paw-toe fl-paw-toe-3" cx="69" cy="39" rx="6.5" ry="9.5" transform="rotate(8 69 39)" fill="var(--color-secondary, #052846)"/>
+                <ellipse class="fl-paw-toe fl-paw-toe-4" cx="82" cy="52" rx="6.5" ry="9" transform="rotate(22 82 52)" fill="var(--color-primary, #FED102)"/>
+                <path class="fl-paw-pad" d="M60 55C48.5 55 41 64.5 41 72.5C41 79.2 46.2 83.5 52.2 83.5C55.4 83.5 57.6 81.8 60 81.8C62.4 81.8 64.6 83.5 67.8 83.5C73.8 83.5 79 79.2 79 72.5C79 64.5 71.5 55 60 55Z" fill="var(--color-secondary, #052846)"/>
               </g>
             </svg>
           </div>
-        {% elsif loader_style == 'chevrons' %}
-          <!-- Qimmah Launch Chevrons Loader (Hero Motif) -->
-          <div class="qm-loader qm-loader-chevrons" aria-label="Loading...">
-            <div class="qm-chevrons-pill">
-              <svg class="qm-chevron-item qm-chevron-1" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+        {% elsif loader_style == 'paw_walk' or loader_style == 'chevrons' %}
+          <!-- Fluffy Paw Prints Trail Loader -->
+          <div class="fl-loader fl-loader-paw-walk" aria-label="Loading...">
+            <div class="fl-paw-trail-pill">
+              <svg class="fl-trail-paw fl-trail-paw-1" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
               </svg>
-              <svg class="qm-chevron-item qm-chevron-2" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              <svg class="fl-trail-paw fl-trail-paw-2" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
               </svg>
-              <svg class="qm-chevron-item qm-chevron-3" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-secondary, #A58BFA)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              <svg class="fl-trail-paw fl-trail-paw-3" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
               </svg>
-              <svg class="qm-chevron-item qm-chevron-4" width="22" height="26" viewBox="0 0 22 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3L19 13L3 23V3Z" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2.2" stroke-linejoin="round"/>
+              <svg class="fl-trail-paw fl-trail-paw-4" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
               </svg>
             </div>
           </div>
-        {% elsif loader_style == 'orbit' %}
-          <!-- Qimmah Creative Orbit Loader -->
-          <div class="qm-loader qm-loader-orbit" aria-label="Loading...">
-            <svg class="qm-loader-orbit-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="60" cy="60" r="42" stroke="var(--text-color, #171717)" stroke-width="2" stroke-dasharray="8 6"/>
-              <circle cx="60" cy="60" r="18" fill="var(--color-secondary, #A58BFA)" stroke="var(--text-color, #171717)" stroke-width="2.5" class="qm-orbit-core"/>
-              <g class="qm-orbit-track">
-                <circle cx="60" cy="18" r="10" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
-                <circle cx="96.4" cy="81" r="8" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
-                <circle cx="23.6" cy="81" r="7" fill="var(--color-background-card, #FFFFFF)" stroke="var(--text-color, #171717)" stroke-width="2.2"/>
+        {% elsif loader_style == 'heart_orbit' or loader_style == 'orbit' %}
+          <!-- Fluffy Pet Care Orbit Loader -->
+          <div class="fl-loader fl-loader-orbit" aria-label="Loading...">
+            <svg class="fl-loader-orbit-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="44" stroke="#C6E2FC" stroke-width="2.5" stroke-dasharray="8 8"/>
+              <circle cx="60" cy="60" r="24" fill="var(--color-secondary, #052846)" class="fl-orbit-core"/>
+              <path class="fl-orbit-heart" d="M60 70.5C60 70.5 48.5 63.2 48.5 55.8C48.5 52.3 51.2 49.8 54.4 49.8C56.7 49.8 58.7 51.1 60 53C61.3 51.1 63.3 49.8 65.6 49.8C68.8 49.8 71.5 52.3 71.5 55.8C71.5 63.2 60 70.5 60 70.5Z" fill="var(--color-primary, #FED102)"/>
+              <g class="fl-orbit-track">
+                <circle cx="60" cy="16" r="9.5" fill="var(--color-primary, #FED102)" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="98.1" cy="82" r="7.5" fill="#6CB4EE" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="21.9" cy="82" r="6.5" fill="var(--color-secondary, #052846)" stroke="#FFFFFF" stroke-width="2.5"/>
               </g>
             </svg>
           </div>
-        {% elsif loader_style == 'bars' %}
-          <!-- Qimmah Growth Pulse Bars Loader -->
-          <div class="qm-loader qm-loader-bars" aria-label="Loading...">
-            <div class="qm-bars-card">
-              <span class="qm-bar qm-bar-1"></span>
-              <span class="qm-bar qm-bar-2"></span>
-              <span class="qm-bar qm-bar-3"></span>
-              <span class="qm-bar qm-bar-4"></span>
+        {% elsif loader_style == 'bouncy_dots' or loader_style == 'bars' %}
+          <!-- Fluffy Playful Bounce Loader -->
+          <div class="fl-loader fl-loader-bounce" aria-label="Loading...">
+            <div class="fl-bounce-card">
+              <span class="fl-bounce-dot fl-bounce-dot-1"></span>
+              <span class="fl-bounce-dot fl-bounce-dot-2"></span>
+              <span class="fl-bounce-dot fl-bounce-dot-3"></span>
+              <span class="fl-bounce-dot fl-bounce-dot-4"></span>
             </div>
           </div>
         {% else %}
           {% if store_logo != blank %}
-            <div class="gl-logo-wrap qm-loader-logo-card">
+            <div class="gl-logo-wrap fl-loader-logo-card">
               <img
                 src="{{ store_logo }}"
                 alt="{{ shop.name | escape }} loader"
                 loading="eager">
             </div>
           {% else %}
-            <div class="qm-loader qm-loader-sunburst" aria-label="Loading...">
-              <svg class="qm-loader-sunburst-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g class="qm-sunburst-star">
-                  <path d="M60 10L68.5 38.5L95 22L80 50L110 60L80 70L95 98L68.5 81.5L60 110L51.5 81.5L25 98L40 70L10 60L40 50L25 22L51.5 38.5L60 10Z" fill="var(--color-discrimination, #F7D84B)" stroke="var(--text-color, #171717)" stroke-width="2.5" stroke-linejoin="round"/>
-                  <circle cx="60" cy="60" r="16" fill="var(--color-primary, #FF6B55)" stroke="var(--text-color, #171717)" stroke-width="2.5"/>
+            <div class="fl-loader fl-loader-paw-pulse" aria-label="Loading...">
+              <svg class="fl-loader-paw-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="52" fill="#FFFFFF" stroke="#D6E9FC" stroke-width="2"/>
+                <circle cx="60" cy="60" r="46" stroke="var(--color-primary, #FED102)" stroke-width="3" stroke-dasharray="14 10" stroke-linecap="round" class="fl-paw-ring"/>
+                <g class="fl-paw-group">
+                  <ellipse class="fl-paw-toe fl-paw-toe-1" cx="38" cy="52" rx="6.5" ry="9" transform="rotate(-22 38 52)" fill="var(--color-primary, #FED102)"/>
+                  <ellipse class="fl-paw-toe fl-paw-toe-2" cx="51" cy="39" rx="6.5" ry="9.5" transform="rotate(-8 51 39)" fill="var(--color-secondary, #052846)"/>
+                  <ellipse class="fl-paw-toe fl-paw-toe-3" cx="69" cy="39" rx="6.5" ry="9.5" transform="rotate(8 69 39)" fill="var(--color-secondary, #052846)"/>
+                  <ellipse class="fl-paw-toe fl-paw-toe-4" cx="82" cy="52" rx="6.5" ry="9" transform="rotate(22 82 52)" fill="var(--color-primary, #FED102)"/>
+                  <path class="fl-paw-pad" d="M60 55C48.5 55 41 64.5 41 72.5C41 79.2 46.2 83.5 52.2 83.5C55.4 83.5 57.6 81.8 60 81.8C62.4 81.8 64.6 83.5 67.8 83.5C73.8 83.5 79 79.2 79 72.5C79 64.5 71.5 55 60 55Z" fill="var(--color-secondary, #052846)"/>
                 </g>
               </svg>
             </div>
@@ -412,6 +440,7 @@
 
         {% if loader_show_text and loader_text != blank %}
           <div class="rt-loader-text" dir="auto">
+            <span class="fl-loader-text-dot" aria-hidden="true"></span>
             <span>{{ loader_text }}</span>
           </div>
         {% endif %}
@@ -1195,23 +1224,23 @@
           bottom: 26px;
           right: 26px;
           z-index: 995;
-          width: 48px;
-          height: 48px;
+          width: 50px;
+          height: 50px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          background-color: var(--color-primary, #FF6B55);
-          color: #ffffff;
-          border: 1.5px solid var(--text-color, #171717);
-          border-radius: 999px;
-          box-shadow: 0 4px 0 var(--text-color, #171717);
+          background-color: var(--color-primary, #FED102);
+          color: var(--color-secondary, #052846);
+          border: 2px solid #FFFFFF;
+          border-radius: 50%;
+          box-shadow: 0 10px 24px rgba(5, 40, 70, 0.16), 0 4px 12px color-mix(in srgb, var(--color-primary, #FED102) 36%, transparent);
           cursor: pointer;
           padding: 0;
           opacity: 0;
           visibility: hidden;
           pointer-events: none;
-          transform: translateY(12px) scale(0.92);
-          transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+          transform: translateY(14px) scale(0.92);
+          transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
         }
 
         [dir="rtl"] .rt-scroll-top-btn {
@@ -1227,15 +1256,24 @@
         }
 
         .rt-scroll-top-btn.is-visible:hover {
-          background-color: var(--color-discrimination, #F7D84B);
-          color: var(--text-color, #171717);
-          transform: translateY(-2px);
-          box-shadow: 0 6px 0 var(--text-color, #171717);
+          background-color: var(--color-secondary, #052846);
+          color: var(--color-primary, #FED102);
+          border-color: var(--color-primary, #FED102);
+          transform: translateY(-3px) scale(1.04);
+          box-shadow: 0 14px 28px rgba(5, 40, 70, 0.28);
         }
 
         .rt-scroll-top-btn.is-visible:active {
-          transform: translateY(2px);
-          box-shadow: 0 2px 0 var(--text-color, #171717);
+          transform: translateY(0) scale(0.96);
+          box-shadow: 0 6px 14px rgba(5, 40, 70, 0.2);
+        }
+
+        .rt-scroll-top-btn svg {
+          transition: transform 0.22s ease;
+        }
+
+        .rt-scroll-top-btn.is-visible:hover svg {
+          transform: translateY(-2px);
         }
 
         @media (max-width: 1023px) {
@@ -1248,9 +1286,8 @@
           .rt-scroll-top-btn {
             bottom: 18px;
             right: 16px;
-            width: 42px;
-            height: 42px;
-            box-shadow: 0 3px 0 var(--text-color, #171717);
+            width: 44px;
+            height: 44px;
           }
           body:has(.rt-bottom-nav) .rt-scroll-top-btn {
             bottom: 90px;

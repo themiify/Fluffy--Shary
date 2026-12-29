@@ -1247,11 +1247,30 @@ function buildContext(pageType, locale, slug, themeRoot) {
 
         shop: {
             company_id: 1,
-            name: themeSettings.store_name || (locale === 'ar' ? 'متجري' : 'My Store'),
+            name: themeSettings.store_name || (locale === 'ar' ? 'Fluffy' : 'Fluffy'),
             domain: `localhost:${process.env.PREVIEW_PORT || 3060}`,
             locale,
             currency: 'SAR',
             rtl: isRtl,
+            business_platform: {
+                url: 'https://eauthenticate.saudibusiness.gov.sa/',
+                logo: 'https://imagedelivery.net/nU9Yamkp250UHNYBIVAE6w/87a0d60f-1200-46b5-c607-b292daa01400/public',
+                label: isRtl ? 'موثق لدى المركز السعودي للأعمال' : 'Verified by Saudi Business Center',
+            },
+            footer_payments: [
+                {
+                    title: 'Moyasar',
+                    image: 'https://cms-cdn.moyasar.com/48771c2f-3521-4b13-9789-a1c3297b6d9f.png',
+                },
+                {
+                    title: 'Tabby',
+                    image: 'https://images.squarespace-cdn.com/content/v1/5abdf4e6c3c16a2a7cfb472b/d7edb476-a13f-4770-a3c6-c8a204953306/tabby-logo-charcoal.png',
+                },
+                {
+                    title: 'StreamPay',
+                    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2SdrQgAw2x10zYLqj361d61IRV6O7eOC4BTARq4p-HiGEAkq6_ll2_UPL&s=10',
+                },
+            ],
         },
 
         theme: themeSettings,

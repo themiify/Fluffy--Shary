@@ -1,4 +1,19 @@
 {% assign section_id = section.id | default: 'fl-services' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23E1F0FD%22/%3E%3Cg fill=%22%23A5C2DC%22%3E%3Cellipse cx=%2265%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(-18 65 90)%22/%3E%3Cellipse cx=%2288%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(-6 88 70)%22/%3E%3Cellipse cx=%22112%22 cy=%2270%22 rx=%2210%22 ry=%2215%22 transform=%22rotate(6 112 70)%22/%3E%3Cellipse cx=%22135%22 cy=%2290%22 rx=%2210%22 ry=%2214%22 transform=%22rotate(18 135 90)%22/%3E%3Cpath d=%22M100 96c-17 0-29 14-29 26 0 10 8 17 18 17 5 0 8-3 11-3s6 3 11 3c10 0 18-7 18-17 0-12-12-26-29-26z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
 {% assign is_rtl = false %}
 {% if request.is_rtl or shop.locale == 'ar' %}
   {% assign is_rtl = true %}
@@ -21,6 +36,16 @@
 {% assign show_tags = true %}
 {% if section.settings.show_tags == false %}
   {% assign show_tags = false %}
+{% endif %}
+
+{% assign animate_tags_desktop = true %}
+{% if section.settings.animate_tags_desktop == false %}
+  {% assign animate_tags_desktop = false %}
+{% endif %}
+
+{% assign animate_tags_mobile = true %}
+{% if section.settings.animate_tags_mobile == false %}
+  {% assign animate_tags_mobile = false %}
 {% endif %}
 
 {% assign show_banner_image = true %}
@@ -67,9 +92,10 @@
   {% endif %}
 {% endif %}
 
-{% assign banner_alt = section.settings.banner_alt | default: 'Fluffy pet care services' %}
 {% if shop.locale == 'ar' %}
-  {% assign banner_alt = section.settings.banner_alt_ar | default: 'خدمات رعاية الحيوانات الأليفة من فلافي' %}
+  {% assign banner_alt = section.settings.heading_ar | default: 'خدماتنا' %}
+{% else %}
+  {% assign banner_alt = section.settings.heading | default: 'Our Services' %}
 {% endif %}
 
 {% assign pad_top_d = section.settings.padding_top_desktop | default: 56 %}
@@ -128,14 +154,19 @@
             {% endif %}
 
             {% if show_tags and tag_items.size > 0 %}
-              <div class="fl-services__tags fl-services__tags--desktop" aria-hidden="true">
+              <div class="fl-services__tags fl-services__tags--desktop{% if animate_tags_desktop %} fl-services__tags--animated{% endif %}" aria-hidden="true">
                 {% for tag in tag_items limit: 4 %}
                   {% assign t_label = tag.label %}
                   {% if shop.locale == 'ar' and tag.label_ar != blank %}
                     {% assign t_label = tag.label_ar %}
                   {% endif %}
                   {% if t_label != blank %}
-                    <span class="fl-services__tag fl-services__tag--{{ forloop.index }}">{{ t_label }}</span>
+                    <span
+                      class="fl-services__tag fl-services__tag--{{ forloop.index }}"
+                      {% if use_custom_colors %}
+                        style="{% if tag.bg_color != blank %}--fl-svc-tag-bg: {{ tag.bg_color }};{% endif %}{% if tag.text_color != blank %}--fl-svc-tag-text: {{ tag.text_color }};{% endif %}"
+                      {% endif %}
+                    >{{ t_label }}</span>
                   {% endif %}
                 {% endfor %}
               </div>
@@ -145,28 +176,27 @@
           {% if show_banner_image %}
             <div class="fl-services__banner-media">
               {% if banner_img_url != blank %}
-                <img src="{{ banner_img_url }}" alt="{{ banner_alt }}" class="fl-services__banner-img" loading="lazy">
+                <img src="{{ banner_img_url }}" alt="{{ banner_alt }}" class="fl-services__banner-img" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
               {% else %}
-                <div class="fl-services__banner-placeholder" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="4"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <path d="M21 15l-5-5L5 21"/>
-                  </svg>
-                </div>
+                <img src="{{ fl_fallback_url }}" alt="{{ banner_alt }}" class="fl-services__banner-img" loading="lazy">
               {% endif %}
             </div>
           {% endif %}
 
           {% if show_tags and tag_items.size > 0 %}
-            <div class="fl-services__tags fl-services__tags--mobile">
+            <div class="fl-services__tags fl-services__tags--mobile{% if animate_tags_mobile %} fl-services__tags--animated{% endif %}">
               {% for tag in tag_items limit: 4 %}
                 {% assign t_label = tag.label %}
                 {% if shop.locale == 'ar' and tag.label_ar != blank %}
                   {% assign t_label = tag.label_ar %}
                 {% endif %}
                 {% if t_label != blank %}
-                  <span class="fl-services__tag-pill">{{ t_label }}</span>
+                  <span
+                    class="fl-services__tag-pill"
+                    {% if use_custom_colors %}
+                      style="{% if tag.bg_color != blank %}--fl-svc-tag-bg: {{ tag.bg_color }};{% endif %}{% if tag.text_color != blank %}--fl-svc-tag-text: {{ tag.text_color }};{% endif %}"
+                    {% endif %}
+                  >{{ t_label }}</span>
                 {% endif %}
               {% endfor %}
             </div>
@@ -182,11 +212,16 @@
             {% assign svc_url = svc.url | default: '/services' %}
             {% assign svc_img = svc.image | default: '' %}
             <article class="fl-services__item">
+              {% if svc_img != blank %}
+                <div class="fl-services__hover-media" aria-hidden="true">
+                  <img src="{{ svc_img }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+                </div>
+              {% endif %}
               <div class="fl-services__item-main">
                 <div class="fl-services__item-head">
                   <span class="fl-services__icon-badge" aria-hidden="true">
                     {% if svc_img != blank %}
-                      <img src="{{ svc_img }}" alt="" class="fl-services__icon-img" loading="lazy">
+                      <img src="{{ svc_img }}" alt="" class="fl-services__icon-img" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
                     {% else %}
                       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 10.5L12 3l9 7.5"/>
@@ -228,71 +263,33 @@
               {% assign item_btn = item.button_text_ar %}
             {% endif %}
             {% assign item_url = item.url | default: '/services' %}
-            {% assign item_icon = item.icon | default: 'home' %}
-            {% assign item_img_raw = item.icon_image %}
-            {% assign item_img_url = '' %}
-            {% if item_img_raw != blank %}
-              {% if item_img_raw.url != blank %}
-                {% assign item_img_url = item_img_raw.url %}
-              {% elsif item_img_raw.src != blank %}
-                {% assign item_img_url = item_img_raw.src %}
+            {% assign item_icon_class = item.icon_class | default: 'fa-solid fa-paw' %}
+            {% assign item_hover_img_raw = item.image %}
+            {% assign item_hover_img_url = '' %}
+            {% if item_hover_img_raw != blank %}
+              {% if item_hover_img_raw.url != blank %}
+                {% assign item_hover_img_url = item_hover_img_raw.url %}
+              {% elsif item_hover_img_raw.src != blank %}
+                {% assign item_hover_img_url = item_hover_img_raw.src %}
               {% else %}
-                {% assign item_img_url = item_img_raw | image_url %}
+                {% assign item_hover_img_url = item_hover_img_raw | image_url %}
               {% endif %}
             {% endif %}
             <article
               class="fl-services__item"
               {% if use_custom_colors %}
-                style="{% if item.icon_color != blank %}--fl-svc-item-icon: {{ item.icon_color }};{% endif %}{% if item.title_color != blank %}--fl-svc-item-title: {{ item.title_color }};{% endif %}{% if item.desc_color != blank %}--fl-svc-item-desc: {{ item.desc_color }};{% endif %}"
+                style="{% if item.icon_color != blank %}--fl-svc-item-icon: {{ item.icon_color }};{% endif %}{% if item.title_color != blank %}--fl-svc-item-title: {{ item.title_color }};{% endif %}{% if item.title_hover_color != blank %}--fl-svc-item-title-hover: {{ item.title_hover_color }};{% endif %}{% if item.desc_color != blank %}--fl-svc-item-desc: {{ item.desc_color }};{% endif %}{% if item.btn_bg_color != blank %}--fl-svc-btn-bg: {{ item.btn_bg_color }};{% endif %}{% if item.btn_text_color != blank %}--fl-svc-btn-text: {{ item.btn_text_color }};{% endif %}{% if item.btn_hover_bg_color != blank %}--fl-svc-btn-hover-bg: {{ item.btn_hover_bg_color }};{% endif %}{% if item.btn_hover_text_color != blank %}--fl-svc-btn-hover-text: {{ item.btn_hover_text_color }};{% endif %}"
               {% endif %}
             >
+              {% if item_hover_img_url != blank %}
+                <div class="fl-services__hover-media" aria-hidden="true">
+                  <img src="{{ item_hover_img_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+                </div>
+              {% endif %}
               <div class="fl-services__item-main">
                 <div class="fl-services__item-head">
                   <span class="fl-services__icon-badge" aria-hidden="true">
-                    {% if item_img_url != blank %}
-                      <img src="{{ item_img_url }}" alt="" class="fl-services__icon-img" loading="lazy">
-                    {% elsif item_icon == 'vet' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4.5 6.5v3a4.5 4.5 0 0 0 9 0v-3"/>
-                        <path d="M9 14v1.5a4.5 4.5 0 0 0 9 0V13"/>
-                        <circle cx="18" cy="11" r="2"/>
-                        <path d="M3.5 6.5h2M12.5 6.5h2"/>
-                      </svg>
-                    {% elsif item_icon == 'grooming' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9z"/>
-                        <path d="M9 10h.01M15 10h.01"/>
-                        <path d="M9.5 14.5c.8 1 4.2 1 5 0"/>
-                      </svg>
-                    {% elsif item_icon == 'training' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3l2.6 5.3 5.9.8-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.8z"/>
-                      </svg>
-                    {% elsif item_icon == 'boarding' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 10.5L12 3l10 7.5"/>
-                        <path d="M5 10v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9"/>
-                        <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/>
-                      </svg>
-                    {% elsif item_icon == 'heart' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
-                      </svg>
-                    {% elsif item_icon == 'paw' %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="6.5" cy="9.5" r="1.5"/>
-                        <circle cx="10.5" cy="6" r="1.5"/>
-                        <circle cx="14.5" cy="6" r="1.5"/>
-                        <circle cx="18" cy="9.5" r="1.5"/>
-                        <path d="M12 11.5c-3 0-5 2.2-5 4.3 0 1.6 1.3 2.7 2.8 2.7.9 0 1.5-.4 2.2-.4s1.3.4 2.2.4c1.5 0 2.8-1.1 2.8-2.7 0-2.1-2-4.3-5-4.3z"/>
-                      </svg>
-                    {% else %}
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 10.5L12 3l9 7.5"/>
-                        <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/>
-                        <path d="M9.5 21v-6h5v6"/>
-                      </svg>
-                    {% endif %}
+                    <i class="{{ item_icon_class }}" aria-hidden="true"></i>
                   </span>
                   {% if item_title != blank %}
                     <h3 class="fl-services__item-title">{{ item_title }}</h3>
@@ -323,19 +320,20 @@
   #fl-services-{{ section_id }} {
     --fl-svc-banner-bg: {% if use_custom_colors %}{{ section.settings.banner_bg_color | default: '#66B5F8' }}{% else %}color-mix(in srgb, var(--color-discrimination, #0E4674) 48%, #9DD0FB){% endif %};
     --fl-svc-banner-title-desktop: {% if use_custom_colors %}{{ section.settings.title_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
-    --fl-svc-banner-title-mobile: {% if use_custom_colors %}{{ section.settings.title_color_mobile | default: '#F9F9FA' }}{% else %}#F9F9FA{% endif %};
-    --fl-svc-tag-bg: {% if use_custom_colors %}{{ section.settings.tag_bg_color | default: '#FFFFFF' }}{% else %}var(--color-background-card, #FFFFFF){% endif %};
-    --fl-svc-tag-text: {% if use_custom_colors %}{{ section.settings.tag_text_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-svc-banner-title-mobile: {% if use_custom_colors %}{{ section.settings.title_color_mobile | default: '#F9F9FA' }}{% else %}var(--text-color-secondary, #FFFFFF){% endif %};
+    --fl-svc-tag-bg: var(--color-background-card, #FFFFFF);
+    --fl-svc-tag-text: var(--color-secondary, #052846);
     --fl-svc-row-title: {% if use_custom_colors %}{{ section.settings.item_title_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-svc-row-desc: {% if use_custom_colors %}{{ section.settings.item_desc_color | default: '#575B62' }}{% else %}color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent){% endif %};
+    --fl-svc-row-title-hover: {% if use_custom_colors %}{{ section.settings.item_title_hover_color | default: '#2286D2' }}{% else %}var(--color-discrimination, #0E4674){% endif %};
+    --fl-svc-row-desc: {% if use_custom_colors %}{{ section.settings.item_desc_color | default: '#575B62' }}{% else %}var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent)){% endif %};
     --fl-svc-icon-color: {% if use_custom_colors %}{{ section.settings.item_icon_color | default: '#996801' }}{% else %}color-mix(in srgb, var(--color-primary, #FED102) 60%, #3E2A00){% endif %};
-    --fl-svc-icon-circle-bg: #C6E2FC;
-    --fl-svc-divider: {% if use_custom_colors %}{{ section.settings.divider_color | default: '#C6E2FC' }}{% else %}color-mix(in srgb, var(--color-discrimination, #0E4674) 22%, #FFFFFF){% endif %};
+    --fl-svc-icon-circle-bg: var(--color-border-soft, #C6E2FC);
+    --fl-svc-divider: {% if use_custom_colors %}{{ section.settings.divider_color | default: '#C6E2FC' }}{% else %}var(--color-border-soft, #C6E2FC){% endif %};
     --fl-svc-btn-bg: {% if use_custom_colors %}{{ section.settings.btn_bg_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-svc-btn-text: {% if use_custom_colors %}{{ section.settings.btn_text_color | default: '#090A0C' }}{% else %}var(--text-color, #090A0C){% endif %};
     --fl-svc-btn-hover-bg: {% if use_custom_colors %}{{ section.settings.btn_hover_bg_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
-    --fl-svc-btn-hover-text: {% if use_custom_colors %}{{ section.settings.btn_hover_text_color | default: '#FFFFFF' }}{% else %}#FFFFFF{% endif %};
-    --fl-svc-mobile-link: #2286D2;
+    --fl-svc-btn-hover-text: {% if use_custom_colors %}{{ section.settings.btn_hover_text_color | default: '#FFFFFF' }}{% else %}var(--text-color-secondary, #FFFFFF){% endif %};
+    --fl-svc-mobile-link: var(--color-discrimination, #0E4674);
 
     position: relative;
     width: 100%;
@@ -427,6 +425,7 @@
   }
 
   #fl-services-{{ section_id }} .fl-services__tag-pill {
+    --fl-tag-rot: 0deg;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -434,11 +433,65 @@
     padding: 0 14px;
     border-radius: 999px;
     background-color: var(--fl-svc-tag-bg);
-    color: #090A0C;
+    color: var(--fl-svc-tag-text);
     font-size: 13px;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag-pill {
+    animation-name: fl-svc-tag-drop-{{ section_id }}, fl-svc-tag-float-{{ section_id }};
+    animation-duration: 40s, 4s;
+    animation-timing-function: ease-out, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-direction: normal, alternate;
+    animation-fill-mode: both, both;
+  }
+
+  #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag-pill:nth-child(1) { animation-delay: 0.15s, -1s; }
+  #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag-pill:nth-child(2) { animation-delay: 0.45s, -3s; }
+  #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag-pill:nth-child(3) { animation-delay: 0.3s, -2s; }
+  #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag-pill:nth-child(4) { animation-delay: 0s, 0s; }
+
+  @keyframes fl-svc-tag-drop-{{ section_id }} {
+    0% {
+      opacity: 0;
+      margin-top: -46px;
+    }
+    2.5% {
+      opacity: 1;
+      margin-top: 4px;
+    }
+    4%, 96% {
+      opacity: 1;
+      margin-top: 0;
+    }
+    98.5% {
+      opacity: 0;
+      margin-top: 18px;
+    }
+    99.5%, 100% {
+      opacity: 0;
+      margin-top: -46px;
+    }
+  }
+
+  @keyframes fl-svc-tag-float-{{ section_id }} {
+    0% {
+      transform: translateY(-8px) rotate(calc(var(--fl-tag-rot, 0deg) - 3deg));
+    }
+    100% {
+      transform: translateY(8px) rotate(calc(var(--fl-tag-rot, 0deg) + 3deg));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #fl-services-{{ section_id }} .fl-services__tag-pill,
+    #fl-services-{{ section_id }} .fl-services__tag {
+      animation: none !important;
+      opacity: 1 !important;
+    }
   }
 
   #fl-services-{{ section_id }} .fl-services__banner-media {
@@ -446,7 +499,7 @@
     height: 178px;
     border-radius: 20px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.25);
+    {% comment %} background: rgba(255, 255, 255, 0.25); {% endcomment %}
     position: relative;
     z-index: 1;
   }
@@ -485,6 +538,10 @@
     justify-content: flex-start;
     gap: 12px;
     box-shadow: 0 4px 18px rgba(9, 10, 12, 0.035);
+  }
+
+  #fl-services-{{ section_id }} .fl-services__hover-media {
+    display: none;
   }
 
   #fl-services-{{ section_id }} .fl-services__item-main {
@@ -526,6 +583,12 @@
     font-weight: 800;
     line-height: 1.3;
     color: var(--fl-svc-item-title, #090A0C);
+    transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #fl-services-{{ section_id }} .fl-services__item:hover .fl-services__item-title,
+  #fl-services-{{ section_id }} .fl-services__item:focus-within .fl-services__item-title {
+    color: var(--fl-svc-item-title-hover, var(--fl-svc-row-title-hover));
   }
 
   #fl-services-{{ section_id }} .fl-services__item-desc {
@@ -585,22 +648,22 @@
       min-height: 588px;
       justify-content: space-between;
       align-items: stretch;
-      overflow: visible;
+      overflow: hidden;
       gap: 0;
     }
 
     #fl-services-{{ section_id }} .fl-services__banner-top {
       position: relative;
-      height: 264px;
+      height: 270px;
       justify-content: center;
-      padding: 36px 24px 12px;
+      padding: 44px 24px 12px;
     }
 
     #fl-services-{{ section_id }} .fl-services__banner-title {
       color: var(--fl-svc-banner-title-desktop);
-      font-size: clamp(44px, 4.2vw, 60px);
+      font-size: clamp(54px, 5vw, 76px);
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.08;
       position: relative;
       z-index: 2;
     }
@@ -634,36 +697,64 @@
       white-space: nowrap;
     }
 
+    #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag {
+      will-change: transform, opacity, margin-top;
+      animation-name: fl-svc-tag-drop-{{ section_id }}, fl-svc-tag-float-{{ section_id }};
+      animation-duration: 40s, 4s;
+      animation-timing-function: ease-out, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+      animation-direction: normal, alternate;
+      animation-fill-mode: both, both;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag--1,
     #fl-services-{{ section_id }} .fl-services__tag--1 {
-      top: 18px;
-      left: 48px;
-      transform: rotate(22deg);
-    }
-
-    #fl-services-{{ section_id }} .fl-services__tag--2 {
+      --fl-tag-rot: -18deg;
       top: 22px;
-      right: 52px;
-      transform: rotate(13deg);
+      left: 36px;
+      transform: rotate(-18deg);
+      animation-delay: 0.15s, -1s;
     }
 
-    #fl-services-{{ section_id }} .fl-services__tag--3 {
-      bottom: 34px;
-      left: 96px;
-      transform: rotate(-8deg);
-    }
-
-    #fl-services-{{ section_id }} .fl-services__tag--4 {
-      bottom: 42px;
-      right: 26px;
+    #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag--2,
+    #fl-services-{{ section_id }} .fl-services__tag--2 {
+      --fl-tag-rot: 10deg;
+      top: 24px;
+      right: 40px;
       transform: rotate(10deg);
+      animation-delay: 0.45s, -3s;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag--3,
+    #fl-services-{{ section_id }} .fl-services__tag--3 {
+      --fl-tag-rot: -12deg;
+      bottom: 22px;
+      left: 88px;
+      transform: rotate(-12deg);
+      animation-delay: 0.3s, -2s;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__tags--animated .fl-services__tag--4,
+    #fl-services-{{ section_id }} .fl-services__tag--4 {
+      --fl-tag-rot: 12deg;
+      bottom: 20px;
+      right: 26px;
+      transform: rotate(12deg);
+      animation-delay: 0s, 0s;
     }
 
     #fl-services-{{ section_id }} .fl-services__banner-media {
-      width: calc(100% + 28px);
-      margin-inline: -14px;
-      height: 324px;
-      border-radius: 28px;
-      box-shadow: 0 18px 36px rgba(5, 40, 70, 0.12);
+      width: 100%;
+      margin-inline: 0;
+      height: 318px;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__banner-img {
+      object-fit: contain;
+      object-position: bottom center;
     }
 
     /* Desktop stacked rows with dividers */
@@ -692,7 +783,11 @@
       border-bottom: 0;
     }
 
-    #fl-services-{{ section_id }} .fl-services__item-main {
+    #fl-services-{{ section_id }} .fl-services__hover-media {
+    display: none;
+  }
+
+  #fl-services-{{ section_id }} .fl-services__item-main {
       gap: 10px;
       flex: 1 1 auto;
     }
@@ -716,11 +811,55 @@
       height: 24px;
     }
 
+    #fl-services-{{ section_id }} .fl-services__icon-badge i {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__hover-media {
+      display: block;
+      width: 0;
+      height: 96px;
+      opacity: 0;
+      margin-inline-end: 0;
+      overflow: hidden;
+      border-radius: 18px;
+      flex-shrink: 0;
+      transform: translateX(22px) scale(0.94);
+      will-change: width, opacity, transform;
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-inline-end 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #fl-services-{{ section_id }} .fl-services__hover-media img {
+      width: 136px;
+      height: 96px;
+      object-fit: cover;
+      display: block;
+      border-radius: 18px;
+    }
+
+    #fl-services-{{ section_id }} .fl-services__item:hover .fl-services__hover-media,
+    #fl-services-{{ section_id }} .fl-services__item:focus-within .fl-services__hover-media {
+      width: 136px;
+      opacity: 1;
+      margin-inline-end: 18px;
+      transform: translateX(0) scale(1);
+    }
+
     #fl-services-{{ section_id }} .fl-services__item-title {
       font-size: clamp(24px, 2.2vw, 32px);
       font-weight: 800;
       line-height: 1.25;
       color: var(--fl-svc-item-title, var(--fl-svc-row-title));
+      transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #fl-services-{{ section_id }} .fl-services__item:hover .fl-services__item-title,
+    #fl-services-{{ section_id }} .fl-services__item:focus-within .fl-services__item-title {
+      color: var(--fl-svc-item-title-hover, var(--fl-svc-row-title-hover));
     }
 
     #fl-services-{{ section_id }} .fl-services__item-desc {
@@ -744,7 +883,13 @@
       font-size: 14px;
       font-weight: 700;
       box-shadow: 0 8px 20px rgba(254, 209, 2, 0.25);
-      transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #fl-services-{{ section_id }} .fl-services__item-btn-arrow {
+      display: none;
     }
 
     #fl-services-{{ section_id }} .fl-services__item-btn:hover {
@@ -782,7 +927,7 @@
     "ar": "الخدمات - فلافي"
   },
   "category": "services",
-  "preview": "",
+  "preview": "https://dev.gosharry.com/storage/tenants/409/media/1798541998_Screenshot2026-12-29125816.webp",
   "page_types": [
     "home",
     "services",
@@ -948,22 +1093,6 @@
       "visible_if": "{{ section.settings.show_banner_image == true }}"
     },
     {
-      "type": "text",
-      "id": "banner_alt_ar",
-      "label": "Banner Image Alt (Arabic)",
-      "label_ar": "النص البديل للصورة بالعربية",
-      "default": "خدمات رعاية الحيوانات الأليفة من فلافي",
-      "visible_if": "{{ section.settings.show_banner_image == true }}"
-    },
-    {
-      "type": "text",
-      "id": "banner_alt",
-      "label": "Banner Image Alt (English)",
-      "label_ar": "النص البديل للصورة بالإنجليزية",
-      "default": "Fluffy pet care services",
-      "visible_if": "{{ section.settings.show_banner_image == true }}"
-    },
-    {
       "type": "checkbox",
       "id": "show_tags",
       "label": "Show Floating Tags",
@@ -972,20 +1101,20 @@
       "visible_if": "{{ section.settings.show_banner == true }}"
     },
     {
-      "type": "color",
-      "id": "tag_bg_color",
-      "label": "Tag Background Color",
-      "label_ar": "لون خلفية الشارات",
-      "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "type": "checkbox",
+      "id": "animate_tags_desktop",
+      "label": "Animate Tags (Desktop)",
+      "label_ar": "تفعيل حركة الشارات (شاشة كبيرة)",
+      "default": true,
+      "visible_if": "{{ section.settings.show_tags == true }}"
     },
     {
-      "type": "color",
-      "id": "tag_text_color",
-      "label": "Tag Text Color",
-      "label_ar": "لون نص الشارات",
-      "default": "#052846",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "type": "checkbox",
+      "id": "animate_tags_mobile",
+      "label": "Animate Tags (Mobile)",
+      "label_ar": "تفعيل حركة الشارات (جوال)",
+      "default": true,
+      "visible_if": "{{ section.settings.show_tags == true }}"
     },
     {
       "type": "repeater",
@@ -994,10 +1123,10 @@
       "label_ar": "الشارات التعريفية (حتى 4)",
       "visible_if": "{{ section.settings.show_tags == true }}",
       "default": [
-        { "label_ar": "رعاية منزلية", "label": "Home Care" },
-        { "label_ar": "تنظيف وعناية", "label": "Grooming" },
-        { "label_ar": "فحص بيطري", "label": "Vet Visits" },
-        { "label_ar": "إقامة آمنة", "label": "Boarding" }
+        { "label_ar": "رعاية منزلية", "label": "Home Care", "bg_color": "#FFFFFF", "text_color": "#052846" },
+        { "label_ar": "تنظيف وعناية", "label": "Grooming", "bg_color": "#FFFFFF", "text_color": "#052846" },
+        { "label_ar": "فحص بيطري", "label": "Vet Visits", "bg_color": "#FFFFFF", "text_color": "#052846" },
+        { "label_ar": "إقامة آمنة", "label": "Boarding", "bg_color": "#FFFFFF", "text_color": "#052846" }
       ],
       "fields": [
         {
@@ -1013,6 +1142,22 @@
           "label": "Tag Text (English)",
           "label_ar": "نص الشارة بالإنجليزية",
           "default": "Home Care"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Tag Background Color",
+          "label_ar": "لون خلفية الشارة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Tag Text Color",
+          "label_ar": "لون نص الشارة",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
         }
       ]
     },
@@ -1054,14 +1199,16 @@
       "id": "button_text_ar",
       "label": "Default Button Text (Arabic)",
       "label_ar": "نص الزر الافتراضي بالعربية",
-      "default": "اكتشف المزيد"
+      "default": "اكتشف المزيد",
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "text",
       "id": "button_text",
       "label": "Default Button Text (English)",
       "label_ar": "نص الزر الافتراضي بالإنجليزية",
-      "default": "Learn More"
+      "default": "Learn More",
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1069,7 +1216,7 @@
       "label": "Button Background Color",
       "label_ar": "لون خلفية الزر",
       "default": "#FED102",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1077,7 +1224,7 @@
       "label": "Button Text Color",
       "label_ar": "لون نص الزر",
       "default": "#090A0C",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1085,7 +1232,7 @@
       "label": "Button Hover Background Color",
       "label_ar": "لون خلفية الزر عند التمرير",
       "default": "#052846",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1093,7 +1240,7 @@
       "label": "Button Hover Text Color",
       "label_ar": "لون نص الزر عند التمرير",
       "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1101,7 +1248,15 @@
       "label": "Service Title Color",
       "label_ar": "لون عنوان الخدمة",
       "default": "#052846",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
+    },
+    {
+      "type": "color",
+      "id": "item_title_hover_color",
+      "label": "Service Title Hover Color",
+      "label_ar": "لون عنوان الخدمة عند التمرير",
+      "default": "#2286D2",
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1109,7 +1264,7 @@
       "label": "Service Description Color",
       "label_ar": "لون وصف الخدمة",
       "default": "#575B62",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1117,7 +1272,7 @@
       "label": "Service Icon Color",
       "label_ar": "لون أيقونة الخدمة",
       "default": "#996801",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "visible_if": "{{ section.settings.data_source == 'service_picker' }}"
     },
     {
       "type": "color",
@@ -1135,74 +1290,85 @@
       "visible_if": "{{ section.settings.data_source == 'manual' }}",
       "default": [
         {
-          "icon": "home",
+          "icon_class": "fa-solid fa-house",
           "title_ar": "الرعاية المنزلية",
           "title": "Home Pet Care",
           "description_ar": "زيارات يومية متخصصة لرعاية أليفك وإطعامه والاطمئنان عليه في راحة منزله.",
           "description": "Daily specialist visits for feeding, playtime, and care in the comfort of home.",
           "button_text_ar": "اكتشف المزيد",
           "button_text": "Learn More",
+          "btn_bg_color": "#FED102",
+          "btn_text_color": "#090A0C",
+          "btn_hover_bg_color": "#052846",
+          "btn_hover_text_color": "#FFFFFF",
           "url": "/services",
           "icon_color": "#996801",
           "title_color": "#052846",
+          "title_hover_color": "#2286D2",
           "desc_color": "#575B62"
         },
         {
-          "icon": "vet",
+          "icon_class": "fa-solid fa-stethoscope",
           "title_ar": "الفحص البيطري",
           "title": "Vet Checkups",
           "description_ar": "فحوصات دورية وتطعيمات واستشارات طبية مع نخبة من الأطباء البيطريين المعتمدين.",
           "description": "Routine exams, vaccinations, and consultations with certified veterinarians.",
           "button_text_ar": "اكتشف المزيد",
           "button_text": "Learn More",
+          "btn_bg_color": "#FED102",
+          "btn_text_color": "#090A0C",
+          "btn_hover_bg_color": "#052846",
+          "btn_hover_text_color": "#FFFFFF",
           "url": "/services",
           "icon_color": "#996801",
           "title_color": "#052846",
+          "title_hover_color": "#2286D2",
           "desc_color": "#575B62"
         },
         {
-          "icon": "grooming",
+          "icon_class": "fa-solid fa-bath",
           "title_ar": "التنظيف والعناية",
           "title": "Grooming & Spa",
           "description_ar": "جلسات استحمام وتصفيف لطيفة بمنتجات آمنة تحافظ على صحة ولمعان فراء أليفك.",
           "description": "Gentle baths and styling using safe products to keep your pet's coat shiny.",
           "button_text_ar": "اكتشف المزيد",
           "button_text": "Learn More",
+          "btn_bg_color": "#FED102",
+          "btn_text_color": "#090A0C",
+          "btn_hover_bg_color": "#052846",
+          "btn_hover_text_color": "#FFFFFF",
           "url": "/services",
           "icon_color": "#996801",
           "title_color": "#052846",
+          "title_hover_color": "#2286D2",
           "desc_color": "#575B62"
         },
         {
-          "icon": "boarding",
+          "icon_class": "fa-solid fa-paw",
           "title_ar": "الإقامة والفندقة",
           "title": "Pet Boarding",
           "description_ar": "بيئة دافئة وآمنة ومراقبة على مدار الساعة أثناء سفرك أو انشغالك اليومي.",
           "description": "A safe, cozy, and monitored stay while you travel or have a busy day.",
           "button_text_ar": "اكتشف المزيد",
           "button_text": "Learn More",
+          "btn_bg_color": "#FED102",
+          "btn_text_color": "#090A0C",
+          "btn_hover_bg_color": "#052846",
+          "btn_hover_text_color": "#FFFFFF",
           "url": "/services",
           "icon_color": "#996801",
           "title_color": "#052846",
+          "title_hover_color": "#2286D2",
           "desc_color": "#575B62"
         }
       ],
       "fields": [
         {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "label_ar": "الأيقونة",
-          "default": "home",
-          "options": [
-            { "value": "home", "label": "Home Care", "label_ar": "رعاية منزلية" },
-            { "value": "vet", "label": "Veterinary", "label_ar": "فحص بيطري" },
-            { "value": "grooming", "label": "Grooming", "label_ar": "تنظيف وعناية" },
-            { "value": "boarding", "label": "Boarding", "label_ar": "إقامة وفندقة" },
-            { "value": "training", "label": "Training", "label_ar": "تدريب" },
-            { "value": "paw", "label": "Paw", "label_ar": "بصمة قدم" },
-            { "value": "heart", "label": "Heart", "label_ar": "قلب" }
-          ]
+          "type": "text",
+          "id": "icon_class",
+          "label": "Icon Class (Font Awesome)",
+          "label_ar": "كلاس الأيقونة (Font Awesome)",
+          "default": "fa-solid fa-paw"
         },
         {
           "type": "color",
@@ -1214,9 +1380,9 @@
         },
         {
           "type": "image",
-          "id": "icon_image",
-          "label": "Custom Icon Image",
-          "label_ar": "صورة أيقونة مخصصة"
+          "id": "image",
+          "label": "Service Image (Hover)",
+          "label_ar": "صورة الخدمة (تظهر عند التمرير)"
         },
         {
           "type": "text",
@@ -1238,6 +1404,14 @@
           "label": "Title Color",
           "label_ar": "لون العنوان",
           "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "title_hover_color",
+          "label": "Title Hover Color",
+          "label_ar": "لون العنوان عند التمرير",
+          "default": "#2286D2",
           "visible_if": "{{ section.settings.use_custom_colors == true }}"
         },
         {
@@ -1275,6 +1449,38 @@
           "label": "Button Text (English)",
           "label_ar": "نص الزر بالإنجليزية",
           "default": "Learn More"
+        },
+        {
+          "type": "color",
+          "id": "btn_bg_color",
+          "label": "Button Background Color",
+          "label_ar": "لون خلفية الزر",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "btn_text_color",
+          "label": "Button Text Color",
+          "label_ar": "لون نص الزر",
+          "default": "#090A0C",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "btn_hover_bg_color",
+          "label": "Button Hover Background Color",
+          "label_ar": "لون خلفية الزر عند التمرير",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "btn_hover_text_color",
+          "label": "Button Hover Text Color",
+          "label_ar": "لون نص الزر عند التمرير",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
         },
         {
           "type": "url",
@@ -1365,16 +1571,14 @@
     "title_color": "#FED102",
     "title_color_mobile": "#F9F9FA",
     "show_banner_image": true,
-    "banner_alt_ar": "خدمات رعاية الحيوانات الأليفة من فلافي",
-    "banner_alt": "Fluffy pet care services",
     "show_tags": true,
-    "tag_bg_color": "#FFFFFF",
-    "tag_text_color": "#052846",
+    "animate_tags_desktop": true,
+    "animate_tags_mobile": true,
     "banner_tags": [
-      { "label_ar": "رعاية منزلية", "label": "Home Care" },
-      { "label_ar": "تنظيف وعناية", "label": "Grooming" },
-      { "label_ar": "فحص بيطري", "label": "Vet Visits" },
-      { "label_ar": "إقامة آمنة", "label": "Boarding" }
+      { "label_ar": "رعاية منزلية", "label": "Home Care", "bg_color": "#FFFFFF", "text_color": "#052846" },
+      { "label_ar": "تنظيف وعناية", "label": "Grooming", "bg_color": "#FFFFFF", "text_color": "#052846" },
+      { "label_ar": "فحص بيطري", "label": "Vet Visits", "bg_color": "#FFFFFF", "text_color": "#052846" },
+      { "label_ar": "إقامة آمنة", "label": "Boarding", "bg_color": "#FFFFFF", "text_color": "#052846" }
     ],
     "data_source": "manual",
     "service_ids": [],
@@ -1385,60 +1589,81 @@
     "btn_hover_bg_color": "#052846",
     "btn_hover_text_color": "#FFFFFF",
     "item_title_color": "#052846",
+    "item_title_hover_color": "#2286D2",
     "item_desc_color": "#575B62",
     "item_icon_color": "#996801",
     "divider_color": "#C6E2FC",
     "services": [
       {
-        "icon": "home",
+        "icon_class": "fa-solid fa-house",
         "title_ar": "الرعاية المنزلية",
         "title": "Home Pet Care",
         "description_ar": "زيارات يومية متخصصة لرعاية أليفك وإطعامه والاطمئنان عليه في راحة منزله.",
         "description": "Daily specialist visits for feeding, playtime, and care in the comfort of home.",
         "button_text_ar": "اكتشف المزيد",
         "button_text": "Learn More",
+        "btn_bg_color": "#FED102",
+        "btn_text_color": "#090A0C",
+        "btn_hover_bg_color": "#052846",
+        "btn_hover_text_color": "#FFFFFF",
         "url": "/services",
         "icon_color": "#996801",
         "title_color": "#052846",
+        "title_hover_color": "#2286D2",
         "desc_color": "#575B62"
       },
       {
-        "icon": "vet",
+        "icon_class": "fa-solid fa-stethoscope",
         "title_ar": "الفحص البيطري",
         "title": "Vet Checkups",
         "description_ar": "فحوصات دورية وتطعيمات واستشارات طبية مع نخبة من الأطباء البيطريين المعتمدين.",
         "description": "Routine exams, vaccinations, and consultations with certified veterinarians.",
         "button_text_ar": "اكتشف المزيد",
         "button_text": "Learn More",
+        "btn_bg_color": "#FED102",
+        "btn_text_color": "#090A0C",
+        "btn_hover_bg_color": "#052846",
+        "btn_hover_text_color": "#FFFFFF",
         "url": "/services",
         "icon_color": "#996801",
         "title_color": "#052846",
+        "title_hover_color": "#2286D2",
         "desc_color": "#575B62"
       },
       {
-        "icon": "grooming",
+        "icon_class": "fa-solid fa-bath",
         "title_ar": "التنظيف والعناية",
         "title": "Grooming & Spa",
         "description_ar": "جلسات استحمام وتصفيف لطيفة بمنتجات آمنة تحافظ على صحة ولمعان فراء أليفك.",
         "description": "Gentle baths and styling using safe products to keep your pet's coat shiny.",
         "button_text_ar": "اكتشف المزيد",
         "button_text": "Learn More",
+        "btn_bg_color": "#FED102",
+        "btn_text_color": "#090A0C",
+        "btn_hover_bg_color": "#052846",
+        "btn_hover_text_color": "#FFFFFF",
         "url": "/services",
         "icon_color": "#996801",
         "title_color": "#052846",
+        "title_hover_color": "#2286D2",
         "desc_color": "#575B62"
       },
       {
-        "icon": "boarding",
+        "icon_class": "fa-solid fa-paw",
         "title_ar": "الإقامة والفندقة",
         "title": "Pet Boarding",
         "description_ar": "بيئة دافئة وآمنة ومراقبة على مدار الساعة أثناء سفرك أو انشغالك اليومي.",
         "description": "A safe, cozy, and monitored stay while you travel or have a busy day.",
         "button_text_ar": "اكتشف المزيد",
         "button_text": "Learn More",
+        "btn_bg_color": "#FED102",
+        "btn_text_color": "#090A0C",
+        "btn_hover_bg_color": "#052846",
+        "btn_hover_text_color": "#FFFFFF",
         "url": "/services",
         "icon_color": "#996801",
         "title_color": "#052846",
+        "title_hover_color": "#2286D2",
         "desc_color": "#575B62"
       }
     ],

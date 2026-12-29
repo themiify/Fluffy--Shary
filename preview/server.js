@@ -883,7 +883,7 @@ async function buildPreviewContext(pageType, locale, slug) {
 
 app.get('/customizer', (req, res) => {
     const page = req.query.page || 'home';
-    const locale = req.query.locale || process.env.PREVIEW_API_LOCALE || 'en';
+    const locale = req.query.locale || process.env.PREVIEW_API_LOCALE || 'ar';
     const slug = req.query.slug || '';
     const previewUrl = `/?page=${encodeURIComponent(page)}&locale=${encodeURIComponent(locale)}${slug ? '&slug=' + encodeURIComponent(slug) : ''}`;
     ejs.renderFile(
@@ -1224,7 +1224,7 @@ app.get('/__preview/api/section-values/:surface/:uuid', (req, res) => {
             const prefix = req.params.surface + '-';
             const slug = req.params.uuid.startsWith(prefix) ? req.params.uuid.slice(prefix.length) : req.params.uuid;
             const localValues = readState().surfaces?.[req.params.surface]?.section_settings?.[req.params.uuid] || {};
-            fetchDeveloperPreviewData('surface', { page: req.params.surface, locale: req.query.locale || process.env.PREVIEW_API_LOCALE || 'en' })
+            fetchDeveloperPreviewData('surface', { page: req.params.surface, locale: req.query.locale || process.env.PREVIEW_API_LOCALE || 'ar' })
                 .then(surface => {
                     const tenantSection = (surface.sections || []).find(item => item.slug === slug);
                     const schemaDoc = getSectionSchemaDocument(slug);

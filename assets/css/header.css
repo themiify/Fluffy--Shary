@@ -1357,7 +1357,7 @@
   flex-shrink: 0;
 }
 
-/* Modal Overlay & Backdrop */
+/* Modal Overlay & Backdrop (Fluffy Theme Identity) */
 .ta-locale-modal {
   position: fixed;
   inset: 0;
@@ -1370,14 +1370,15 @@
   padding: 16px;
   overflow-y: auto;
   box-sizing: border-box;
+  font-family: var(--font-body, 'Marhey', sans-serif);
 }
 
 .ta-locale-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--text-color, #171717) 52%, transparent);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: color-mix(in srgb, var(--color-secondary, #052846) 46%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1;
@@ -1387,18 +1388,16 @@
   opacity: 1;
 }
 
-/* Modal Dialog (Qimmah Theme Identity) */
+/* Modal Dialog (Fluffy Theme Identity) */
 .ta-locale-dialog {
   position: relative;
   width: 100%;
   max-width: 420px;
-  background-color: var(--color-background, #F8F6F0);
-  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-  background-size: 16px 16px;
-  color: var(--text-color, #171717);
-  border: 1.5px solid var(--text-color, #171717);
-  border-radius: 24px;
-  box-shadow: 4px 4px 0 var(--text-color, #171717);
+  background-color: #FFFFFF;
+  color: var(--color-secondary, #052846);
+  border: 1px solid #D6E9FC;
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(5, 40, 70, 0.18), 0 4px 16px rgba(5, 40, 70, 0.06);
   transform: translateY(16px) scale(0.97);
   opacity: 0;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
@@ -1407,10 +1406,6 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-}
-
-[dir="rtl"] .ta-locale-dialog {
-  box-shadow: -4px 4px 0 var(--text-color, #171717);
 }
 
 .ta-locale-modal.active .ta-locale-dialog {
@@ -1423,9 +1418,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 22px 16px;
-  border-bottom: 1.5px solid var(--text-color, #171717);
-  background: var(--color-background-card, #ffffff);
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid #E1F0FD;
+  background: linear-gradient(180deg, #F1F8FE 0%, #FFFFFF 100%);
   position: relative;
   gap: 12px;
 }
@@ -1433,17 +1428,17 @@
 .ta-locale-header-lead {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ta-locale-header-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  background: var(--color-discrimination, #F7D84B);
-  color: var(--text-color, #171717);
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 2px 0 var(--text-color, #171717);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-primary, #FED102);
+  color: var(--color-secondary, #052846);
+  border: 0;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary, #FED102) 38%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1451,34 +1446,34 @@
 }
 
 .ta-locale-title {
-  font-family: var(--font-heading, var(--font-body));
+  font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
   font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-color, #171717);
-  margin: 0 0 2px;
-  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-secondary, #052846);
+  margin: 0 0 3px;
+  line-height: 1.3;
 }
 
 .ta-locale-subtitle {
   font-size: 0.82rem;
-  color: color-mix(in srgb, var(--text-color, #171717) 72%, transparent);
+  color: #5A7184;
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .ta-locale-close-btn {
-  background: var(--color-background-subtle, #F8F6F0);
-  border: 1.5px solid var(--text-color, #171717);
-  box-shadow: 0 2px 0 var(--text-color, #171717);
-  color: var(--text-color, #171717);
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  background: #E1F0FD;
+  border: 0;
+  box-shadow: none;
+  color: var(--color-secondary, #052846);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: 0.92rem;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
@@ -1486,62 +1481,54 @@
 }
 
 .ta-locale-close-btn:hover {
-  background: var(--color-primary, #FF6B55);
-  color: #ffffff;
-  transform: translateY(-1px);
+  background: var(--color-primary, #FED102);
+  color: var(--color-secondary, #052846);
+  transform: scale(1.06);
 }
 
-/* List & Cards (Qimmah Pill Cards) */
+/* List & Cards (Fluffy Rounded Soft Cards) */
 .ta-locale-list {
-  padding: 20px 22px 24px;
+  padding: 20px 24px 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  background: #FFFFFF;
 }
 
 .ta-locale-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
-  border-radius: 16px;
-  border: 1.5px solid var(--text-color, #171717);
-  background: var(--color-background-card, #ffffff);
-  box-shadow: 0 3px 0 var(--text-color, #171717);
+  padding: 15px 18px;
+  border-radius: 18px;
+  border: 1.5px solid #E1F0FD;
+  background: #F8FBFF;
+  box-shadow: none;
   text-decoration: none;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
   box-sizing: border-box;
-}
-
-[dir="rtl"] .ta-locale-item {
-  box-shadow: 0 3px 0 var(--text-color, #171717);
 }
 
 .ta-locale-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--text-color, #171717);
-  background: var(--color-background-subtle, #F8F6F0);
-}
-
-[dir="rtl"] .ta-locale-item:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--text-color, #171717);
+  border-color: var(--color-primary, #FED102);
+  background: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(5, 40, 70, 0.08);
 }
 
 .ta-locale-item.is-selected {
-  border: 1.5px solid var(--text-color, #171717);
-  background: var(--color-primary, #FF6B55);
-  box-shadow: 0 3px 0 var(--text-color, #171717);
-}
-
-[dir="rtl"] .ta-locale-item.is-selected {
-  box-shadow: 0 3px 0 var(--text-color, #171717);
+  border: 1.5px solid var(--color-secondary, #052846);
+  background: var(--color-secondary, #052846);
+  box-shadow: 0 10px 24px rgba(5, 40, 70, 0.18);
 }
 
 .ta-locale-item.is-selected:hover {
-  background: color-mix(in srgb, var(--color-primary, #FF6B55) 90%, #000000);
+  border-color: var(--color-secondary, #052846);
+  background: color-mix(in srgb, var(--color-secondary, #052846) 92%, #0E4674);
+  box-shadow: 0 12px 26px rgba(5, 40, 70, 0.22);
 }
 
 .ta-locale-item-start {
@@ -1554,7 +1541,7 @@
   display: flex;
   flex-direction: column;
   text-align: start;
-  gap: 2px;
+  gap: 3px;
 }
 
 [dir="rtl"] .ta-locale-names {
@@ -1562,26 +1549,26 @@
 }
 
 .ta-locale-name-native {
-  font-family: var(--font-heading, var(--font-body));
+  font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
   font-size: 1rem;
-  font-weight: 800;
-  color: var(--text-color, #171717);
+  font-weight: 700;
+  color: var(--color-secondary, #052846);
   line-height: 1.25;
 }
 
 .ta-locale-item.is-selected .ta-locale-name-native {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .ta-locale-name-sub {
   font-size: 0.78rem;
-  color: color-mix(in srgb, var(--text-color, #171717) 72%, transparent);
-  font-weight: 600;
-  line-height: 1.2;
+  color: #5A7184;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .ta-locale-item.is-selected .ta-locale-name-sub {
-  color: rgba(255, 255, 255, 0.88);
+  color: #C6E2FC;
 }
 
 /* Radio / Checkmark Icon */
@@ -1589,32 +1576,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .ta-locale-check-icon {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--color-discrimination, #F7D84B);
-  color: var(--text-color, #171717);
-  border: 1.5px solid var(--text-color, #171717);
+  background: var(--color-primary, #FED102);
+  color: var(--color-secondary, #052846);
+  border: 0;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary, #FED102) 35%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ta-locale-radio-empty {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1.5px solid var(--text-color, #171717);
-  background: transparent;
+  border: 2px solid #C6E2FC;
+  background: #FFFFFF;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .ta-locale-item:hover .ta-locale-radio-empty {
-  border-color: var(--color-primary, #FF6B55);
-  background: color-mix(in srgb, var(--color-primary, #FF6B55) 12%, transparent);
+  border-color: var(--color-primary, #FED102);
+  background: color-mix(in srgb, var(--color-primary, #FED102) 18%, #FFFFFF);
 }
 
 /* ==========================================================================
