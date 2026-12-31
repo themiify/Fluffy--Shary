@@ -1,0 +1,1300 @@
+{% comment %}
+  Fluffy Theme — Pet Photo Gallery Section (FL-pet-gallery)
+  Matches Sitter Profile (ملف الجليسه): معرض صور مع الحيوانات
+  5-Photo Asymmetric Bento Grid, Bilingual (AR/EN), RTL/LTR Mirrored, Optional Lightbox, keepsuit/liquid Compliant.
+{% endcomment %}
+
+{% assign section_id = section.id | default: 'fl-pet-gallery' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_warm = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 440%22%3E%3Crect width=%22360%22 height=%22440%22 fill=%22%23FFF3BF%22/%3E%3Cg fill=%22%23EAD073%22%3E%3Cellipse cx=%22145%22 cy=%22200%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(-18 145 200)%22/%3E%3Cellipse cx=%22168%22 cy=%22178%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(-6 168 178)%22/%3E%3Cellipse cx=%22192%22 cy=%22178%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(6 192 178)%22/%3E%3Cellipse cx=%22215%22 cy=%22200%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(18 215 200)%22/%3E%3Cpath d=%22M180 208c-20 0-34 16-34 31 0 12 9 20 21 20 6 0 9-3 13-3s7 3 13 3c12 0 21-8 21-20 0-15-14-31-34-31z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_blue = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 260%22%3E%3Crect width=%22400%22 height=%22260%22 fill=%22%23DCEEFF%22/%3E%3Cg fill=%22%23A8CCF0%22%3E%3Cellipse cx=%22165%22 cy=%22112%22 rx=%2211%22 ry=%2215%22 transform=%22rotate(-18 165 112)%22/%3E%3Cellipse cx=%22188%22 cy=%2292%22 rx=%2211%22 ry=%2216%22 transform=%22rotate(-6 188 92)%22/%3E%3Cellipse cx=%22212%22 cy=%2292%22 rx=%2211%22 ry=%2216%22 transform=%22rotate(6 212 92)%22/%3E%3Cellipse cx=%22235%22 cy=%22112%22 rx=%2211%22 ry=%2215%22 transform=%22rotate(18 235 112)%22/%3E%3Cpath d=%22M200 119c-18 0-31 15-31 28 0 11 8 18 19 18 5 0 8-3 12-3s7 3 12 3c11 0 19-7 19-18 0-13-13-28-31-28z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_warm = fl_fallback_candidate %}
+  {% assign fl_fallback_blue = fl_fallback_candidate %}
+{% endif %}
+
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_header = true %}
+{% if section.settings.show_header == false %}
+  {% assign show_header = false %}
+{% endif %}
+
+{% assign show_icon = true %}
+{% if section.settings.show_icon == false %}
+  {% assign show_icon = false %}
+{% endif %}
+
+{% assign enable_lightbox = true %}
+{% if section.settings.enable_lightbox == false %}
+  {% assign enable_lightbox = false %}
+{% endif %}
+
+{% assign mobile_layout = section.settings.mobile_layout | default: 'grid' %}
+{% assign mobile_slides_per_view = section.settings.mobile_slides_per_view | default: '1.25' %}
+{% assign mobile_show_arrows = true %}
+{% if section.settings.mobile_show_arrows == false %}
+  {% assign mobile_show_arrows = false %}
+{% endif %}
+{% assign mobile_show_dots = true %}
+{% if section.settings.mobile_show_dots == false %}
+  {% assign mobile_show_dots = false %}
+{% endif %}
+{% assign mobile_loop = false %}
+{% if section.settings.mobile_loop == true %}
+  {% assign mobile_loop = true %}
+{% endif %}
+{% assign mobile_autoplay = false %}
+{% if section.settings.mobile_autoplay == true %}
+  {% assign mobile_autoplay = true %}
+{% endif %}
+{% assign mobile_autoplay_speed = section.settings.mobile_autoplay_speed | default: 4000 %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Pet Photo Gallery' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'معرض صور مع الحيوانات' %}
+{% endif %}
+
+{% assign bg_img_url = '' %}
+{% if section.settings.section_bg_image != blank %}
+  {% if section.settings.section_bg_image.url != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.url %}
+  {% elsif section.settings.section_bg_image.src != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.src %}
+  {% else %}
+    {% assign bg_img_url = section.settings.section_bg_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign photos_list = section.settings.photos %}
+{% assign raw_photo_count = photos_list.size | default: 0 %}
+{% assign photo_count = raw_photo_count %}
+{% if photo_count > 5 %}
+  {% assign photo_count = 5 %}
+{% endif %}
+
+{% assign close_label = 'Close' %}
+{% assign prev_label = 'Previous' %}
+{% assign next_label = 'Next' %}
+{% if shop.locale == 'ar' %}
+  {% assign close_label = 'إغلاق' %}
+  {% assign prev_label = 'السابق' %}
+  {% assign next_label = 'التالي' %}
+{% endif %}
+
+<section
+  id="fl-pg-{{ section_id }}"
+  class="fl-pg-section"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-lightbox="{% if enable_lightbox %}true{% else %}false{% endif %}"
+  data-mobile-layout="{{ mobile_layout }}"
+  data-mobile-loop="{% if mobile_loop %}true{% else %}false{% endif %}"
+  data-mobile-autoplay="{% if mobile_autoplay %}true{% else %}false{% endif %}"
+  data-mobile-autoplay-speed="{{ mobile_autoplay_speed }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  style="
+    {% if bg_type == 'color' %}
+      background-color: {{ section.settings.section_bg | default: 'var(--color-background, #F8F6F0)' }};
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-pg-title: {{ section.settings.title_color | default: '#052846' }};
+      --fl-pg-icon: {{ section.settings.icon_color | default: '#FED102' }};
+    {% else %}
+      --fl-pg-title: var(--color-secondary, #052846);
+      --fl-pg-icon: var(--color-primary, #FED102);
+    {% endif %}
+    --fl-pg-radius-d: {{ section.settings.card_radius_desktop | default: 28 }}px;
+    --fl-pg-radius-m: {{ section.settings.card_radius_mobile | default: 16 }}px;
+    --fl-pg-gap-d: {{ section.settings.grid_gap_desktop | default: 16 }}px;
+    --fl-pg-gap-m: {{ section.settings.grid_gap_mobile | default: 10 }}px;
+    --fl-pg-height-d: {{ section.settings.gallery_height_desktop | default: 440 }}px;
+    --fl-pg-m-cols: {{ mobile_slides_per_view }};
+    --fl-pg-pt-d: {{ section.settings.padding_top_desktop | default: 48 }}px;
+    --fl-pg-pb-d: {{ section.settings.padding_bottom_desktop | default: 48 }}px;
+    --fl-pg-pt-m: {{ section.settings.padding_top_mobile | default: 28 }}px;
+    --fl-pg-pb-m: {{ section.settings.padding_bottom_mobile | default: 28 }}px;
+    --fl-pg-mb-d: {{ section.settings.section_margin_bottom | default: 0 }}px;
+    --fl-pg-mb-m: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-pg-media-bg" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-pg-media-bg" aria-hidden="true">
+      <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-pg-inner {% if sec_width == 'full_width' %}fl-pg-full{% else %}fl-pg-container{% endif %}">
+    {% if show_header and heading_text != blank %}
+      <header class="fl-pg-header">
+        {% if show_icon %}
+          <span class="fl-pg-title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <ellipse cx="4.8" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.8 10.5)"/>
+              <ellipse cx="9.2" cy="6.1" rx="2.1" ry="2.9" transform="rotate(-6 9.2 6.1)"/>
+              <ellipse cx="14.8" cy="6.1" rx="2.1" ry="2.9" transform="rotate(6 14.8 6.1)"/>
+              <ellipse cx="19.2" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.2 10.5)"/>
+              <path d="M12 11.4c-3.6 0-6.1 3-6.1 5.6 0 2.1 1.7 3.5 3.7 3.5 1 0 1.6-.6 2.4-.6s1.4.6 2.4.6c2 0 3.7-1.4 3.7-3.5 0-2.6-2.5-5.6-6.1-5.6z"/>
+            </svg>
+          </span>
+        {% endif %}
+        <h2 class="fl-pg-heading">{{ heading_text }}</h2>
+      </header>
+    {% endif %}
+
+    {% if photo_count > 0 %}
+      <div class="fl-pg-bento-shell">
+        {% if mobile_layout == 'slider' and mobile_show_arrows %}
+          <button type="button" class="fl-pg-mob-arrow fl-pg-mob-prev" aria-label="{{ prev_label }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        <div class="fl-pg-bento" data-count="{{ photo_count }}" role="list">
+          {% for item in photos_list limit: 5 %}
+            {% assign item_fallback = fl_fallback_blue %}
+            {% if forloop.index <= 2 %}
+              {% assign item_fallback = fl_fallback_warm %}
+            {% endif %}
+            {% assign item_url = item_fallback %}
+            {% if item.image != blank %}
+              {% if item.image.url != blank %}
+                {% assign item_url = item.image.url %}
+              {% elsif item.image.src != blank %}
+                {% assign item_url = item.image.src %}
+              {% else %}
+                {% assign item_url = item.image | image_url %}
+              {% endif %}
+            {% endif %}
+            <div class="fl-pg-item fl-pg-item--p{{ forloop.index }}" role="listitem" data-index="{{ forloop.index0 }}">
+              <img src="{{ item_url }}" alt="{{ heading_text | escape }}" loading="lazy" onerror="this.onerror=null;this.src='{{ item_fallback }}';">
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if mobile_layout == 'slider' and mobile_show_arrows %}
+          <button type="button" class="fl-pg-mob-arrow fl-pg-mob-next" aria-label="{{ next_label }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if mobile_layout == 'slider' and mobile_show_dots %}
+          <div class="fl-pg-mob-dots" aria-label="Slide pagination"></div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if enable_lightbox %}
+    <div class="fl-pg-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+      <button type="button" class="fl-pg-lb-close" aria-label="{{ close_label }}">&times;</button>
+      <button type="button" class="fl-pg-lb-nav fl-pg-lb-prev" aria-label="{{ prev_label }}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <img class="fl-pg-lb-img" src="" alt="">
+      <button type="button" class="fl-pg-lb-nav fl-pg-lb-next" aria-label="{{ next_label }}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  #fl-pg-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    padding-top: var(--fl-pg-pt-d, 48px);
+    padding-bottom: var(--fl-pg-pb-d, 48px);
+    margin-bottom: var(--fl-pg-mb-d, 0px);
+    box-sizing: border-box;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    overflow: hidden;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-media-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-media-bg img,
+  #fl-pg-{{ section_id }} .fl-pg-media-bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    box-sizing: border-box;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-container {
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-full {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 4vw, 64px);
+  }
+
+  /* Header (Inline Paw Icon + Heading) */
+  #fl-pg-{{ section_id }} .fl-pg-header {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-title-icon {
+    color: var(--fl-pg-icon, #FED102);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-title-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-heading {
+    margin: 0;
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--fl-pg-title, #052846);
+  }
+
+  /* Adaptive Bento Grid (1 to 5 photos)
+     RTL mirrors column flow automatically */
+  #fl-pg-{{ section_id }} .fl-pg-bento {
+    width: 100%;
+    height: var(--fl-pg-height-d, 440px);
+    display: grid;
+    grid-template-columns: 1.15fr 1.6fr 0.925fr 0.925fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "p1 p2 p3 p3"
+      "p1 p2 p4 p5";
+    gap: var(--fl-pg-gap-d, 16px);
+    box-sizing: border-box;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-bento[data-count="1"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "p1";
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-bento[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "p1 p2";
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-bento[data-count="3"] {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "p1 p2"
+      "p1 p3";
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-bento[data-count="4"] {
+    grid-template-columns: 1.15fr 1.45fr 1.4fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "p1 p2 p3"
+      "p1 p2 p4";
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--fl-pg-radius-d, 28px);
+    background-color: #DCEEFF;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #fl-pg-{{ section_id }}[data-lightbox="true"] .fl-pg-item {
+    cursor: pointer;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item--p1 {
+    grid-area: p1;
+    background-color: #FFF3BF;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item--p2 {
+    grid-area: p2;
+    background-color: #FFF3BF;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item--p3 {
+    grid-area: p3;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item--p4 {
+    grid-area: p4;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item--p5 {
+    grid-area: p5;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Shell wrapper (mobile slider controls hidden on desktop) */
+  #fl-pg-{{ section_id }} .fl-pg-bento-shell {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-mob-arrow,
+  #fl-pg-{{ section_id }} .fl-pg-mob-dots {
+    display: none;
+  }
+
+  /* Lightbox */
+  #fl-pg-{{ section_id }} .fl-pg-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(5, 40, 70, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lightbox.is-open {
+    display: flex;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lb-img {
+    max-width: min(90vw, 1000px);
+    max-height: 85vh;
+    border-radius: 20px;
+    object-fit: contain;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lb-close {
+    position: absolute;
+    top: 20px;
+    inset-inline-end: 24px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lb-prev {
+    inset-inline-start: 20px;
+  }
+
+  #fl-pg-{{ section_id }} .fl-pg-lb-next {
+    inset-inline-end: 20px;
+  }
+
+  #fl-pg-{{ section_id }}[dir="rtl"] .fl-pg-lb-nav svg {
+    transform: scaleX(-1);
+  }
+
+  /* Tablet (768px - 1024px) */
+  @media (max-width: 1024px) {
+    #fl-pg-{{ section_id }} .fl-pg-bento {
+      height: auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 260px 260px 200px;
+      grid-template-areas:
+        "p1 p2"
+        "p3 p3"
+        "p4 p5";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="1"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 340px;
+      grid-template-areas: "p1";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 300px;
+      grid-template-areas: "p1 p2";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="3"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 280px 220px;
+      grid-template-areas:
+        "p1 p1"
+        "p2 p3";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 240px 240px;
+      grid-template-areas:
+        "p1 p2"
+        "p3 p4";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-item {
+      border-radius: 20px;
+    }
+  }
+
+  /* Mobile (<= 767px) */
+  @media (max-width: 767px) {
+    #fl-pg-{{ section_id }} {
+      padding-top: var(--fl-pg-pt-m, 28px);
+      padding-bottom: var(--fl-pg-pb-m, 28px);
+      margin-bottom: var(--fl-pg-mb-m, 0px);
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-inner {
+      gap: 20px;
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-title-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-heading {
+      font-size: 20px;
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento {
+      height: auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 210px 160px 140px;
+      grid-template-areas:
+        "p2 p1"
+        "p3 p3"
+        "p4 p5";
+      gap: var(--fl-pg-gap-m, 10px);
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="1"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 260px;
+      grid-template-areas: "p1";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 210px;
+      grid-template-areas: "p1 p2";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="3"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 210px 150px;
+      grid-template-areas:
+        "p1 p1"
+        "p2 p3";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-bento[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 170px 170px;
+      grid-template-areas:
+        "p1 p2"
+        "p3 p4";
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-item {
+      border-radius: var(--fl-pg-radius-m, 16px);
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-lb-nav {
+      width: 38px;
+      height: 38px;
+    }
+
+    /* Mobile Slider Mode */
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-bento {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      gap: var(--fl-pg-gap-m, 10px);
+      height: auto;
+      grid-template-columns: none;
+      grid-template-rows: none;
+      grid-template-areas: none;
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-bento::-webkit-scrollbar {
+      display: none;
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-item {
+      flex: 0 0 calc((100% - (var(--fl-pg-m-cols, 1.25) - 1) * var(--fl-pg-gap-m, 10px)) / var(--fl-pg-m-cols, 1.25));
+      height: 230px;
+      scroll-snap-align: start;
+      grid-area: auto;
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-mob-arrow {
+      position: absolute;
+      top: 115px;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid color-mix(in srgb, var(--color-secondary, #052846) 12%, transparent);
+      background: #FFFFFF;
+      color: var(--color-secondary, #052846);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 40, 70, 0.14);
+      padding: 0;
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-mob-prev {
+      inset-inline-start: 6px;
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-mob-next {
+      inset-inline-end: 6px;
+    }
+
+    #fl-pg-{{ section_id }}[dir="rtl"] .fl-pg-mob-arrow svg {
+      transform: scaleX(-1);
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-mob-arrow.is-disabled,
+    #fl-pg-{{ section_id }} .fl-pg-mob-arrow:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+      transform: translateY(-50%);
+    }
+
+    #fl-pg-{{ section_id }}[data-mobile-layout="slider"] .fl-pg-mob-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-mob-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background-color: color-mix(in srgb, var(--color-secondary, #052846) 18%, transparent);
+      cursor: pointer;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    #fl-pg-{{ section_id }} .fl-pg-mob-dot.is-active {
+      width: 22px;
+      background-color: var(--fl-pg-icon, var(--color-primary, #FED102));
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-pg-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const debug = root.dataset.debug === 'true';
+    const log = (...args) => {
+      if (debug) console.info('[FL-pet-gallery {{ section_id }}]', ...args);
+    };
+
+    log('Initialized', { lightbox: root.dataset.lightbox, mobileLayout: root.dataset.mobileLayout });
+
+    const items = Array.from(root.querySelectorAll('.fl-pg-item'));
+
+    /* Mobile Slider */
+    if (root.dataset.mobileLayout === 'slider' && items.length > 0) {
+      const track = root.querySelector('.fl-pg-bento');
+      const mPrev = root.querySelector('.fl-pg-mob-prev');
+      const mNext = root.querySelector('.fl-pg-mob-next');
+      const mDots = root.querySelector('.fl-pg-mob-dots');
+      const loop = root.dataset.mobileLoop === 'true';
+      const autoplay = root.dataset.mobileAutoplay === 'true';
+      const speed = Math.max(1500, parseInt(root.dataset.mobileAutoplaySpeed || '4000', 10) || 4000);
+
+      let mIdx = 0;
+      let mMax = 0;
+      let scrollLockUntil = 0;
+      let scrollTimer = null;
+      let autoplayTimer = null;
+
+      function getStep() {
+        if (items.length < 2) return items[0].offsetWidth;
+        return Math.max(1, Math.abs(items[1].offsetLeft - items[0].offsetLeft));
+      }
+
+      function computeMax() {
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 2) return 0;
+        return Math.max(0, Math.round(maxScroll / getStep()));
+      }
+
+      function updateSliderState() {
+        mMax = computeMax();
+        if (mIdx > mMax) mIdx = mMax;
+        if (mIdx < 0) mIdx = 0;
+        const noOverflow = mMax <= 0;
+        if (mPrev) {
+          const dis = noOverflow || (!loop && mIdx <= 0);
+          mPrev.disabled = dis;
+          mPrev.setAttribute('aria-disabled', dis ? 'true' : 'false');
+          mPrev.classList.toggle('is-disabled', dis);
+        }
+        if (mNext) {
+          const dis = noOverflow || (!loop && mIdx >= mMax);
+          mNext.disabled = dis;
+          mNext.setAttribute('aria-disabled', dis ? 'true' : 'false');
+          mNext.classList.toggle('is-disabled', dis);
+        }
+        if (mDots) {
+          Array.from(mDots.querySelectorAll('.fl-pg-mob-dot')).forEach((d, i) => {
+            d.classList.toggle('is-active', i === mIdx);
+            d.setAttribute('aria-current', i === mIdx ? 'true' : 'false');
+          });
+        }
+      }
+
+      function buildDots() {
+        if (!mDots) return;
+        mMax = computeMax();
+        mDots.innerHTML = '';
+        if (mMax <= 0) {
+          mDots.style.display = 'none';
+          return;
+        }
+        mDots.style.display = 'flex';
+        for (let i = 0; i <= mMax; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'fl-pg-mob-dot' + (i === mIdx ? ' is-active' : '');
+          b.setAttribute('aria-label', 'Slide ' + (i + 1));
+          b.addEventListener('click', () => goTo(i));
+          mDots.appendChild(b);
+        }
+      }
+
+      function goTo(index) {
+        mMax = computeMax();
+        if (mMax <= 0) {
+          mIdx = 0;
+          updateSliderState();
+          return;
+        }
+        let target = index;
+        if (loop) {
+          if (target < 0) target = mMax;
+          else if (target > mMax) target = 0;
+        } else {
+          target = Math.max(0, Math.min(mMax, target));
+        }
+        mIdx = target;
+        scrollLockUntil = Date.now() + 500;
+        const baseLeft = items[0].offsetLeft;
+        track.scrollTo({ left: items[mIdx].offsetLeft - baseLeft, behavior: 'smooth' });
+        log('Mobile slider goTo', { mIdx, mMax });
+        updateSliderState();
+      }
+
+      if (mPrev) mPrev.addEventListener('click', () => goTo(mIdx - 1));
+      if (mNext) mNext.addEventListener('click', () => goTo(mIdx + 1));
+
+      if (track) {
+        track.addEventListener('scroll', () => {
+          if (Date.now() < scrollLockUntil) return;
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            const baseLeft = items[0].offsetLeft;
+            const cur = track.scrollLeft;
+            let closest = 0;
+            let minDiff = Infinity;
+            for (let i = 0; i <= mMax; i++) {
+              const diff = Math.abs((items[i].offsetLeft - baseLeft) - cur);
+              if (diff < minDiff) {
+                minDiff = diff;
+                closest = i;
+              }
+            }
+            if (closest !== mIdx) {
+              mIdx = closest;
+              updateSliderState();
+            }
+          }, 60);
+        }, { passive: true });
+      }
+
+      function startAuto() {
+        if (!autoplay || window.innerWidth > 767 || mMax <= 0) return;
+        stopAuto();
+        autoplayTimer = setInterval(() => {
+          if (loop || mIdx < mMax) goTo(mIdx + 1);
+          else goTo(0);
+        }, speed);
+      }
+
+      function stopAuto() {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      root.addEventListener('mouseenter', stopAuto);
+      root.addEventListener('mouseleave', startAuto);
+      root.addEventListener('focusin', stopAuto);
+      root.addEventListener('focusout', startAuto);
+      window.addEventListener('resize', () => {
+        buildDots();
+        updateSliderState();
+        startAuto();
+      });
+
+      buildDots();
+      updateSliderState();
+      startAuto();
+    }
+
+    if (root.dataset.lightbox !== 'true') return;
+    const lb = root.querySelector('.fl-pg-lightbox');
+    const lbImg = lb ? lb.querySelector('.fl-pg-lb-img') : null;
+    const btnClose = lb ? lb.querySelector('.fl-pg-lb-close') : null;
+    const btnPrev = lb ? lb.querySelector('.fl-pg-lb-prev') : null;
+    const btnNext = lb ? lb.querySelector('.fl-pg-lb-next') : null;
+    if (!lb || !lbImg || items.length === 0) return;
+
+    let current = 0;
+
+    function show(idx) {
+      current = (idx + items.length) % items.length;
+      const img = items[current].querySelector('img');
+      if (!img) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      lb.classList.add('is-open');
+      lb.setAttribute('aria-hidden', 'false');
+      log('Lightbox open', { current });
+    }
+
+    function close() {
+      lb.classList.remove('is-open');
+      lb.setAttribute('aria-hidden', 'true');
+      lbImg.src = '';
+    }
+
+    items.forEach((item, idx) => {
+      item.addEventListener('click', () => show(idx));
+    });
+
+    if (btnClose) btnClose.addEventListener('click', close);
+    if (btnPrev) btnPrev.addEventListener('click', () => show(current - 1));
+    if (btnNext) btnNext.addEventListener('click', () => show(current + 1));
+
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(root.dir === 'rtl' ? current + 1 : current - 1);
+      else if (e.key === 'ArrowRight') show(root.dir === 'rtl' ? current - 1 : current + 1);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-pet-gallery",
+  "name": {
+    "en": "Pet Photo Gallery - Fluffy",
+    "ar": "معرض صور مع الحيوانات - فلافي"
+  },
+  "category": "content",
+  "template": "sections/FL-pet-gallery.liquid",
+  "preview": "",
+  "reusable": true,
+  "page_types": [
+    "team-member",
+    "team",
+    "home",
+    "about-us",
+    "services",
+    "service",
+    "custom"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "Transparent (Theme Default)", "label_ar": "شفاف (خلفية الثيم)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video (MP4/WebM URL)", "label_ar": "فيديو (رابط MP4/WebM)" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL",
+      "label_ar": "رابط فيديو خلفية القسم",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "عنوان القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show Section Titles",
+      "label_ar": "إظهار عناوين القسم",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show Paw Icon Next to Title",
+      "label_ar": "إظهار أيقونة البصمة بجانب العنوان",
+      "default": true,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon Color",
+      "label_ar": "لون الأيقونة",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "default": "معرض صور مع الحيوانات",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "default": "Pet Photo Gallery",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Gallery Photos",
+      "content_ar": "صور المعرض"
+    },
+    {
+      "type": "repeater",
+      "id": "photos",
+      "label": "Gallery Photos (Max 5)",
+      "label_ar": "صور المعرض (الحد الأقصى 5)",
+      "info": "Layout adapts automatically for 1, 2, 3, 4, or 5 photos.",
+      "info_ar": "يتكيف التخطيط تلقائيًا عند إضافة 1 أو 2 أو 3 أو 4 أو 5 صور.",
+      "max": 5,
+      "fields": [
+        {
+          "type": "image",
+          "id": "image",
+          "label": "Photo",
+          "label_ar": "الصورة"
+        }
+      ],
+      "default": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_lightbox",
+      "label": "Enable Fullscreen Preview on Click",
+      "label_ar": "تفعيل تكبير الصور عند الضغط",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing",
+      "content_ar": "التخطيط والمسافات"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل الحاوية" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile Layout",
+      "label_ar": "نمط العرض – جوال",
+      "default": "grid",
+      "options": [
+        { "value": "grid", "label": "Grid", "label_ar": "شبكة" },
+        { "value": "slider", "label": "Slider", "label_ar": "سلايدر" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "mobile_slides_per_view",
+      "label": "Columns – Mobile Slider",
+      "label_ar": "عدد الصور المعروضة – جوال",
+      "default": "1.25",
+      "visible_if": "{{ section.settings.mobile_layout == 'slider' }}",
+      "options": [
+        { "value": "1", "label": "1", "label_ar": "1" },
+        { "value": "1.25", "label": "1.25 (Peek)", "label_ar": "1.25 (معاينة)" },
+        { "value": "1.5", "label": "1.5 (Peek)", "label_ar": "1.5 (معاينة)" },
+        { "value": "2", "label": "2", "label_ar": "2" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_arrows",
+      "label": "Show Arrows – Mobile",
+      "label_ar": "إظهار أسهم التنقل – جوال",
+      "default": true,
+      "visible_if": "{{ section.settings.mobile_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_dots",
+      "label": "Show Dots – Mobile",
+      "label_ar": "إظهار نقاط التنقل – جوال",
+      "default": true,
+      "visible_if": "{{ section.settings.mobile_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_loop",
+      "label": "Infinite Loop – Mobile",
+      "label_ar": "تكرار لا نهائي للشرائح – جوال",
+      "default": false,
+      "visible_if": "{{ section.settings.mobile_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_autoplay",
+      "label": "Autoplay – Mobile",
+      "label_ar": "تشغيل الشرائح تلقائيًا – جوال",
+      "default": false,
+      "visible_if": "{{ section.settings.mobile_layout == 'slider' }}"
+    },
+    {
+      "type": "number",
+      "id": "mobile_autoplay_speed",
+      "label": "Autoplay Speed (ms) – Mobile",
+      "label_ar": "مدة عرض الشريحة (بالمللي ثانية)",
+      "default": 4000,
+      "min": 1500,
+      "max": 12000,
+      "visible_if": "{{ section.settings.mobile_autoplay == true }}"
+    },
+    {
+      "type": "number",
+      "id": "gallery_height_desktop",
+      "label": "Gallery Height – Desktop (px)",
+      "label_ar": "ارتفاع المعرض – شاشة كبيرة (بكسل)",
+      "default": 440,
+      "min": 280,
+      "max": 720
+    },
+    {
+      "type": "number",
+      "id": "grid_gap_desktop",
+      "label": "Gap Between Photos – Desktop (px)",
+      "label_ar": "المسافة بين الصور – شاشة كبيرة (بكسل)",
+      "default": 16,
+      "min": 4,
+      "max": 48
+    },
+    {
+      "type": "number",
+      "id": "grid_gap_mobile",
+      "label": "Gap Between Photos – Mobile (px)",
+      "label_ar": "المسافة بين الصور – جوال (بكسل)",
+      "default": 10,
+      "min": 4,
+      "max": 32
+    },
+    {
+      "type": "number",
+      "id": "card_radius_desktop",
+      "label": "Corner Radius – Desktop (px)",
+      "label_ar": "استدارة الزوايا – شاشة كبيرة (بكسل)",
+      "default": 28,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "type": "number",
+      "id": "card_radius_mobile",
+      "label": "Corner Radius – Mobile (px)",
+      "label_ar": "استدارة الزوايا – جوال (بكسل)",
+      "default": 16,
+      "min": 0,
+      "max": 40
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Padding Top – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 48,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 48,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Padding Top – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 28,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 28,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Margin Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Margin Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "show_header": true,
+    "show_icon": true,
+    "icon_color": "#FED102",
+    "heading_ar": "معرض صور مع الحيوانات",
+    "heading": "Pet Photo Gallery",
+    "title_color": "#052846",
+    "photos": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ],
+    "enable_lightbox": true,
+    "section_width": "container",
+    "mobile_layout": "grid",
+    "mobile_slides_per_view": "1.25",
+    "mobile_show_arrows": true,
+    "mobile_show_dots": true,
+    "mobile_loop": false,
+    "mobile_autoplay": false,
+    "mobile_autoplay_speed": 4000,
+    "gallery_height_desktop": 440,
+    "grid_gap_desktop": 16,
+    "grid_gap_mobile": 10,
+    "card_radius_desktop": 28,
+    "card_radius_mobile": 16,
+    "padding_top_desktop": 48,
+    "padding_bottom_desktop": 48,
+    "padding_top_mobile": 28,
+    "padding_bottom_mobile": 28,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

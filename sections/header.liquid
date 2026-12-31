@@ -346,33 +346,124 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
     align-items: center;
     justify-content: center;
     gap: 4px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+
+  .qm-header-nav__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
   }
 
   .qm-header-nav__link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     height: 52px;
     padding: 0 16px;
     border-radius: 12px;
+    border: 0;
+    background: transparent;
     color: var(--rt-header-text, #090909);
     text-decoration: none;
     font-family: var(--font-body, inherit);
     font-size: 16px;
     font-weight: 500;
     line-height: 25px;
+    cursor: pointer;
     transition: color 0.18s ease, background-color 0.18s ease;
     white-space: nowrap;
   }
 
   .qm-header-nav__link:hover,
-  .qm-header-nav__link.is-active {
+  .qm-header-nav__link.is-active,
+  .qm-header-nav__item.is-open > .qm-header-nav__link {
     color: #BF9101;
   }
 
   .qm-header-nav__link.is-active {
     font-weight: 600;
+  }
+
+  .qm-header-nav__chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .qm-header-nav__item:hover > .qm-header-nav__link .qm-header-nav__chevron,
+  .qm-header-nav__item.is-open > .qm-header-nav__link .qm-header-nav__chevron {
+    transform: rotate(180deg);
+  }
+
+  .qm-header-nav__dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline-start: 0;
+    min-width: 220px;
+    max-width: 280px;
+    padding: 8px;
+    background-color: #FFFFFF;
+    border: 1px solid #E1F0FD;
+    border-radius: 18px;
+    box-shadow: 0 16px 38px rgba(5, 40, 70, 0.14);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .qm-header-nav__item--more .qm-header-nav__dropdown {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+
+  .qm-header-nav__item:hover > .qm-header-nav__dropdown,
+  .qm-header-nav__item:focus-within > .qm-header-nav__dropdown,
+  .qm-header-nav__item.is-open > .qm-header-nav__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .qm-header-nav__sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--rt-header-text, #090A0C);
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .qm-header-nav__sublink:hover,
+  .qm-header-nav__sublink.is-active {
+    background-color: #FEF7DC;
+    color: #A67C00;
+    font-weight: 600;
+  }
+
+  .qm-header-nav__nested {
+    display: flex;
+    flex-direction: column;
+    padding-inline-start: 14px;
+    margin-bottom: 4px;
+    border-inline-start: 2px solid #E1F0FD;
+    gap: 2px;
+  }
+
+  .qm-header-nav__nested .qm-header-nav__sublink {
+    font-size: 13px;
+    padding: 7px 12px;
+    color: #575B62;
   }
 
   @media (max-width: 1023px) {
@@ -1371,18 +1462,80 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
       <div class="rt-desktop-center">
         <nav class="qm-header-nav" aria-label="{{ translations.header.menu | default: 'Main Navigation' }}">
           {% assign nav_links = header_menu.links | default: header_menu %}
+          {% assign max_total_links = 5 %}
+          {% assign visible_limit = max_total_links %}
+          {% assign has_more_links = false %}
+          {% if nav_links.size > max_total_links %}
+            {% assign visible_limit = 4 %}
+            {% assign has_more_links = true %}
+          {% endif %}
           {% if nav_links != blank and nav_links.size > 0 %}
-            {% for item in nav_links limit: 6 %}
+            {% for item in nav_links limit: visible_limit %}
               {% assign link_is_active = false %}
               {% if request.path == item.url %}
                 {% assign link_is_active = true %}
               {% elsif is_home_page and item.url == '/' %}
                 {% assign link_is_active = true %}
               {% endif %}
-              <a href="{{ item.url }}" class="qm-header-nav__link{% if link_is_active %} is-active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
-                {{ item.title }}
-              </a>
+              {% if item.children.size > 0 %}
+                <div class="qm-header-nav__item">
+                  <a href="{{ item.url }}" class="qm-header-nav__link{% if link_is_active %} is-active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                    <span>{{ item.title }}</span>
+                    <svg class="qm-header-nav__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </a>
+                  <div class="qm-header-nav__dropdown">
+                    {% for child in item.children %}
+                      <a href="{{ child.url }}" class="qm-header-nav__sublink{% if request.path == child.url %} is-active{% endif %}" {% if child.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                        {{ child.title }}
+                      </a>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% else %}
+                <a href="{{ item.url }}" class="qm-header-nav__link{% if link_is_active %} is-active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                  {{ item.title }}
+                </a>
+              {% endif %}
             {% endfor %}
+
+            {% if has_more_links %}
+              <div class="qm-header-nav__item qm-header-nav__item--more">
+                <button
+                  type="button"
+                  class="qm-header-nav__link"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  onclick="this.parentElement.classList.toggle('is-open'); this.setAttribute('aria-expanded', this.parentElement.classList.contains('is-open') ? 'true' : 'false');"
+                >
+                  <span>{% if is_rtl %}عرض المزيد{% else %}More{% endif %}</span>
+                  <svg class="qm-header-nav__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <div class="qm-header-nav__dropdown">
+                  {% for item in nav_links offset: visible_limit %}
+                    {% assign overflow_active = false %}
+                    {% if request.path == item.url %}
+                      {% assign overflow_active = true %}
+                    {% endif %}
+                    <a href="{{ item.url }}" class="qm-header-nav__sublink{% if overflow_active %} is-active{% endif %}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                      {{ item.title }}
+                    </a>
+                    {% if item.children.size > 0 %}
+                      <div class="qm-header-nav__nested">
+                        {% for child in item.children %}
+                          <a href="{{ child.url }}" class="qm-header-nav__sublink{% if request.path == child.url %} is-active{% endif %}" {% if child.new_tab %}target="_blank" rel="noopener"{% endif %}>
+                            {{ child.title }}
+                          </a>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
           {% else %}
             <a href="/" class="qm-header-nav__link{% if is_home_page %} is-active{% endif %}">{% if is_rtl %}الرئيسية{% else %}Home{% endif %}</a>
             <a href="#about" class="qm-header-nav__link">{% if is_rtl %}من نحن{% else %}About Us{% endif %}</a>
@@ -2070,11 +2223,26 @@ Bilingual, Responsive Retro Header matching design specs (Desktop, Mobile, Drawe
       });
     }
 
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.qm-header-nav__item')) {
+        document.querySelectorAll('.qm-header-nav__item.is-open').forEach(function(item) {
+          item.classList.remove('is-open');
+          const btn = item.querySelector('button[aria-expanded]');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeDrawerMenu();
         closeLocalePopup();
         closeSearchPopup();
+        document.querySelectorAll('.qm-header-nav__item.is-open').forEach(function(item) {
+          item.classList.remove('is-open');
+          const btn = item.querySelector('button[aria-expanded]');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
       }
     });
   });

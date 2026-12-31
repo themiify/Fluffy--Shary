@@ -1322,9 +1322,21 @@
           "label_ar": "نوع خلفية الفوتر",
           "default": "color",
           "options": [
-            { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
-            { "value": "image", "label": "Image", "label_ar": "صورة" },
-            { "value": "video", "label": "Video", "label_ar": "فيديو" }
+            {
+              "value": "color",
+              "label": "Solid Color",
+              "label_ar": "لون ثابت"
+            },
+            {
+              "value": "image",
+              "label": "Image",
+              "label_ar": "صورة"
+            },
+            {
+              "value": "video",
+              "label": "Video",
+              "label_ar": "فيديو"
+            }
           ]
         },
         {
@@ -1735,6 +1747,22 @@
           "default": true
         },
         {
+          "type": "color",
+          "id": "social_icon_color",
+          "label": "Social Icons Color",
+          "label_ar": "لون أيقونات التواصل الاجتماعي",
+          "default": "#F1F8FE",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "social_icon_hover_color",
+          "label": "Social Icons Hover Color",
+          "label_ar": "لون أيقونات التواصل عند التمرير",
+          "default": "#FED102",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
           "type": "text",
           "id": "social_facebook",
           "label": "Facebook URL (Override)",
@@ -1887,6 +1915,8 @@
         "newsletter_btn_color": "#052846",
         "newsletter_url": "/newsletter/subscribe",
         "show_social": true,
+        "social_icon_color": "#F1F8FE",
+        "social_icon_hover_color": "#FED102",
         "social_facebook": "",
         "social_twitter": "",
         "social_youtube": "",
@@ -2791,70 +2821,6 @@
       ]
     },
     {
-      "slug": "service-catalog-services",
-      "name": {
-        "en": "Services Listing",
-        "ar": "قائمة الخدمات"
-      },
-      "category": "service-catalog",
-      "template": "sections/service-catalog-services.liquid",
-      "sort_order": 30,
-      "reusable": true,
-      "settings": [
-        {
-          "type": "checkbox",
-          "id": "show_profile",
-          "label": "Show provider intro",
-          "label_ar": "إظهار مقدمة مقدم الخدمة",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "show_story",
-          "label": "Show services story",
-          "label_ar": "إظهار قصة الخدمات",
-          "default": true
-        },
-        {
-          "type": "checkbox",
-          "id": "show_images",
-          "label": "Show service images",
-          "label_ar": "إظهار صور الخدمات",
-          "default": true
-        },
-        {
-          "type": "select",
-          "id": "columns",
-          "label": "Columns",
-          "label_ar": "الأعمدة",
-          "default": "3",
-          "options": [
-            {
-              "value": "2",
-              "label": "Two",
-              "label_ar": "اثنان"
-            },
-            {
-              "value": "3",
-              "label": "Three",
-              "label_ar": "ثلاثة"
-            },
-            {
-              "value": "4",
-              "label": "Four",
-              "label_ar": "أربعة"
-            }
-          ]
-        }
-      ],
-      "defaults": {
-        "show_profile": true,
-        "show_story": true,
-        "show_images": true,
-        "columns": "3"
-      }
-    },
-    {
       "slug": "service-catalog-service",
       "name": {
         "en": "Service Detail",
@@ -2981,7 +2947,7 @@
           "type": "checkbox",
           "id": "show_image",
           "label": "Show member image",
-          "label_ar": "إظهار صورة العضو",
+          "label_ar": "إظهار صورة عضو الفريق",
           "default": true
         },
         {

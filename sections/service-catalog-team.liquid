@@ -1,104 +1,1398 @@
-{% if service_catalog.profile.name != blank or service_catalog.team.size > 0 %}
-<section class="gl-section service-catalog-section service-catalog-team" data-service-catalog-surface="team">
-  <div class="gl-container">
-    <header class="service-catalog-heading">
-      <p class="service-catalog-eyebrow">{{ 'service_catalog.team.eyebrow' | t }}</p>
-      <h1>{{ service_catalog.profile.team_title | default: service_catalog.profile.name }}</h1>
-      {% if service_catalog.profile.team_intro != blank %}<p>{{ service_catalog.profile.team_intro }}</p>{% endif %}
-    </header>
+{% comment %}
+  Fluffy Theme — Team / Sitters Listing Section
+  Matches Figma: Sitters – الجليسات (264:533) & Sitters – الجليسات (Mobile 375) (362:909)
+  100% Dynamic (service_catalog.team, service_catalog.services, categories), Bilingual (AR/EN), Theme-Token Driven, keepsuit/liquid Compliant.
+{% endcomment %}
 
-    {% if section.settings.show_story != false %}
-      {% if service_catalog.profile.team_story_title != blank or service_catalog.profile.team_story_body != blank or service_catalog.profile.team_story_image != blank %}
-        <div class="service-catalog-story">
-          <div class="service-catalog-story__content">
-            {% if service_catalog.profile.team_story_title != blank %}<h2>{{ service_catalog.profile.team_story_title }}</h2>{% endif %}
-            {% if service_catalog.profile.team_story_body != blank %}<div class="service-catalog-story__body">{{ service_catalog.profile.team_story_body | newline_to_br }}</div>{% endif %}
-          </div>
-          {% if service_catalog.profile.team_story_image != blank %}<img src="{{ service_catalog.profile.team_story_image }}" alt="{{ service_catalog.profile.team_story_title | default: service_catalog.profile.team_title }}" loading="lazy">{% endif %}
+{% assign section_id = section.id | default: 'sc-team' %}
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign bg_img_raw = section.settings.section_bg_image %}
+{% assign bg_img_url = '' %}
+{% if bg_img_raw != blank %}
+  {% if bg_img_raw.url != blank %}
+    {% assign bg_img_url = bg_img_raw.url %}
+  {% elsif bg_img_raw.src != blank %}
+    {% assign bg_img_url = bg_img_raw.src %}
+  {% else %}
+    {% assign bg_img_url = bg_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign show_paw_divider = true %}
+{% if section.settings.show_paw_divider == false %}{% assign show_paw_divider = false %}{% endif %}
+{% assign show_paw_lines = true %}
+{% if section.settings.show_paw_lines == false %}{% assign show_paw_lines = false %}{% endif %}
+{% assign show_decor_paws = true %}
+{% if section.settings.show_decor_paws == false %}{% assign show_decor_paws = false %}{% endif %}
+{% assign show_filter_bar = true %}
+{% if section.settings.show_filter_bar == false %}{% assign show_filter_bar = false %}{% endif %}
+{% assign show_images = true %}
+{% if section.settings.show_images == false %}{% assign show_images = false %}{% endif %}
+{% assign show_social = true %}
+{% if section.settings.show_social == false %}{% assign show_social = false %}{% endif %}
+
+{% assign paw_icon_type = section.settings.paw_icon_type | default: 'svg' %}
+{% assign paw_svg_path = section.settings.paw_svg_path | default: 'M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z' %}
+{% assign paw_icon_class = section.settings.paw_icon_class | default: 'fa-solid fa-paw' %}
+{% assign paw_img_raw = section.settings.paw_icon_image %}
+{% assign paw_img_url = '' %}
+{% if paw_img_raw != blank %}
+  {% if paw_img_raw.url != blank %}
+    {% assign paw_img_url = paw_img_raw.url %}
+  {% elsif paw_img_raw.src != blank %}
+    {% assign paw_img_url = paw_img_raw.src %}
+  {% else %}
+    {% assign paw_img_url = paw_img_raw | image_url %}
+  {% endif %}
+{% endif %}
+
+{% if is_rtl %}
+  {% assign heading_text = section.settings.heading_ar | default: 'تعرّف على جليسات حيوانك' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'جليسات موثوقون ومدرّبون، اختر الأنسب لحيوانك واحجز بسهولة' %}
+  {% assign search_placeholder = section.settings.search_placeholder_ar | default: 'ابحث باسم العضو' %}
+  {% assign category_placeholder = section.settings.category_placeholder_ar | default: 'نوع الحيوان' %}
+  {% assign service_placeholder = section.settings.service_placeholder_ar | default: 'نوع الخدمة' %}
+  {% assign search_btn_text = section.settings.search_btn_ar | default: 'بحث' %}
+  {% assign count_suffix = section.settings.count_suffix_ar | default: 'متاح' %}
+  {% assign empty_text = 'لا يوجد أعضاء مطابقون للبحث' %}
+{% else %}
+  {% assign heading_text = section.settings.heading | default: 'Meet Your Pet Sitters' %}
+  {% assign subtitle_text = section.settings.subtitle | default: 'Trusted and trained sitters, choose the best match and book easily' %}
+  {% assign search_placeholder = section.settings.search_placeholder | default: 'Search by name' %}
+  {% assign category_placeholder = section.settings.category_placeholder | default: 'Pet Type' %}
+  {% assign service_placeholder = section.settings.service_placeholder | default: 'Service Type' %}
+  {% assign search_btn_text = section.settings.search_btn | default: 'Search' %}
+  {% assign count_suffix = section.settings.count_suffix | default: 'available' %}
+  {% assign empty_text = 'No matching team members found' %}
+{% endif %}
+
+{% assign hl_count = 2 %}
+{% if section.settings.highlight_last_words != nil %}
+  {% assign hl_count = section.settings.highlight_last_words | plus: 0 %}
+{% endif %}
+
+{% assign cols_d = section.settings.columns | default: '4' %}
+{% assign paw_line_w_d = section.settings.paw_line_width_desktop | default: 120 %}
+{% assign paw_line_w_m = section.settings.paw_line_width_mobile | default: 70 %}
+{% assign social_platforms = 'facebook,twitter,youtube,linkedin,instagram,whatsapp,snapchat,tiktok,website' | split: ',' %}
+
+<section
+  id="fl-sc-team-{{ section_id }}"
+  class="fl-sc-team fl-sc-team--{{ sec_width }}"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-service-catalog-surface="team"
+  data-section-id="{{ section_id }}"
+  data-count-suffix="{{ count_suffix | escape }}"
+  style="
+    {% if bg_type == 'color' %}
+      --fl-stt-bg: {{ section.settings.section_bg | default: '#F9F9FA' }};
+    {% else %}
+      --fl-stt-bg: var(--color-background, #F9F9FA);
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-stt-title: {{ section.settings.title_color | default: '#090A0C' }};
+      --fl-stt-highlight: {{ section.settings.highlight_color | default: '#EBBF02' }};
+      --fl-stt-subtitle: {{ section.settings.subtitle_color | default: '#43464C' }};
+      --fl-stt-line: {{ section.settings.paw_line_color | default: '#FED102' }};
+      --fl-stt-paw: {{ section.settings.paw_icon_color | default: '#FED102' }};
+      --fl-stt-decor: {{ section.settings.decor_paw_color | default: '#E1F0FD' }};
+      --fl-stt-card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+      --fl-stt-name: {{ section.settings.member_name_color | default: '#052846' }};
+      --fl-stt-role: {{ section.settings.member_role_color | default: '#575B62' }};
+      --fl-stt-social: {{ section.settings.social_color | default: '#052846' }};
+      --fl-stt-btn-bg: {{ section.settings.search_btn_bg | default: '#FED102' }};
+      --fl-stt-btn-text: {{ section.settings.search_btn_text_color | default: '#052846' }};
+    {% else %}
+      --fl-stt-title: var(--text-color, #090A0C);
+      --fl-stt-highlight: var(--color-primary, #EBBF02);
+      --fl-stt-subtitle: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
+      --fl-stt-line: var(--color-primary, #FED102);
+      --fl-stt-paw: var(--color-primary, #FED102);
+      --fl-stt-decor: var(--color-surface-soft, #E1F0FD);
+      --fl-stt-card-bg: var(--color-background-card, #FFFFFF);
+      --fl-stt-name: var(--color-secondary, #052846);
+      --fl-stt-role: color-mix(in srgb, var(--text-color, #090A0C) 60%, transparent);
+      --fl-stt-social: var(--color-secondary, #052846);
+      --fl-stt-btn-bg: var(--color-primary, #FED102);
+      --fl-stt-btn-text: var(--color-secondary, #052846);
+    {% endif %}
+    --fl-stt-line-w-d: {{ paw_line_w_d }}px;
+    --fl-stt-line-w-m: {{ paw_line_w_m }}px;
+    --fl-stt-cols-d: {{ cols_d }};
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-sc-team__bg-media" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy" onerror="this.style.display='none';">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-sc-team__bg-media" aria-hidden="true">
+      <video autoplay muted loop playsinline>
+        <source src="{{ section.settings.section_bg_video }}">
+      </video>
+    </div>
+  {% endif %}
+
+  {% if show_decor_paws %}
+    <div class="fl-sc-team__decor" aria-hidden="true">
+      <span class="fl-sc-team__decor-paw fl-sc-team__decor-paw--1">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+          <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+          <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+          <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+          <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+        </svg>
+      </span>
+      <span class="fl-sc-team__decor-paw fl-sc-team__decor-paw--2">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+          <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+          <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+          <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+          <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+        </svg>
+      </span>
+    </div>
+  {% endif %}
+
+  <div class="fl-sc-team__inner">
+    {% comment %} Header Block {% endcomment %}
+    <header class="fl-sc-team__header">
+      {% if show_paw_divider %}
+        <div class="fl-sc-team__paw-divider" aria-hidden="true">
+          {% if show_paw_lines %}
+            <span class="fl-sc-team__line"></span>
+          {% endif %}
+          <span class="fl-sc-team__paw-icon">
+            {% if paw_icon_type == 'image' and paw_img_url != blank %}
+              <img src="{{ paw_img_url }}" alt="" loading="lazy">
+            {% elsif paw_icon_type == 'icon_class' and paw_icon_class != blank %}
+              <i class="{{ paw_icon_class }}" aria-hidden="true"></i>
+            {% else %}
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                <path d="{{ paw_svg_path }}"/>
+              </svg>
+            {% endif %}
+          </span>
+          {% if show_paw_lines %}
+            <span class="fl-sc-team__line"></span>
+          {% endif %}
         </div>
       {% endif %}
+
+      {% if heading_text != blank %}
+        <h1 class="fl-sc-team__title">
+          {% if heading_text contains '**' %}
+            {% assign heading_parts = heading_text | split: '**' %}
+            {% for part in heading_parts %}
+              {% assign mod_val = forloop.index0 | modulo: 2 %}
+              {% if mod_val == 1 %}
+                <span class="fl-sc-team__title-highlight">{{ part }}</span>
+              {% else %}
+                {{ part }}
+              {% endif %}
+            {% endfor %}
+          {% elsif hl_count > 0 %}
+            {% assign title_words = heading_text | strip | split: ' ' %}
+            {% assign total_words = title_words.size %}
+            {% assign split_at = total_words | minus: hl_count %}
+            {% if split_at > 0 %}
+              {% for word in title_words %}
+                {% if forloop.index <= split_at %}{{ word }} {% endif %}
+              {% endfor %}
+              <span class="fl-sc-team__title-highlight">
+                {% for word in title_words %}
+                  {% if forloop.index > split_at %}{{ word }}{% unless forloop.last %} {% endunless %}{% endif %}
+                {% endfor %}
+              </span>
+            {% else %}
+              <span class="fl-sc-team__title-highlight">{{ heading_text }}</span>
+            {% endif %}
+          {% else %}
+            {{ heading_text }}
+          {% endif %}
+        </h1>
+      {% endif %}
+
+      {% if subtitle_text != blank %}
+        <p class="fl-sc-team__subtitle">{{ subtitle_text }}</p>
+      {% endif %}
+    </header>
+
+    {% comment %} Filter Bar (Name Search + Category/Pet Type + Service — NO City) {% endcomment %}
+    {% if show_filter_bar and service_catalog.team.size > 0 %}
+      <form class="fl-sc-team__filter-bar" data-team-filter-form>
+        <div class="fl-sc-team__search-wrap">
+          <svg class="fl-sc-team__search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input
+            type="search"
+            class="fl-sc-team__search-input"
+            data-team-search
+            placeholder="{{ search_placeholder }}"
+            aria-label="{{ search_placeholder }}"
+          >
+        </div>
+
+        <div class="fl-sc-team__selects">
+          <div class="fl-sc-team__select-wrap">
+            <select class="fl-sc-team__select" data-team-category aria-label="{{ category_placeholder }}">
+              <option value="">{{ category_placeholder }}</option>
+              {% if categories.size > 0 %}
+                {% for cat in categories %}
+                  <option value="{{ cat.slug | default: cat.id | escape }}">{{ cat.name }}</option>
+                {% endfor %}
+              {% endif %}
+            </select>
+          </div>
+
+          <div class="fl-sc-team__select-wrap">
+            <select class="fl-sc-team__select" data-team-service aria-label="{{ service_placeholder }}">
+              <option value="">{{ service_placeholder }}</option>
+              {% if service_catalog.services.size > 0 %}
+                {% for srv in service_catalog.services %}
+                  <option value="{{ srv.slug | default: srv.id | escape }}" data-service-id="{{ srv.id }}">{{ srv.name }}</option>
+                {% endfor %}
+              {% endif %}
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="fl-sc-team__search-btn">{{ search_btn_text }}</button>
+      </form>
     {% endif %}
 
+    {% comment %} Results Count Header {% endcomment %}
     {% if service_catalog.team.size > 0 %}
-      <div class="service-catalog-grid service-catalog-grid--{{ section.settings.columns }}">
+      <div class="fl-sc-team__results-head">
+        <p class="fl-sc-team__count" data-team-count>
+          <strong>{{ service_catalog.team.size }}</strong> {{ count_suffix }}
+        </p>
+      </div>
+
+      <div class="fl-sc-team__grid" data-team-grid>
         {% for member in service_catalog.team %}
-          <article class="service-catalog-card service-catalog-member-card">
-            {% if section.settings.show_images != false and member.image != blank %}<img src="{{ member.image }}" alt="{{ member.name }}" loading="lazy">{% endif %}
-            <div class="service-catalog-card__body">
-              <h2><a href="{{ member.url }}">{{ member.name }}</a></h2>
-              {% if member.title != blank %}<p>{{ member.title }}</p>{% endif %}
-              {% if member.bio_text != blank %}<p>{{ member.bio_text | truncate: 150 }}</p>{% endif %}
-              <a class="service-catalog-link" href="{{ member.url }}">{{ 'service_catalog.team.view' | t }}</a>
+          {% assign member_img = member.image %}
+          {% if member.image.url != blank %}
+            {% assign member_img = member.image.url %}
+          {% elsif member.image.src != blank %}
+            {% assign member_img = member.image.src %}
+          {% endif %}
+          {% assign has_social = false %}
+          {% if member.social_links != blank %}
+            {% for platform in social_platforms %}
+              {% assign s_url = member.social_links[platform] %}
+              {% if s_url != blank %}{% assign has_social = true %}{% endif %}
+            {% endfor %}
+          {% endif %}
+          {% assign bg_mod = forloop.index | modulo: 4 %}
+          <article
+            class="fl-sc-team__card"
+            data-team-card
+            data-member-name="{{ member.name | escape }}"
+            data-member-title="{{ member.title | default: '' | escape }}"
+            data-member-bio="{{ member.bio_text | default: '' | escape }}"
+            data-member-url="{{ member.url | default: '' | escape }}"
+          >
+            {% if show_images %}
+              <a
+                href="{{ member.url | default: '#' }}"
+                class="fl-sc-team__photo-wrap{% if bg_mod == 1 or bg_mod == 0 %} fl-sc-team__photo-wrap--warm{% else %} fl-sc-team__photo-wrap--cool{% endif %}"
+              >
+                {% if member_img != blank %}
+                  <img src="{{ member_img }}" alt="{{ member.name | escape }}" class="fl-sc-team__photo" loading="lazy">
+                {% else %}
+                  <span class="fl-sc-team__photo-placeholder" aria-hidden="true">
+                    <i class="fa-solid fa-user"></i>
+                  </span>
+                {% endif %}
+              </a>
+            {% endif %}
+
+            <div class="fl-sc-team__card-body">
+              <h2 class="fl-sc-team__card-name">
+                <a href="{{ member.url | default: '#' }}">{{ member.name }}</a>
+              </h2>
+              {% if member.title != blank %}
+                <p class="fl-sc-team__card-role">{{ member.title }}</p>
+              {% endif %}
+
+              {% if show_social and has_social %}
+                <div class="fl-sc-team__socials">
+                  {% for platform in social_platforms %}
+                    {% assign s_url = member.social_links[platform] %}
+                    {% if s_url != blank %}
+                      <a href="{{ s_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform }}" class="fl-sc-team__social-link">
+                        {% case platform %}
+                          {% when 'facebook' %}<i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                          {% when 'twitter' %}<i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+                          {% when 'youtube' %}<i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                          {% when 'linkedin' %}<i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                          {% when 'instagram' %}<i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                          {% when 'whatsapp' %}<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                          {% when 'snapchat' %}<i class="fa-brands fa-snapchat" aria-hidden="true"></i>
+                          {% when 'tiktok' %}<i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                          {% else %}<i class="fa-solid fa-globe" aria-hidden="true"></i>
+                        {% endcase %}
+                      </a>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
             </div>
           </article>
         {% endfor %}
       </div>
+
+      <p class="fl-sc-team__empty" data-team-empty hidden>{{ empty_text }}</p>
     {% else %}
-      <p class="service-catalog-empty">{{ 'service_catalog.team.empty' | t }}</p>
+      <p class="fl-sc-team__empty">{{ 'service_catalog.team.empty' | t | default: empty_text }}</p>
     {% endif %}
   </div>
-  <script type="application/json" id="service-catalog-team-data">
+
+  <script type="application/json" id="service-catalog-team-data-{{ section_id }}">
     {{ service_catalog.team | json }}
   </script>
 </section>
-{% endif %}
+
+<style>
+  #fl-sc-team-{{ section_id }} {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--fl-stt-bg, #F9F9FA);
+    padding: 24px 0 48px;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__bg-media img,
+  #fl-sc-team-{{ section_id }} .fl-sc-team__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__decor {
+    display: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  #fl-sc-team-{{ section_id }}.fl-sc-team--full_width .fl-sc-team__inner {
+    max-width: 100%;
+  }
+
+  /* Header */
+  #fl-sc-team-{{ section_id }} .fl-sc-team__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__paw-divider {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__line {
+    display: block;
+    width: var(--fl-stt-line-w-m, 70px);
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--fl-stt-line);
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--fl-stt-paw);
+    flex-shrink: 0;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon svg,
+  #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon i {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__title {
+    margin: 0;
+    color: var(--fl-stt-title);
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__title-highlight {
+    color: var(--fl-stt-highlight);
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__subtitle {
+    margin: 0;
+    color: var(--fl-stt-subtitle);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 560px;
+  }
+
+  /* Filter Bar (Mobile First) */
+  #fl-sc-team-{{ section_id }} .fl-sc-team__filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 8px;
+    border-radius: 24px;
+    background-color: var(--fl-stt-card-bg);
+    box-shadow: 0 8px 28px rgba(5, 40, 70, 0.06);
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    padding-inline: 18px;
+    gap: 10px;
+    border-radius: 20px;
+    background-color: #F1F8FE;
+    color: var(--fl-stt-role);
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__search-ico {
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__search-input {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--fl-stt-name);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__selects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__select-wrap {
+    position: relative;
+    height: 52px;
+    border-radius: 20px;
+    background-color: #F1F8FE;
+    overflow: hidden;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__select {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    padding-inline: 16px;
+    color: var(--fl-stt-name);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__search-btn {
+    height: 52px;
+    padding: 14px 32px;
+    border: 0;
+    border-radius: 40px;
+    background-color: var(--fl-stt-btn-bg);
+    color: var(--fl-stt-btn-text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Results Count */
+  #fl-sc-team-{{ section_id }} .fl-sc-team__results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__count {
+    margin: 0;
+    color: var(--fl-stt-name);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__count strong {
+    font-weight: 700;
+  }
+
+  /* Cards Grid (Mobile: 2 columns) */
+  #fl-sc-team-{{ section_id }} .fl-sc-team__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__card {
+    background-color: var(--fl-stt-card-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__photo-wrap {
+    display: block;
+    width: 100%;
+    height: 176px;
+    overflow: hidden;
+    border-bottom-left-radius: 82.5px;
+    border-bottom-right-radius: 82.5px;
+    flex-shrink: 0;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__photo-wrap--warm {
+    background-color: #FFF2C5;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__photo-wrap--cool {
+    background-color: #E1F0FD;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-stt-name);
+    opacity: 0.35;
+    font-size: 48px;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__card-body {
+    padding: 12px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__card-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__card-name a {
+    color: var(--fl-stt-name);
+    text-decoration: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__card-role {
+    margin: 0;
+    color: var(--fl-stt-role);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  /* Social icons: Desktop only (matches Figma Mobile 375) */
+  #fl-sc-team-{{ section_id }} .fl-sc-team__socials {
+    display: none;
+  }
+
+  #fl-sc-team-{{ section_id }} .fl-sc-team__empty {
+    text-align: center;
+    color: var(--fl-stt-subtitle);
+    font-size: 16px;
+    padding: 40px 16px;
+  }
+
+  /* Desktop (Matches Figma Sitters 264:533) */
+  @media (min-width: 1024px) {
+    #fl-sc-team-{{ section_id }} {
+      padding: 96px 0;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__decor {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__decor-paw {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      color: var(--fl-stt-decor);
+      transform: rotate(14deg);
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__decor-paw--1 {
+      top: 180px;
+      inset-inline-end: 60px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__decor-paw--2 {
+      bottom: 140px;
+      inset-inline-start: 60px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__inner {
+      gap: 48px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__header {
+      gap: 12px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__paw-divider {
+      gap: 14px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__line {
+      width: var(--fl-stt-line-w-d, 120px);
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__paw-icon i {
+      font-size: 36px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__title {
+      font-size: clamp(40px, 3.9vw, 56px);
+      line-height: 1.25;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__subtitle {
+      font-size: 18px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__filter-bar {
+      flex-direction: row;
+      align-items: center;
+      padding: 16px;
+      border-radius: 28px;
+      gap: 12px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__search-wrap {
+      flex: 1 1 auto;
+      height: 56px;
+      padding-inline: 20px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__selects {
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__select-wrap {
+      width: 210px;
+      height: 56px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__search-btn {
+      height: 56px;
+      min-width: 94px;
+      flex-shrink: 0;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__grid {
+      grid-template-columns: repeat(var(--fl-stt-cols-d, 4), minmax(0, 1fr));
+      column-gap: 32px;
+      row-gap: 48px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__card {
+      border-radius: 28px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__photo-wrap {
+      height: 304px;
+      border-bottom-left-radius: 148px;
+      border-bottom-right-radius: 148px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__card-body {
+      padding: 26px 20px 28px;
+      gap: 6px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__card-name {
+      font-size: 20px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__card-role {
+      font-size: 14px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__socials {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__social-link {
+      color: var(--fl-stt-social);
+      font-size: 17px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #fl-sc-team-{{ section_id }} .fl-sc-team__social-link:hover {
+      opacity: 0.7;
+      transform: translateY(-1px);
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('fl-sc-team-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    var form = root.querySelector('[data-team-filter-form]');
+    var searchInput = root.querySelector('[data-team-search]');
+    var categorySelect = root.querySelector('[data-team-category]');
+    var serviceSelect = root.querySelector('[data-team-service]');
+    var cards = Array.prototype.slice.call(root.querySelectorAll('[data-team-card]'));
+    var countEl = root.querySelector('[data-team-count]');
+    var emptyEl = root.querySelector('[data-team-empty]');
+    var countSuffix = root.getAttribute('data-count-suffix') || '';
+    var memberCache = {};
+
+    function loadMemberServices(url) {
+      if (!url || url === '#') return Promise.resolve([]);
+      if (memberCache[url]) return Promise.resolve(memberCache[url]);
+      var cacheKey = 'fl_tm_srv_' + url;
+      try {
+        var cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          var parsed = JSON.parse(cached);
+          if (parsed && parsed.exp > Date.now() && Array.isArray(parsed.data)) {
+            memberCache[url] = parsed.data;
+            return Promise.resolve(parsed.data);
+          }
+        }
+      } catch (e) {}
+      return fetch(url, { credentials: 'same-origin' })
+        .then(function (res) { return res.ok ? res.text() : ''; })
+        .then(function (html) {
+          if (!html) return [];
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var scriptEl = doc.querySelector('script[data-member-services]');
+          if (!scriptEl) return [];
+          var list = JSON.parse(scriptEl.textContent || '[]');
+          if (!Array.isArray(list)) list = [];
+          memberCache[url] = list;
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify({ exp: Date.now() + 300000, data: list }));
+          } catch (e) {}
+          return list;
+        })
+        .catch(function () { return []; });
+    }
+
+    function applyFilter() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      var catVal = categorySelect ? categorySelect.value.trim().toLowerCase() : '';
+      var srvVal = serviceSelect ? serviceSelect.value.trim().toLowerCase() : '';
+      var needDetail = !!(catVal || srvVal);
+
+      var tasks = cards.map(function (card) {
+        var name = (card.getAttribute('data-member-name') || '').toLowerCase();
+        var title = (card.getAttribute('data-member-title') || '').toLowerCase();
+        var bio = (card.getAttribute('data-member-bio') || '').toLowerCase();
+        var textMatch = !q || name.indexOf(q) !== -1 || title.indexOf(q) !== -1 || bio.indexOf(q) !== -1;
+
+        if (!textMatch) {
+          card.style.display = 'none';
+          return Promise.resolve(false);
+        }
+        if (!needDetail) {
+          card.style.display = '';
+          return Promise.resolve(true);
+        }
+        var url = card.getAttribute('data-member-url') || '';
+        return loadMemberServices(url).then(function (services) {
+          var matched = services.some(function (s) {
+            var sSlug = String(s.slug || s.id || '').toLowerCase();
+            var sOk = !srvVal || sSlug === srvVal;
+            var cOk = true;
+            if (catVal) {
+              var cats = Array.isArray(s.categories) ? s.categories : [];
+              cOk = cats.some(function (c) {
+                return String(c.slug || c.id || '').toLowerCase() === catVal;
+              });
+            }
+            return sOk && cOk;
+          });
+          card.style.display = matched ? '' : 'none';
+          return matched;
+        });
+      });
+
+      Promise.all(tasks).then(function (results) {
+        var visible = results.filter(Boolean).length;
+        if (countEl) {
+          countEl.innerHTML = '<strong>' + visible + '</strong> ' + countSuffix;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visible > 0;
+        }
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        applyFilter();
+      });
+    }
+    if (searchInput) searchInput.addEventListener('input', applyFilter);
+    if (categorySelect) categorySelect.addEventListener('change', applyFilter);
+    if (serviceSelect) serviceSelect.addEventListener('change', applyFilter);
+  })();
+</script>
 
 {% schema %}
 {
-    "name": {
-        "en": "Team Listing",
-        "ar": "قائمة الفريق"
+  "name": {
+    "en": "Fluffy — Team Listing",
+    "ar": "فلافي — قائمة الجليسات والفريق"
+  },
+  "slug": "service-catalog-team",
+  "category": "service-catalog",
+  "preview": "",
+  "page_types": ["team"],
+  "reusable": false,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout",
+      "content_ar": "تخطيط القسم"
     },
-    "category": "service-catalog",
-    "reusable": false,
-    "page_types": [
-        "team"
-    ],
-    "settings": [
-        {
-            "type": "checkbox",
-            "id": "show_story",
-            "label": "Show team story",
-            "label_ar": "إظهار قصة الفريق",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_images",
-            "label": "Show member images",
-            "label_ar": "إظهار صور الأعضاء",
-            "default": true
-        },
-        {
-            "type": "select",
-            "id": "columns",
-            "label": "Columns",
-            "label_ar": "الأعمدة",
-            "default": "3",
-            "options": [
-                {
-                    "value": "2",
-                    "label": "Two",
-                    "label_ar": "اثنان"
-                },
-                {
-                    "value": "3",
-                    "label": "Three",
-                    "label_ar": "ثلاثة"
-                },
-                {
-                    "value": "4",
-                    "label": "Four",
-                    "label_ar": "أربعة"
-                }
-            ]
-        }
-    ],
-    "defaults": {
-        "show_story": true,
-        "show_images": true,
-        "columns": "3"
+    {
+      "id": "section_width",
+      "type": "select",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "حاوية محددة" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
     },
-    "sort_order": 12
+    {
+      "id": "columns",
+      "type": "select",
+      "label": "Columns (Desktop)",
+      "label_ar": "عدد الأعمدة (ديسكتوب)",
+      "default": "4",
+      "options": [
+        { "value": "2", "label": "2 Columns", "label_ar": "عمودان" },
+        { "value": "3", "label": "3 Columns", "label_ar": "3 أعمدة" },
+        { "value": "4", "label": "4 Columns", "label_ar": "4 أعمدة" }
+      ]
+    },
+    {
+      "id": "show_images",
+      "type": "checkbox",
+      "label": "Show Member Images",
+      "label_ar": "إظهار صور الأعضاء",
+      "default": true
+    },
+    {
+      "id": "show_social",
+      "type": "checkbox",
+      "label": "Show Social Icons (Desktop)",
+      "label_ar": "إظهار أيقونات السوشيال (ديسكتوب)",
+      "default": true
+    },
+    {
+      "id": "show_filter_bar",
+      "type": "checkbox",
+      "label": "Show Search & Filter Bar",
+      "label_ar": "إظهار شريط البحث والفلترة",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors & Background",
+      "content_ar": "الألوان والخلفية"
+    },
+    {
+      "id": "use_custom_colors",
+      "type": "checkbox",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "id": "section_bg_type",
+      "type": "select",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None", "label_ar": "بدون" },
+        { "value": "color", "label": "Color", "label_ar": "لون" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "id": "section_bg",
+      "type": "color",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "id": "section_bg_image",
+      "type": "image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "id": "section_bg_video",
+      "type": "text",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Header & Divider",
+      "content_ar": "العنوان والفاصل التزييني"
+    },
+    {
+      "id": "show_paw_divider",
+      "type": "checkbox",
+      "label": "Show Divider",
+      "label_ar": "إظهار الفاصل العلوي",
+      "default": true
+    },
+    {
+      "id": "show_paw_lines",
+      "type": "checkbox",
+      "label": "Show Horizontal Lines",
+      "label_ar": "إظهار الخطين الجانبيين",
+      "default": true,
+      "visible_if": "{{ section.settings.show_paw_divider == true }}"
+    },
+    {
+      "id": "paw_line_width_desktop",
+      "type": "range",
+      "label": "Line Width (Desktop px)",
+      "label_ar": "طول الخط على الديسكتوب (px)",
+      "min": 30,
+      "max": 220,
+      "step": 5,
+      "default": 120,
+      "visible_if": "{{ section.settings.show_paw_lines == true }}"
+    },
+    {
+      "id": "paw_line_width_mobile",
+      "type": "range",
+      "label": "Line Width (Mobile px)",
+      "label_ar": "طول الخط على الموبايل (px)",
+      "min": 20,
+      "max": 140,
+      "step": 5,
+      "default": 70,
+      "visible_if": "{{ section.settings.show_paw_lines == true }}"
+    },
+    {
+      "id": "paw_line_color",
+      "type": "color",
+      "label": "Line Color",
+      "label_ar": "لون الخط",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "paw_icon_type",
+      "type": "select",
+      "label": "Divider Icon Type",
+      "label_ar": "نوع أيقونة الفاصل",
+      "default": "svg",
+      "visible_if": "{{ section.settings.show_paw_divider == true }}",
+      "options": [
+        { "value": "svg", "label": "SVG Path", "label_ar": "مسار SVG" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "icon_class", "label": "FontAwesome Class", "label_ar": "كلاس FontAwesome" }
+      ]
+    },
+    {
+      "id": "paw_svg_path",
+      "type": "textarea",
+      "label": "Divider Icon SVG Path (d attribute)",
+      "label_ar": "مسار SVG للأيقونة (d)",
+      "default": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+      "visible_if": "{{ section.settings.paw_icon_type == 'svg' }}"
+    },
+    {
+      "id": "paw_icon_image",
+      "type": "image",
+      "label": "Divider Icon Image",
+      "label_ar": "صورة مخصصة للأيقونة",
+      "visible_if": "{{ section.settings.paw_icon_type == 'image' }}"
+    },
+    {
+      "id": "paw_icon_class",
+      "type": "text",
+      "label": "Divider Icon FontAwesome Class",
+      "label_ar": "كلاس FontAwesome للأيقونة",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.paw_icon_type == 'icon_class' }}"
+    },
+    {
+      "id": "paw_icon_color",
+      "type": "color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "show_decor_paws",
+      "type": "checkbox",
+      "label": "Show Background Decorative Icons",
+      "label_ar": "إظهار الأيقونات التزيينية في الخلفية",
+      "default": true
+    },
+    {
+      "id": "decor_paw_color",
+      "type": "color",
+      "label": "Background Decorative Icon Color",
+      "label_ar": "لون أيقونات الخلفية",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "heading",
+      "type": "text",
+      "label": "Heading (EN)",
+      "label_ar": "العنوان الرئيسي (إنجليزي)",
+      "default": "Meet Your Pet Sitters"
+    },
+    {
+      "id": "heading_ar",
+      "type": "text",
+      "label": "Heading (AR)",
+      "label_ar": "العنوان الرئيسي (عربي)",
+      "default": "تعرّف على جليسات حيوانك"
+    },
+    {
+      "id": "highlight_last_words",
+      "type": "range",
+      "label": "Highlighted Last Words Count",
+      "label_ar": "عدد الكلمات الأخيرة الملوّنة",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "id": "title_color",
+      "type": "color",
+      "label": "Heading Color",
+      "label_ar": "لون العنوان",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "highlight_color",
+      "type": "color",
+      "label": "Highlight Color",
+      "label_ar": "لون الكلمات الملوّنة",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "label": "Subtitle (EN)",
+      "label_ar": "الوصف الفرعي (إنجليزي)",
+      "default": "Trusted and trained sitters, choose the best match and book easily"
+    },
+    {
+      "id": "subtitle_ar",
+      "type": "text",
+      "label": "Subtitle (AR)",
+      "label_ar": "الوصف الفرعي (عربي)",
+      "default": "جليسات موثوقون ومدرّبون، اختر الأنسب لحيوانك واحجز بسهولة"
+    },
+    {
+      "id": "subtitle_color",
+      "type": "color",
+      "label": "Subtitle Color",
+      "label_ar": "لون الوصف الفرعي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Filter Bar Labels & Card Colors",
+      "content_ar": "تسميات البحث وألوان البطاقات"
+    },
+    {
+      "id": "search_placeholder",
+      "type": "text",
+      "label": "Search Placeholder (EN)",
+      "label_ar": "نص البحث (إنجليزي)",
+      "default": "Search by name"
+    },
+    {
+      "id": "search_placeholder_ar",
+      "type": "text",
+      "label": "Search Placeholder (AR)",
+      "label_ar": "نص البحث (عربي)",
+      "default": "ابحث باسم العضو"
+    },
+    {
+      "id": "category_placeholder",
+      "type": "text",
+      "label": "Category Filter Label (EN)",
+      "label_ar": "تسمية فلتر التصنيف (إنجليزي)",
+      "default": "Pet Type"
+    },
+    {
+      "id": "category_placeholder_ar",
+      "type": "text",
+      "label": "Category Filter Label (AR)",
+      "label_ar": "تسمية فلتر التصنيف (عربي)",
+      "default": "نوع الحيوان"
+    },
+    {
+      "id": "service_placeholder",
+      "type": "text",
+      "label": "Service Filter Label (EN)",
+      "label_ar": "تسمية فلتر الخدمة (إنجليزي)",
+      "default": "Service Type"
+    },
+    {
+      "id": "service_placeholder_ar",
+      "type": "text",
+      "label": "Service Filter Label (AR)",
+      "label_ar": "تسمية فلتر الخدمة (عربي)",
+      "default": "نوع الخدمة"
+    },
+    {
+      "id": "search_btn",
+      "type": "text",
+      "label": "Search Button Text (EN)",
+      "label_ar": "نص زر البحث (إنجليزي)",
+      "default": "Search"
+    },
+    {
+      "id": "search_btn_ar",
+      "type": "text",
+      "label": "Search Button Text (AR)",
+      "label_ar": "نص زر البحث (عربي)",
+      "default": "بحث"
+    },
+    {
+      "id": "search_btn_bg",
+      "type": "color",
+      "label": "Search Button Background",
+      "label_ar": "لون خلفية زر البحث",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "search_btn_text_color",
+      "type": "color",
+      "label": "Search Button Text Color",
+      "label_ar": "لون نص زر البحث",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "count_suffix",
+      "type": "text",
+      "label": "Results Count Suffix (EN)",
+      "label_ar": "نص عداد النتائج (إنجليزي)",
+      "default": "available"
+    },
+    {
+      "id": "count_suffix_ar",
+      "type": "text",
+      "label": "Results Count Suffix (AR)",
+      "label_ar": "نص عداد النتائج (عربي)",
+      "default": "متاح"
+    },
+    {
+      "id": "card_bg",
+      "type": "color",
+      "label": "Card Background Color",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "member_name_color",
+      "type": "color",
+      "label": "Member Name Color",
+      "label_ar": "لون اسم العضو",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "member_role_color",
+      "type": "color",
+      "label": "Member Role Color",
+      "label_ar": "لون المسمى الوظيفي",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "social_color",
+      "type": "color",
+      "label": "Social Icons Color",
+      "label_ar": "لون أيقونات السوشيال",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    }
+  ],
+  "defaults": {
+    "section_width": "container",
+    "columns": "4",
+    "show_images": true,
+    "show_social": true,
+    "show_filter_bar": true,
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F9F9FA",
+    "section_bg_video": "",
+    "show_paw_divider": true,
+    "show_paw_lines": true,
+    "paw_line_width_desktop": 120,
+    "paw_line_width_mobile": 70,
+    "paw_line_color": "#FED102",
+    "paw_icon_type": "svg",
+    "paw_svg_path": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+    "paw_icon_class": "fa-solid fa-paw",
+    "paw_icon_color": "#FED102",
+    "show_decor_paws": true,
+    "decor_paw_color": "#E1F0FD",
+    "heading": "Meet Your Pet Sitters",
+    "heading_ar": "تعرّف على جليسات حيوانك",
+    "highlight_last_words": 2,
+    "title_color": "#090A0C",
+    "highlight_color": "#EBBF02",
+    "subtitle": "Trusted and trained sitters, choose the best match and book easily",
+    "subtitle_ar": "جليسات موثوقون ومدرّبون، اختر الأنسب لحيوانك واحجز بسهولة",
+    "subtitle_color": "#43464C",
+    "search_placeholder": "Search by name",
+    "search_placeholder_ar": "ابحث باسم العضو",
+    "category_placeholder": "Pet Type",
+    "category_placeholder_ar": "نوع الحيوان",
+    "service_placeholder": "Service Type",
+    "service_placeholder_ar": "نوع الخدمة",
+    "search_btn": "Search",
+    "search_btn_ar": "بحث",
+    "search_btn_bg": "#FED102",
+    "search_btn_text_color": "#052846",
+    "count_suffix": "available",
+    "count_suffix_ar": "متاح",
+    "card_bg": "#FFFFFF",
+    "member_name_color": "#052846",
+    "member_role_color": "#575B62",
+    "social_color": "#052846"
+  }
 }
 {% endschema %}

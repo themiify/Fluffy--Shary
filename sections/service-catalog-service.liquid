@@ -1,389 +1,1347 @@
+{% comment %}
+  Fluffy Theme — Single Service Detail Section (Hero + Content)
+  Matches Figma: 41Service Details – تفاصيل الخدمة (Hero) & Service Details – Mobile 375 (01 · Hero / مقدمة الخدمة)
+  100% Dynamic (service_catalog.service), Bilingual (AR/EN), Theme-Token Driven, keepsuit/liquid Compliant.
+{% endcomment %}
+
 {% if service_catalog.service %}
-{% assign is_rtl = request.is_rtl %}
-{% if shop.locale == 'ar' or request.locale.iso_code == 'ar' or localization.language.iso_code == 'ar' or dir == 'rtl' %}
-  {% assign is_rtl = true %}
-{% endif %}
+  {% assign section_id = section.id | default: 'sc-service' %}
+  {% assign srv = service_catalog.service %}
 
-{% if section.settings.show_breadcrumb == false %}
-  <style>
-    nav[aria-label="Breadcrumb"],
-    .service-catalog-service-breadcrumbs,
-    .service-breadcrumbs {
-      display: none !important;
-    }
-  </style>
-{% endif %}
-
-<section class="gl-section service-catalog-section service-catalog-service" data-service-catalog-surface="service">
-  {% assign raw_title = service_catalog.service.name | strip %}
-  {% assign title_words = raw_title | split: ' ' %}
-  {% assign word_count = title_words.size %}
-  {% assign prefix_limit = word_count | minus: 2 %}
-
-  <header class="sc-hero-pages{% if section.settings.show_marquee != false %} sc-hero-pages--with-marquee{% endif %}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
-    <div class="sc-hero-pages__container">
-      <div class="sc-hero-pages__decorations" aria-hidden="true">
-        <span class="sc-hero-pages__deco sc-hero-pages__deco--arrow">
-          <svg viewBox="0 0 104 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M9.022 6.71L64.984 31.488L71.798 16.099L98.781 55.936L51.149 62.734L57.963 47.344L2.002 22.566L9.022 6.71Z"
-              stroke="currentColor"
-              stroke-width="3"
-              stroke-miterlimit="10"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-
-        <span class="sc-hero-pages__deco sc-hero-pages__deco--star">
-          <svg viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M68 2.66L78 43.853L114.2 21.797L92.15 57.997L133.34 67.999L92.15 78L114.2 114.2L78 92.145L68 133.337L58 92.145L21.8 114.2L43.86 78L2.66 67.999L43.86 57.997L21.8 21.797L58 43.853L68 2.66Z"
-              fill="currentColor"
-              stroke="var(--text-color)"
-              stroke-width="2.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </span>
-      </div>
-
-      <div class="sc-hero-pages__content">
-        <p class="sc-hero-pages__eyebrow">{{ 'service_catalog.services.eyebrow' | t }}</p>
-        <h1 class="sc-hero-pages__title">
-          {%- if word_count > 2 -%}
-            {%- for word in title_words -%}
-              {%- if forloop.index <= prefix_limit -%}
-                {{ word }}{{ ' ' }}
-              {%- endif -%}
-            {%- endfor -%}
-            <span class="sc-hero-pages__highlight">
-              {%- for word in title_words -%}
-                {%- if forloop.index > prefix_limit -%}
-                  {{ word }}{%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
-                {%- endif -%}
-              {%- endfor -%}
-            </span>
-          {%- else -%}
-            <span class="sc-hero-pages__highlight">{{ raw_title }}</span>
-          {%- endif -%}
-        </h1>
-        {% if service_catalog.service.excerpt != blank %}
-          <p class="sc-hero-pages__subtitle">{{ service_catalog.service.excerpt }}</p>
-        {% endif %}
-      </div>
-    </div>
-  </header>
-
-  {% if section.settings.show_marquee != false %}
-    <div class="sc-hero-marquee">
-      {% render 'QM-marquee-strip', is_rtl: is_rtl %}
-    </div>
+  {% assign is_rtl = false %}
+  {% if request.is_rtl or shop.locale == 'ar' %}
+    {% assign is_rtl = true %}
   {% endif %}
 
-  <div class="gl-container">
-    <a class="service-catalog-link" href="{{ service_catalog.profile.services_url }}">{{ 'service_catalog.services.back' | t }}</a>
-    {% if section.settings.show_image != false and service_catalog.service.image != blank or service_catalog.service.description != blank %}
-      <div class="service-catalog-detail-hero">
-        {% if section.settings.show_image != false and service_catalog.service.image != blank %}<img src="{{ service_catalog.service.image }}" alt="{{ service_catalog.service.name }}">{% endif %}
-        {% if service_catalog.service.description != blank %}
-          <div class="service-catalog-detail-hero__content">
-            <div class="service-catalog-richtext">{{ service_catalog.service.description }}</div>
+  {% assign use_custom_colors = false %}
+  {% if section.settings.use_custom_colors == true %}
+    {% assign use_custom_colors = true %}
+  {% endif %}
+
+  {% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+  {% assign sec_width = section.settings.section_width | default: 'container' %}
+
+  {% assign bg_img_raw = section.settings.section_bg_image %}
+  {% assign bg_img_url = '' %}
+  {% if bg_img_raw != blank %}
+    {% if bg_img_raw.url != blank %}
+      {% assign bg_img_url = bg_img_raw.url %}
+    {% elsif bg_img_raw.src != blank %}
+      {% assign bg_img_url = bg_img_raw.src %}
+    {% else %}
+      {% assign bg_img_url = bg_img_raw | image_url %}
+    {% endif %}
+  {% endif %}
+
+  {% assign show_breadcrumb = true %}
+  {% if section.settings.show_breadcrumb == false %}
+    {% assign show_breadcrumb = false %}
+  {% endif %}
+
+  {% assign show_image = true %}
+  {% if section.settings.show_image == false %}
+    {% assign show_image = false %}
+  {% endif %}
+
+  {% assign show_description = true %}
+  {% if section.settings.show_description == false %}
+    {% assign show_description = false %}
+  {% endif %}
+
+  {% assign show_rating_badge = true %}
+  {% if section.settings.show_rating_badge == false %}
+    {% assign show_rating_badge = false %}
+  {% endif %}
+
+  {% assign show_facts = true %}
+  {% if section.settings.show_facts == false %}
+    {% assign show_facts = false %}
+  {% endif %}
+
+  {% assign show_gallery = true %}
+  {% if section.settings.show_gallery == false %}
+    {% assign show_gallery = false %}
+  {% endif %}
+
+  {% assign show_sections = true %}
+  {% if section.settings.show_sections == false %}
+    {% assign show_sections = false %}
+  {% endif %}
+
+  {% assign show_team = true %}
+  {% if section.settings.show_team == false %}
+    {% assign show_team = false %}
+  {% endif %}
+
+  {% assign srv_img = srv.image %}
+  {% if srv.image.url != blank %}
+    {% assign srv_img = srv.image.url %}
+  {% elsif srv.image.src != blank %}
+    {% assign srv_img = srv.image.src %}
+  {% endif %}
+
+  {% assign hero_desc = srv.excerpt | default: srv.description_text | default: '' | strip %}
+  {% assign raw_title = srv.name | default: '' | strip %}
+
+  {% assign hl_count = 1 %}
+  {% if section.settings.highlight_last_words != nil %}
+    {% assign hl_count = section.settings.highlight_last_words | plus: 0 %}
+  {% endif %}
+
+  {% assign has_price = false %}
+  {% if srv.formatted_price != blank or srv.price != blank %}
+    {% assign has_price = true %}
+  {% endif %}
+
+  {% if is_rtl %}
+    {% assign home_label = 'الرئيسية' %}
+    {% assign services_label = 'الخدمات' %}
+    {% assign categories_heading = section.settings.categories_label_ar | default: 'الحيوانات المناسبة' %}
+    {% assign price_prefix = section.settings.price_prefix_ar | default: 'ابتداءً من' %}
+    {% assign cta_label = section.settings.cta_text_ar | default: 'تواصل معنا' %}
+    {% assign rating_value = section.settings.rating_value_ar | default: '4.9 من 5' %}
+    {% assign rating_label = section.settings.rating_label_ar | default: 'تقييم عملائنا' %}
+  {% else %}
+    {% assign home_label = 'Home' %}
+    {% assign services_label = 'Services' %}
+    {% assign categories_heading = section.settings.categories_label | default: 'Categories' %}
+    {% assign price_prefix = section.settings.price_prefix | default: 'Starting from' %}
+    {% assign cta_label = section.settings.cta_text | default: 'Contact Us' %}
+    {% assign rating_value = section.settings.rating_value | default: '4.9 / 5' %}
+    {% assign rating_label = section.settings.rating_label | default: 'Customer Rating' %}
+  {% endif %}
+
+  {% assign cta_url = section.settings.cta_url | default: '/contact-us' %}
+  {% assign btn_icon_type = section.settings.btn_icon_type | default: 'svg' %}
+  {% assign btn_icon_svg_path = section.settings.btn_icon_svg_path | default: 'M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z' %}
+  {% assign btn_icon_class = section.settings.btn_icon_class | default: 'fa-solid fa-paw' %}
+  {% assign btn_icon_img_raw = section.settings.btn_icon_image %}
+  {% assign btn_icon_img_url = '' %}
+  {% if btn_icon_img_raw != blank %}
+    {% if btn_icon_img_raw.url != blank %}
+      {% assign btn_icon_img_url = btn_icon_img_raw.url %}
+    {% elsif btn_icon_img_raw.src != blank %}
+      {% assign btn_icon_img_url = btn_icon_img_raw.src %}
+    {% else %}
+      {% assign btn_icon_img_url = btn_icon_img_raw | image_url %}
+    {% endif %}
+  {% endif %}
+
+  {% assign facts = section.settings.facts %}
+  {% assign srv_categories = srv.categories %}
+
+  <section
+    id="fl-sc-srv-{{ section_id }}"
+    class="fl-sc-srv fl-sc-srv--{{ sec_width }}"
+    dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+    data-service-catalog-surface="service"
+    data-section-id="{{ section_id }}"
+    style="
+      {% if bg_type == 'color' %}
+        --fl-srv-bg: {{ section.settings.section_bg | default: '#F9F9FA' }};
+      {% else %}
+        --fl-srv-bg: var(--color-background, #F9F9FA);
+      {% endif %}
+      {% if use_custom_colors %}
+        --fl-srv-title: {{ section.settings.title_color | default: '#090A0C' }};
+        --fl-srv-highlight: {{ section.settings.highlight_color | default: '#DCB101' }};
+        --fl-srv-desc: {{ section.settings.desc_color | default: '#43464C' }};
+        --fl-srv-muted: {{ section.settings.muted_color | default: '#575B62' }};
+        --fl-srv-card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+        --fl-srv-fact-border: {{ section.settings.fact_border_color | default: '#C6E2FC' }};
+        --fl-srv-fact-icon-bg: {{ section.settings.fact_icon_bg | default: '#E1F0FD' }};
+        --fl-srv-fact-icon: {{ section.settings.fact_icon_color | default: '#052846' }};
+        --fl-srv-pill-bg: {{ section.settings.category_pill_bg | default: '#E1F0FD' }};
+        --fl-srv-pill-text: {{ section.settings.category_pill_text | default: '#12558B' }};
+        --fl-srv-price: {{ section.settings.price_color | default: '#090A0C' }};
+        --fl-srv-btn-bg: {{ section.settings.btn_bg_color | default: '#FED102' }};
+        --fl-srv-btn-text: {{ section.settings.btn_text_color | default: '#090A0C' }};
+        --fl-srv-btn-icon-bg: {{ section.settings.btn_icon_bg_color | default: '#FFFFFF' }};
+        --fl-srv-btn-icon: {{ section.settings.btn_icon_color | default: '#090A0C' }};
+        --fl-srv-rating-icon-bg: {{ section.settings.rating_icon_bg | default: '#FED102' }};
+      {% else %}
+        --fl-srv-title: var(--text-color, #090A0C);
+        --fl-srv-highlight: var(--color-primary, #DCB101);
+        --fl-srv-desc: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
+        --fl-srv-muted: color-mix(in srgb, var(--text-color, #090A0C) 60%, transparent);
+        --fl-srv-card-bg: var(--color-background-card, #FFFFFF);
+        --fl-srv-fact-border: #C6E2FC;
+        --fl-srv-fact-icon-bg: var(--color-surface-soft, #E1F0FD);
+        --fl-srv-fact-icon: var(--color-secondary, #052846);
+        --fl-srv-pill-bg: var(--color-surface-soft, #E1F0FD);
+        --fl-srv-pill-text: var(--color-discrimination, #12558B);
+        --fl-srv-price: var(--text-color, #090A0C);
+        --fl-srv-btn-bg: var(--color-primary, #FED102);
+        --fl-srv-btn-text: var(--text-color, #090A0C);
+        --fl-srv-btn-icon-bg: #FFFFFF;
+        --fl-srv-btn-icon: var(--text-color, #090A0C);
+        --fl-srv-rating-icon-bg: var(--color-primary, #FED102);
+      {% endif %}
+    "
+  >
+    {% if bg_type == 'image' and bg_img_url != blank %}
+      <div class="fl-sc-srv__bg-media" aria-hidden="true">
+        <img src="{{ bg_img_url }}" alt="" loading="lazy" onerror="this.style.display='none';">
+      </div>
+    {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+      <div class="fl-sc-srv__bg-media" aria-hidden="true">
+        <video autoplay muted loop playsinline>
+          <source src="{{ section.settings.section_bg_video }}">
+        </video>
+      </div>
+    {% endif %}
+
+    <div class="fl-sc-srv__inner">
+      <div class="fl-sc-srv__hero">
+        {% if show_breadcrumb %}
+          <nav class="fl-sc-srv__breadcrumb" aria-label="Breadcrumb">
+            <a href="/">{{ home_label }}</a>
+            <span class="fl-sc-srv__bc-sep" aria-hidden="true">/</span>
+            <a href="{{ service_catalog.profile.services_url | default: '/services' }}">{{ services_label }}</a>
+            <span class="fl-sc-srv__bc-sep" aria-hidden="true">/</span>
+            <span aria-current="page">{{ raw_title }}</span>
+          </nav>
+        {% endif %}
+
+        {% if show_image and srv_img != blank %}
+          <div class="fl-sc-srv__media">
+            <img src="{{ srv_img }}" alt="{{ raw_title | escape }}" class="fl-sc-srv__img" loading="eager">
+            {% if show_rating_badge %}
+              <div class="fl-sc-srv__rating">
+                <span class="fl-sc-srv__rating-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.04l-5.7 2.99 1.09-6.34L2.78 9.2l6.37-.93L12 2.5z"/>
+                  </svg>
+                </span>
+                <div class="fl-sc-srv__rating-text">
+                  <strong class="fl-sc-srv__rating-val">{{ rating_value }}</strong>
+                  <span class="fl-sc-srv__rating-lbl">{{ rating_label }}</span>
+                </div>
+              </div>
+            {% endif %}
           </div>
         {% endif %}
-      </div>
-    {% endif %}
 
-    {% if section.settings.show_gallery != false and service_catalog.service.gallery.size > 0 %}
-      <div class="service-catalog-gallery" data-service-catalog-gallery>
-        {% for image in service_catalog.service.gallery %}<img src="{{ image }}" alt="{{ service_catalog.service.name }}" loading="lazy" tabindex="0" role="button" data-service-catalog-gallery-image>{% endfor %}
-      </div>
-    {% endif %}
+        <div class="fl-sc-srv__content">
+          {% if raw_title != blank %}
+            <h1 class="fl-sc-srv__title">
+              {% if raw_title contains '**' %}
+                {% assign heading_parts = raw_title | split: '**' %}
+                {% for part in heading_parts %}
+                  {% assign mod_val = forloop.index0 | modulo: 2 %}
+                  {% if mod_val == 1 %}
+                    <span class="fl-sc-srv__title-highlight">{{ part }}</span>
+                  {% else %}
+                    {{ part }}
+                  {% endif %}
+                {% endfor %}
+              {% elsif hl_count > 0 %}
+                {% assign title_words = raw_title | split: ' ' %}
+                {% assign total_words = title_words.size %}
+                {% assign split_at = total_words | minus: hl_count %}
+                {% if split_at > 0 %}
+                  {% for word in title_words %}
+                    {% if forloop.index <= split_at %}
+                      {{ word }} 
+                    {% endif %}
+                  {% endfor %}
+                  <span class="fl-sc-srv__title-highlight">
+                    {% for word in title_words %}
+                      {% if forloop.index > split_at %}
+                        {{ word }}{% unless forloop.last %} {% endunless %}
+                      {% endif %}
+                    {% endfor %}
+                  </span>
+                {% else %}
+                  <span class="fl-sc-srv__title-highlight">{{ raw_title }}</span>
+                {% endif %}
+              {% else %}
+                {{ raw_title }}
+              {% endif %}
+            </h1>
+          {% endif %}
 
-    {% if section.settings.show_sections != false and service_catalog.service.sections.size > 0 %}
-      <div class="service-catalog-content-sections">
-        {% for content_section in service_catalog.service.sections %}
-          {% render 'service-catalog-section', content_section: content_section, is_rtl: is_rtl %}
-        {% endfor %}
-      </div>
-    {% endif %}
+          {% if hero_desc != blank %}
+            <p class="fl-sc-srv__desc">{{ hero_desc }}</p>
+          {% endif %}
 
-    {% if section.settings.show_team != false and service_catalog.service.team_members.size > 0 %}
-      <section class="service-catalog-related">
-        <h2>{{ 'service_catalog.team.related' | t }}</h2>
-        <div class="service-catalog-inline-links">{% for member in service_catalog.service.team_members %}<a href="{{ member.url }}">{{ member.name }}</a>{% endfor %}</div>
-      </section>
-    {% endif %}
-    {% if service_catalog.service.team_members != blank %}
-      <script type="application/json" data-service-team-members>{{ service_catalog.service.team_members | json }}</script>
-    {% endif %}
-  </div>
-</section>
+          {% if show_facts and facts.size > 0 %}
+            <div class="fl-sc-srv__facts">
+              {% for fact in facts %}
+                {% assign fact_label = fact.label %}
+                {% if is_rtl and fact.label_ar != blank %}{% assign fact_label = fact.label_ar %}{% endif %}
+                {% if fact_label != blank %}
+                  <div class="fl-sc-srv__fact">
+                    <span class="fl-sc-srv__fact-icon" aria-hidden="true">
+                      <i class="{{ fact.icon_class | default: 'fa-solid fa-shield-halved' }}" aria-hidden="true"></i>
+                    </span>
+                    <span class="fl-sc-srv__fact-text">{{ fact_label }}</span>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if srv_categories.size > 0 %}
+            <div class="fl-sc-srv__cats">
+              <h2 class="fl-sc-srv__cats-title">{{ categories_heading }}</h2>
+              <div class="fl-sc-srv__cats-list">
+                {% for cat in srv_categories %}
+                  {% if cat.name != blank %}
+                    <span class="fl-sc-srv__cat-chip">{{ cat.name }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="fl-sc-srv__price-cta{% if has_price == false %} fl-sc-srv__price-cta--single{% endif %}">
+            {% if has_price %}
+              <div class="fl-sc-srv__price">
+                <span class="fl-sc-srv__price-prefix">{{ price_prefix }}</span>
+                <div class="fl-sc-srv__price-row">
+                  {% if srv.on_sale and srv.formatted_special_price != blank %}
+                    <span class="fl-sc-srv__price-amount">{{ srv.formatted_special_price }}</span>
+                    {% if srv.formatted_price != blank %}
+                      <span class="fl-sc-srv__price-old">{{ srv.formatted_price }}</span>
+                    {% endif %}
+                  {% elsif srv.formatted_price != blank %}
+                    <span class="fl-sc-srv__price-amount">{{ srv.formatted_price }}</span>
+                  {% else %}
+                    <span class="fl-sc-srv__price-amount">{{ srv.price }} {{ shop.currency | default: 'ر.س' }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+
+            <a href="{{ cta_url }}" class="fl-sc-srv__cta">
+              <span>{{ cta_label }}</span>
+              <span class="fl-sc-srv__cta-icon" aria-hidden="true">
+                {% if btn_icon_type == 'image' and btn_icon_img_url != blank %}
+                  <img src="{{ btn_icon_img_url }}" alt="" loading="lazy">
+                {% elsif btn_icon_type == 'icon_class' and btn_icon_class != blank %}
+                  <i class="{{ btn_icon_class }}" aria-hidden="true"></i>
+                {% else %}
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                    <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                    <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                    <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                    <path d="{{ btn_icon_svg_path }}"/>
+                  </svg>
+                {% endif %}
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {% if show_description and srv.description != blank %}
+        <div class="fl-sc-srv__richtext-card">
+          <div class="service-catalog-richtext">{{ srv.description }}</div>
+        </div>
+      {% endif %}
+
+      {% if show_gallery and srv.gallery.size > 0 %}
+        <div class="fl-sc-srv__gallery" data-service-catalog-gallery>
+          {% for image in srv.gallery %}
+            <img src="{{ image }}" alt="{{ raw_title | escape }}" loading="lazy" tabindex="0" role="button" data-service-catalog-gallery-image>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if show_sections and srv.sections.size > 0 %}
+        <div class="service-catalog-content-sections">
+          {% for content_section in srv.sections %}
+            {% render 'service-catalog-section', content_section: content_section, is_rtl: is_rtl %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if show_team and srv.team_members.size > 0 %}
+        <section class="service-catalog-related fl-sc-srv__team">
+          <h2>{{ 'service_catalog.team.related' | t | default: 'فريق الخدمة' }}</h2>
+          <div class="service-catalog-inline-links">
+            {% for member in srv.team_members %}
+              <a href="{{ member.url }}">{{ member.name }}</a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if srv.team_members != blank %}
+        <script type="application/json" data-service-team-members>{{ srv.team_members | json }}</script>
+      {% endif %}
+    </div>
+  </section>
 {% else %}
-<section class="gl-section service-catalog-section"><div class="gl-container"><p class="service-catalog-empty">{{ 'service_catalog.services.unavailable' | t }}</p></div></section>
+  <section class="gl-section service-catalog-section">
+    <div class="gl-container">
+      <p class="service-catalog-empty">{{ 'service_catalog.services.unavailable' | t | default: 'الخدمة غير متاحة حالياً' }}</p>
+    </div>
+  </section>
 {% endif %}
 
 <style>
-  .sc-hero-pages {
+  #fl-sc-srv-{{ section_id }} {
     position: relative;
     overflow: hidden;
-    background-color: var(--color-background);
-    background-image: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--text-color) 12%, transparent) 2px,
-      transparent 2px
-    );
-    background-size: 48px 48px;
-    background-position: center top;
-    color: var(--text-color);
-    padding: 168px 24px 88px;
-    margin-bottom: 48px;
-    font-family: var(--font-body);
+    background-color: var(--fl-srv-bg, #F9F9FA);
+    padding: 20px 0 48px;
+    font-family: var(--font-body, 'Marhey', sans-serif);
   }
 
-  .sc-hero-pages.sc-hero-pages--with-marquee {
-    margin-bottom: 0;
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
   }
 
-  .sc-hero-marquee {
-    margin-bottom: 48px;
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__bg-media img,
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
-  .sc-hero-pages__container {
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__inner {
     position: relative;
-    max-width: var(--container, 1320px);
-    margin: 0 auto;
-    min-height: 240px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .sc-hero-pages__content {
-    position: relative;
-    z-index: 2;
-    max-width: 780px;
-    margin: 0 auto;
-    text-align: center;
+    z-index: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 16px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 18px;
+    gap: 40px;
   }
 
-  .sc-hero-pages__eyebrow {
-    margin: 0;
+  #fl-sc-srv-{{ section_id }}.fl-sc-srv--full_width .fl-sc-srv__inner {
+    max-width: 100%;
+  }
+
+  /* Mobile-First Hero Stack (Matches Service Details Mobile 375: 01 · Hero) */
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--fl-srv-muted);
+    text-align: start;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__breadcrumb a:hover {
+    color: var(--fl-srv-title);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__breadcrumb [aria-current="page"] {
+    background: transparent !important;
+    color: var(--fl-srv-title) !important;
+    padding: 0 !important;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__bc-sep {
+    opacity: 0.65;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__media {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    border-radius: 32px;
+    overflow: hidden;
+    background-color: var(--fl-srv-fact-icon-bg);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating {
+    position: absolute;
+    bottom: 16px;
+    inset-inline-end: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px 12px 18px;
+    border-radius: 20px;
+    background-color: var(--fl-srv-card-bg);
+    box-shadow: 0 10px 28px rgba(26, 31, 51, 0.08);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--fl-srv-rating-icon-bg);
+    color: #090A0C;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 20px;
-    border-radius: 999px;
-    background-color: var(--color-discrimination);
-    color: var(--text-color);
-    border: 1px solid var(--text-color);
-    box-shadow: 0 3px 0 var(--text-color);
-    font-family: var(--font-heading);
-    font-size: 0.9rem;
-    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: start;
     line-height: 1.25;
   }
 
-  .sc-hero-pages__title {
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--fl-srv-title);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating-lbl {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--fl-srv-muted);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: start;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__title {
     margin: 0;
-    font-family: var(--font-heading);
-    font-size: clamp(2rem, 4.2vw, 3.35rem);
-    font-weight: 800;
-    line-height: 1.32;
-    color: var(--text-color);
-    letter-spacing: -0.01em;
+    color: var(--fl-srv-title);
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
   }
 
-  .sc-hero-pages__highlight {
-    position: relative;
-    display: inline-block;
-    z-index: 1;
-    padding-inline: 4px;
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__title-highlight {
+    color: var(--fl-srv-highlight);
   }
 
-  .sc-hero-pages__highlight::after {
-    content: "";
-    position: absolute;
-    inset-inline: -4px;
-    bottom: 0.08em;
-    height: 16px;
-    border-radius: 999px;
-    background-color: var(--color-secondary);
-    z-index: -1;
-  }
-
-  .sc-hero-pages__subtitle {
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__desc {
     margin: 0;
-    max-width: 620px;
-    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    color: var(--fl-srv-desc);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  /* Mobile Trust Strip */
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 14px 8px;
+    border-radius: 24px;
+    background-color: var(--fl-srv-card-bg);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__fact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__fact-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--fl-srv-fact-icon-bg);
+    color: var(--fl-srv-fact-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__fact-text {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--fl-srv-title);
+  }
+
+  /* Categories Chips */
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cats-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fl-srv-title);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cats-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cat-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 16px;
+    border-radius: 16px;
+    background-color: var(--fl-srv-pill-bg);
+    color: var(--fl-srv-pill-text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* Price + CTA Card */
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 28px;
+    background-color: var(--fl-srv-card-bg);
+    border: 1.5px solid var(--fl-srv-fact-icon-bg);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-cta--single {
+    justify-content: center;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: start;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-prefix {
+    font-size: 13px;
+    color: var(--fl-srv-muted);
+    line-height: 1.3;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-amount {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--fl-srv-price);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-old {
+    font-size: 14px;
+    color: var(--fl-srv-muted);
+    text-decoration: line-through;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    height: 52px;
+    padding-inline: 24px 6px;
+    padding-block: 6px;
+    gap: 10px;
+    border-radius: 40px;
+    background-color: var(--fl-srv-btn-bg);
+    color: var(--fl-srv-btn-text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.97);
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--fl-srv-btn-icon-bg);
+    color: var(--fl-srv-btn-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta-icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta-icon i {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* Rich description & gallery */
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__richtext-card {
+    background-color: var(--fl-srv-card-bg);
+    border-radius: 32px;
+    padding: 24px;
+    color: var(--fl-srv-desc);
     line-height: 1.7;
-    color: var(--text-color);
-    opacity: 0.82;
   }
 
-  .sc-hero-pages__decorations {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  .sc-hero-pages__deco {
-    position: absolute;
-    display: block;
-  }
-
-  .sc-hero-pages__deco svg {
-    display: block;
+  #fl-sc-srv-{{ section_id }} .fl-sc-srv__gallery img {
     width: 100%;
-    height: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 24px;
+    display: block;
+    cursor: pointer;
   }
 
-  .sc-hero-pages__deco--arrow {
-    inset-inline-start: clamp(12px, 5vw, 72px);
-    top: 22%;
-    width: 98px;
-    height: 60px;
-    color: var(--color-primary);
-  }
+  /* Desktop Split Hero (Matches 41Service Details Hero 1280x560) */
+  @media (min-width: 1024px) {
+    #fl-sc-srv-{{ section_id }} {
+      padding: 64px 0 96px;
+    }
 
-  .sc-hero-pages[dir="rtl"] .sc-hero-pages__deco--arrow {
-    transform: scaleX(-1);
-  }
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__inner {
+      gap: 64px;
+    }
 
-  .sc-hero-pages__deco--star {
-    inset-inline-end: clamp(8px, 4vw, 56px);
-    bottom: 6%;
-    width: 124px;
-    height: 124px;
-    color: var(--color-discrimination);
-  }
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__hero {
+      display: grid;
+      grid-template-columns: minmax(0, 696fr) minmax(0, 520fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "bc media"
+        "content media";
+      column-gap: 64px;
+      row-gap: 20px;
+      align-items: center;
+    }
 
-  @media (max-width: 1023px) {
-    .sc-hero-pages__deco--arrow {
-      width: 72px;
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__breadcrumb {
+      grid-area: bc;
+      align-self: end;
+      font-size: 14px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__media {
+      grid-area: media;
+      height: 560px;
+      border-radius: 48px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__rating {
+      bottom: 24px;
+      inset-inline-end: 24px;
+      padding: 14px 14px 14px 20px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__content {
+      grid-area: content;
+      align-self: start;
+      gap: 24px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__title {
+      font-size: clamp(40px, 3.9vw, 56px);
+      line-height: 1.25;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__desc {
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 0;
+      border-radius: 0;
+      background-color: transparent;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__fact {
+      flex-direction: row;
+      align-items: center;
+      height: 46px;
+      padding-inline: 6px 16px;
+      padding-block: 6px;
+      gap: 8px;
+      border-radius: 99px;
+      background-color: var(--fl-srv-card-bg);
+      border: 1px solid var(--fl-srv-fact-border);
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__fact-text {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__cats {
+      gap: 12px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__cats-title {
+      font-size: 16px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-cta {
+      width: fit-content;
+      min-width: 340px;
+      gap: 28px;
+      padding-inline: 32px 20px;
+      padding-block: 20px;
+      border-radius: 40px;
+      border: 0;
+      box-shadow: 0 10px 28px rgba(26, 31, 51, 0.08);
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__price-amount {
+      font-size: 32px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta {
+      height: 56px;
+      padding-inline: 32px 6px;
+      padding-block: 10px;
+      font-size: 16px;
+    }
+
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__cta-icon {
+      width: 44px;
       height: 44px;
-      top: 12%;
     }
 
-    .sc-hero-pages__deco--star {
-      width: 88px;
-      height: 88px;
-      bottom: 4%;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .sc-hero-pages {
-      padding: 124px 16px 48px;
-      margin-bottom: 32px;
-      background-size: 38px 38px;
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__gallery {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
     }
 
-    .sc-hero-pages.sc-hero-pages--with-marquee {
-      margin-bottom: 0;
-    }
-
-    .sc-hero-marquee {
-      margin-bottom: 32px;
-    }
-
-    .sc-hero-pages__container {
-      min-height: 180px;
-    }
-
-    .sc-hero-pages__content {
-      gap: 14px;
-    }
-
-    .sc-hero-pages__title {
-      font-size: 1.75rem;
-      line-height: 1.35;
-    }
-
-    .sc-hero-pages__highlight::after {
-      height: 10px;
-      bottom: 0.06em;
-    }
-
-    .sc-hero-pages__subtitle {
-      font-size: 0.9375rem;
-      line-height: 1.65;
-    }
-
-    .sc-hero-pages__decorations {
-      display: none;
+    #fl-sc-srv-{{ section_id }} .fl-sc-srv__gallery img {
+      height: 260px;
+      border-radius: 32px;
     }
   }
 </style>
 
 {% schema %}
 {
-    "name": {
-        "en": "Service Detail",
-        "ar": "تفاصيل الخدمة"
+  "name": {
+    "en": "Fluffy — Service Detail",
+    "ar": "فلافي — تفاصيل الخدمة"
+  },
+  "slug": "service-catalog-service",
+  "category": "service-catalog",
+  "preview": "",
+  "page_types": ["service"],
+  "reusable": false,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout",
+      "content_ar": "تخطيط القسم"
     },
-    "category": "service-catalog",
-    "reusable": false,
-    "page_types": [
-        "service"
-    ],
-    "settings": [
-        {
-            "type": "checkbox",
-            "id": "show_marquee",
-            "label": "Show Marquee Strip",
-            "label_ar": "إظهار شريط النص المتحرك",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_breadcrumb",
-            "label": "Show Breadcrumb",
-            "label_ar": "إظهار مسار التنقل (Breadcrumb)",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_image",
-            "label": "Show service image",
-            "label_ar": "إظهار صورة الخدمة",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_gallery",
-            "label": "Show gallery",
-            "label_ar": "إظهار المعرض",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_sections",
-            "label": "Show service sections",
-            "label_ar": "إظهار أقسام الخدمة",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_team",
-            "label": "Show team members",
-            "label_ar": "إظهار أعضاء الفريق",
-            "default": true
-        }
-    ],
-    "defaults": {
-        "show_marquee": true,
-        "show_breadcrumb": true,
-        "show_image": true,
-        "show_gallery": true,
-        "show_sections": true,
-        "show_team": true
+    {
+      "id": "section_width",
+      "type": "select",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "حاوية محددة" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "id": "show_breadcrumb",
+      "type": "checkbox",
+      "label": "Show Breadcrumb",
+      "label_ar": "إظهار مسار التنقل (Breadcrumb)",
+      "default": true
+    },
+    {
+      "id": "show_image",
+      "type": "checkbox",
+      "label": "Show Service Image",
+      "label_ar": "إظهار صورة الخدمة",
+      "default": true
+    },
+    {
+      "id": "show_description",
+      "type": "checkbox",
+      "label": "Show Full Description",
+      "label_ar": "إظهار الوصف التفصيلي للخدمة",
+      "default": true
+    },
+    {
+      "id": "show_gallery",
+      "type": "checkbox",
+      "label": "Show Gallery",
+      "label_ar": "إظهار المعرض",
+      "default": true
+    },
+    {
+      "id": "show_sections",
+      "type": "checkbox",
+      "label": "Show Service Sections",
+      "label_ar": "إظهار أقسام الخدمة",
+      "default": true
+    },
+    {
+      "id": "show_team",
+      "type": "checkbox",
+      "label": "Show Team Members",
+      "label_ar": "إظهار أعضاء الفريق",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors & Background",
+      "content_ar": "الألوان والخلفية"
+    },
+    {
+      "id": "use_custom_colors",
+      "type": "checkbox",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "id": "section_bg_type",
+      "type": "select",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None", "label_ar": "بدون" },
+        { "value": "color", "label": "Color", "label_ar": "لون" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "id": "section_bg",
+      "type": "color",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "id": "section_bg_image",
+      "type": "image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "id": "section_bg_video",
+      "type": "text",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Title & Rating Badge",
+      "content_ar": "العنوان وشارة التقييم"
+    },
+    {
+      "id": "highlight_last_words",
+      "type": "range",
+      "label": "Highlighted Last Words Count",
+      "label_ar": "عدد الكلمات الأخيرة الملوّنة",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "id": "title_color",
+      "type": "color",
+      "label": "Title Color",
+      "label_ar": "لون العنوان",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "highlight_color",
+      "type": "color",
+      "label": "Highlight Color",
+      "label_ar": "لون الكلمات الملوّنة",
+      "default": "#DCB101",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "desc_color",
+      "type": "color",
+      "label": "Description Color",
+      "label_ar": "لون الوصف",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "muted_color",
+      "type": "color",
+      "label": "Muted Text Color",
+      "label_ar": "لون النص الثانوي",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "card_bg",
+      "type": "color",
+      "label": "Cards Surface Color",
+      "label_ar": "خلفية البطاقات الداخلية",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "show_rating_badge",
+      "type": "checkbox",
+      "label": "Show Floating Rating Badge",
+      "label_ar": "إظهار شارة التقييم على الصورة",
+      "default": true
+    },
+    {
+      "id": "rating_value",
+      "type": "text",
+      "label": "Rating Value (EN)",
+      "label_ar": "قيمة التقييم (إنجليزي)",
+      "default": "4.9 / 5",
+      "visible_if": "{{ section.settings.show_rating_badge == true }}"
+    },
+    {
+      "id": "rating_value_ar",
+      "type": "text",
+      "label": "Rating Value (AR)",
+      "label_ar": "قيمة التقييم (عربي)",
+      "default": "4.9 من 5",
+      "visible_if": "{{ section.settings.show_rating_badge == true }}"
+    },
+    {
+      "id": "rating_label",
+      "type": "text",
+      "label": "Rating Label (EN)",
+      "label_ar": "تسمية التقييم (إنجليزي)",
+      "default": "Customer Rating",
+      "visible_if": "{{ section.settings.show_rating_badge == true }}"
+    },
+    {
+      "id": "rating_label_ar",
+      "type": "text",
+      "label": "Rating Label (AR)",
+      "label_ar": "تسمية التقييم (عربي)",
+      "default": "تقييم عملائنا",
+      "visible_if": "{{ section.settings.show_rating_badge == true }}"
+    },
+    {
+      "id": "rating_icon_bg",
+      "type": "color",
+      "label": "Rating Star Circle Background",
+      "label_ar": "لون خلفية نجمة التقييم",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Trust Facts Strip",
+      "content_ar": "شريط المزايا السريعة"
+    },
+    {
+      "id": "show_facts",
+      "type": "checkbox",
+      "label": "Show Trust Facts",
+      "label_ar": "إظهار شريط المزايا",
+      "default": true
+    },
+    {
+      "id": "fact_border_color",
+      "type": "color",
+      "label": "Fact Pill Border Color",
+      "label_ar": "لون إطار الميزة",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "fact_icon_bg",
+      "type": "color",
+      "label": "Fact Icon Circle Background",
+      "label_ar": "خلفية دائرة أيقونة الميزة",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "fact_icon_color",
+      "type": "color",
+      "label": "Fact Icon Color",
+      "label_ar": "لون أيقونة الميزة",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "facts",
+      "type": "repeater",
+      "label": "Trust Facts",
+      "label_ar": "عناصر شريط المزايا",
+      "visible_if": "{{ section.settings.show_facts == true }}",
+      "default": [
+        { "icon_class": "fa-solid fa-shield-halved", "label": "Verified Sitter", "label_ar": "مقدم رعاية موثّق" },
+        { "icon_class": "fa-solid fa-camera", "label": "Daily Photos", "label_ar": "صور يومية" },
+        { "icon_class": "fa-solid fa-clock", "label": "24/7 Updates", "label_ar": "متابعة 24 ساعة" }
+      ],
+      "fields": [
+        { "id": "icon_class", "type": "text", "label": "Icon Class (FontAwesome)", "label_ar": "كلاس الأيقونة", "default": "fa-solid fa-check" },
+        { "id": "label", "type": "text", "label": "Label (EN)", "label_ar": "النص (إنجليزي)", "default": "Feature" },
+        { "id": "label_ar", "type": "text", "label": "Label (AR)", "label_ar": "النص (عربي)", "default": "ميزة" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Categories, Price & CTA Button",
+      "content_ar": "التصنيفات والسعر وزر التواصل"
+    },
+    {
+      "id": "categories_label",
+      "type": "text",
+      "label": "Categories Heading (EN)",
+      "label_ar": "عنوان التصنيفات (إنجليزي)",
+      "default": "Categories"
+    },
+    {
+      "id": "categories_label_ar",
+      "type": "text",
+      "label": "Categories Heading (AR)",
+      "label_ar": "عنوان التصنيفات (عربي)",
+      "default": "الحيوانات المناسبة"
+    },
+    {
+      "id": "category_pill_bg",
+      "type": "color",
+      "label": "Category Pill Background",
+      "label_ar": "خلفية شارة التصنيف",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "category_pill_text",
+      "type": "color",
+      "label": "Category Pill Text Color",
+      "label_ar": "لون نص شارة التصنيف",
+      "default": "#12558B",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "price_prefix",
+      "type": "text",
+      "label": "Price Prefix (EN)",
+      "label_ar": "بادئة السعر (إنجليزي)",
+      "default": "Starting from"
+    },
+    {
+      "id": "price_prefix_ar",
+      "type": "text",
+      "label": "Price Prefix (AR)",
+      "label_ar": "بادئة السعر (عربي)",
+      "default": "ابتداءً من"
+    },
+    {
+      "id": "price_color",
+      "type": "color",
+      "label": "Price Color",
+      "label_ar": "لون السعر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "cta_text",
+      "type": "text",
+      "label": "CTA Button Text (EN)",
+      "label_ar": "نص زر التواصل (إنجليزي)",
+      "default": "Contact Us"
+    },
+    {
+      "id": "cta_text_ar",
+      "type": "text",
+      "label": "CTA Button Text (AR)",
+      "label_ar": "نص زر التواصل (عربي)",
+      "default": "تواصل معنا"
+    },
+    {
+      "id": "cta_url",
+      "type": "url",
+      "label": "CTA Button Link",
+      "label_ar": "رابط زر التواصل",
+      "default": "/contact-us"
+    },
+    {
+      "id": "btn_bg_color",
+      "type": "color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_text_color",
+      "type": "color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_icon_type",
+      "type": "select",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "svg",
+      "options": [
+        { "value": "svg", "label": "SVG Path", "label_ar": "مسار SVG" },
+        { "value": "icon_class", "label": "FontAwesome Class", "label_ar": "كلاس FontAwesome" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" }
+      ]
+    },
+    {
+      "id": "btn_icon_svg_path",
+      "type": "textarea",
+      "label": "Button Icon SVG Path (d attribute)",
+      "label_ar": "مسار SVG لأيقونة الزر (d)",
+      "default": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+      "visible_if": "{{ section.settings.btn_icon_type == 'svg' }}"
+    },
+    {
+      "id": "btn_icon_class",
+      "type": "text",
+      "label": "Button Icon FontAwesome Class",
+      "label_ar": "كلاس FontAwesome لأيقونة الزر",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.btn_icon_type == 'icon_class' }}"
+    },
+    {
+      "id": "btn_icon_image",
+      "type": "image",
+      "label": "Button Icon Image",
+      "label_ar": "صورة أيقونة الزر",
+      "visible_if": "{{ section.settings.btn_icon_type == 'image' }}"
+    },
+    {
+      "id": "btn_icon_bg_color",
+      "type": "color",
+      "label": "Button Icon Circle Background",
+      "label_ar": "لون خلفية دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_icon_color",
+      "type": "color",
+      "label": "Button Icon Color",
+      "label_ar": "لون أيقونة الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
     }
+  ],
+  "defaults": {
+    "section_width": "container",
+    "show_breadcrumb": true,
+    "show_image": true,
+    "show_description": true,
+    "show_gallery": true,
+    "show_sections": true,
+    "show_team": true,
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F9F9FA",
+    "section_bg_video": "",
+    "highlight_last_words": 1,
+    "title_color": "#090A0C",
+    "highlight_color": "#DCB101",
+    "desc_color": "#43464C",
+    "muted_color": "#575B62",
+    "card_bg": "#FFFFFF",
+    "show_rating_badge": true,
+    "rating_value": "4.9 / 5",
+    "rating_value_ar": "4.9 من 5",
+    "rating_label": "Customer Rating",
+    "rating_label_ar": "تقييم عملائنا",
+    "rating_icon_bg": "#FED102",
+    "show_facts": true,
+    "fact_border_color": "#C6E2FC",
+    "fact_icon_bg": "#E1F0FD",
+    "fact_icon_color": "#052846",
+    "facts": [
+      { "icon_class": "fa-solid fa-shield-halved", "label": "Verified Sitter", "label_ar": "مقدم رعاية موثّق" },
+      { "icon_class": "fa-solid fa-camera", "label": "Daily Photos", "label_ar": "صور يومية" },
+      { "icon_class": "fa-solid fa-clock", "label": "24/7 Updates", "label_ar": "متابعة 24 ساعة" }
+    ],
+    "categories_label": "Categories",
+    "categories_label_ar": "الحيوانات المناسبة",
+    "category_pill_bg": "#E1F0FD",
+    "category_pill_text": "#12558B",
+    "price_prefix": "Starting from",
+    "price_prefix_ar": "ابتداءً من",
+    "price_color": "#090A0C",
+    "cta_text": "Contact Us",
+    "cta_text_ar": "تواصل معنا",
+    "cta_url": "/contact-us",
+    "btn_bg_color": "#FED102",
+    "btn_text_color": "#090A0C",
+    "btn_icon_type": "svg",
+    "btn_icon_svg_path": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+    "btn_icon_class": "fa-solid fa-paw",
+    "btn_icon_bg_color": "#FFFFFF",
+    "btn_icon_color": "#090A0C"
+  }
 }
 {% endschema %}

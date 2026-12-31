@@ -1,0 +1,1348 @@
+{% comment %}
+  Fluffy Theme — About Platform / Image with Text Section (FL-about-platform)
+  Matches Figma: عن المنصه / About Fluffy (node-id 338:853)
+  100% Dynamic, Bilingual (AR/EN), RTL/LTR Mirrored, Responsive Desktop & Mobile, keepsuit/liquid Compliant.
+{% endcomment %}
+
+{% assign section_id = section.id | default: 'fl-about-platform' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 320%22%3E%3Crect width=%22400%22 height=%22320%22 fill=%22%23C6E2FC%22/%3E%3Cg fill=%22%2395C3EE%22%3E%3Cellipse cx=%22165%22 cy=%22140%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(-18 165 140)%22/%3E%3Cellipse cx=%22188%22 cy=%22118%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(-6 188 118)%22/%3E%3Cellipse cx=%22212%22 cy=%22118%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(6 212 118)%22/%3E%3Cellipse cx=%22235%22 cy=%22140%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(18 235 140)%22/%3E%3Cpath d=%22M200 148c-20 0-34 16-34 31 0 12 9 20 21 20 6 0 9-3 13-3s7 3 13 3c12 0 21-8 21-20 0-15-14-31-34-31z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_warm = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 380%22%3E%3Crect width=%22320%22 height=%22380%22 fill=%22%23FCE7A2%22/%3E%3Cg fill=%22%23E9C966%22%3E%3Cellipse cx=%22125%22 cy=%22170%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(-18 125 170)%22/%3E%3Cellipse cx=%22148%22 cy=%22148%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(-6 148 148)%22/%3E%3Cellipse cx=%22172%22 cy=%22148%22 rx=%2212%22 ry=%2218%22 transform=%22rotate(6 172 148)%22/%3E%3Cellipse cx=%22195%22 cy=%22170%22 rx=%2212%22 ry=%2217%22 transform=%22rotate(18 195 170)%22/%3E%3Cpath d=%22M160 178c-20 0-34 16-34 31 0 12 9 20 21 20 6 0 9-3 13-3s7 3 13 3c12 0 21-8 21-20 0-15-14-31-34-31z%22/%3E%3C/g%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+  {% assign fl_fallback_warm = fl_fallback_candidate %}
+{% endif %}
+
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+
+{% assign show_badge = true %}
+{% if section.settings.show_badge == false %}
+  {% assign show_badge = false %}
+{% endif %}
+
+{% assign show_stat = true %}
+{% if section.settings.show_stat == false %}
+  {% assign show_stat = false %}
+{% endif %}
+
+{% assign show_dots = true %}
+{% if section.settings.show_dots == false %}
+  {% assign show_dots = false %}
+{% endif %}
+
+{% assign show_button = true %}
+{% if section.settings.show_button == false %}
+  {% assign show_button = false %}
+{% endif %}
+
+{% assign show_phone = true %}
+{% if section.settings.show_phone == false %}
+  {% assign show_phone = false %}
+{% endif %}
+
+{% assign show_secondary_image = true %}
+{% if section.settings.show_secondary_image == false %}
+  {% assign show_secondary_image = false %}
+{% endif %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign badge_text = section.settings.badge_text | default: 'About Fluffy' %}
+{% if shop.locale == 'ar' %}
+  {% assign badge_text = section.settings.badge_text_ar | default: 'عن Fluffy' %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'We Care for Your Pet Like **Family**' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'نرعى حيوانك كأنه **فرد من العائلة**' %}
+{% endif %}
+
+{% assign desc_1 = section.settings.description_1 | default: 'At Fluffy, we connect you with trusted, trained pet sitters who care for your pet at your home or theirs, with real-time updates and photos so you can travel and work with peace of mind.' %}
+{% if shop.locale == 'ar' %}
+  {% assign desc_1 = section.settings.description_1_ar | default: 'في Fluffy نجمع لك جليسات موثّقات ومدرّبات يعتنين بحيوانك في بيتك أو في بيتهن، مع تحديثات وصور لحظة بلحظة، لتسافر وتعمل وأنت مرتاح البال.' %}
+{% endif %}
+
+{% assign desc_2 = section.settings.description_2 | default: "We started from a simple question: how can we travel or go to work feeling completely reassured about our pets? We couldn't find a sitter we trusted, so we built it ourselves." %}
+{% if shop.locale == 'ar' %}
+  {% assign desc_2 = section.settings.description_2_ar | default: 'بدأنا من سؤال بسيط: كيف نسافر أو نداوم على عملنا ونحن مطمئنون على حيواناتنا؟ لم نجد جليسة نثق بها فقررنا أن نبنيها بأنفسنا.' %}
+{% endif %}
+
+{% assign btn_text = section.settings.button_text | default: 'Contact Us' %}
+{% if shop.locale == 'ar' %}
+  {% assign btn_text = section.settings.button_text_ar | default: 'تواصل معنا' %}
+{% endif %}
+{% assign btn_url = section.settings.button_url | default: '/contact-us' %}
+
+{% assign phone_label = section.settings.phone_label | default: 'Call Us' %}
+{% if shop.locale == 'ar' %}
+  {% assign phone_label = section.settings.phone_label_ar | default: 'اتصل بنا' %}
+{% endif %}
+{% assign phone_number = section.settings.phone_number | default: '000 123 456 789' %}
+{% assign phone_href = phone_number | replace: ' ', '' %}
+
+{% assign stat_number = section.settings.stat_number | default: '+850' %}
+{% assign stat_label = section.settings.stat_label | default: 'Trusted Sitters' %}
+{% if shop.locale == 'ar' %}
+  {% assign stat_label = section.settings.stat_label_ar | default: 'جليسة موثّقة' %}
+{% endif %}
+
+{% assign main_img_url = fl_fallback_url %}
+{% if section.settings.main_image != blank %}
+  {% if section.settings.main_image.url != blank %}
+    {% assign main_img_url = section.settings.main_image.url %}
+  {% elsif section.settings.main_image.src != blank %}
+    {% assign main_img_url = section.settings.main_image.src %}
+  {% else %}
+    {% assign main_img_url = section.settings.main_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign sec_img_url = fl_fallback_warm %}
+{% if section.settings.secondary_image != blank %}
+  {% if section.settings.secondary_image.url != blank %}
+    {% assign sec_img_url = section.settings.secondary_image.url %}
+  {% elsif section.settings.secondary_image.src != blank %}
+    {% assign sec_img_url = section.settings.secondary_image.src %}
+  {% else %}
+    {% assign sec_img_url = section.settings.secondary_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign bg_img_url = '' %}
+{% if section.settings.section_bg_image != blank %}
+  {% if section.settings.section_bg_image.url != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.url %}
+  {% elsif section.settings.section_bg_image.src != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.src %}
+  {% else %}
+    {% assign bg_img_url = section.settings.section_bg_image | image_url %}
+  {% endif %}
+{% endif %}
+
+<section
+  id="fl-abp-{{ section_id }}"
+  class="fl-abp-section"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  style="
+    {% if bg_type == 'color' %}
+      background-color: {{ section.settings.section_bg | default: 'var(--color-background, #F8F6F0)' }};
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-abp-badge-bg: {{ section.settings.badge_bg_color | default: '#FED102' }};
+      --fl-abp-badge-text: {{ section.settings.badge_text_color | default: '#090A0C' }};
+      --fl-abp-title: {{ section.settings.title_color | default: '#090A0C' }};
+      --fl-abp-highlight: {{ section.settings.highlight_color | default: '#FED102' }};
+      --fl-abp-desc: {{ section.settings.description_color | default: '#43464C' }};
+      --fl-abp-btn-bg: {{ section.settings.button_bg_color | default: '#FED102' }};
+      --fl-abp-btn-text: {{ section.settings.button_text_color | default: '#090A0C' }};
+      --fl-abp-btn-icon-bg: {{ section.settings.button_icon_bg_color | default: '#FFFFFF' }};
+      --fl-abp-phone-bg: {{ section.settings.phone_icon_bg_color | default: '#C6E2FC' }};
+      --fl-abp-phone-icon: {{ section.settings.phone_icon_color | default: '#052846' }};
+      --fl-abp-phone-label: {{ section.settings.phone_label_color | default: '#43464C' }};
+      --fl-abp-phone-num: {{ section.settings.phone_number_color | default: '#090A0C' }};
+      --fl-abp-stat-bg: {{ section.settings.stat_bg_color | default: '#FFFFFF' }};
+      --fl-abp-stat-num: {{ section.settings.stat_number_color | default: '#052846' }};
+      --fl-abp-stat-label: {{ section.settings.stat_label_color | default: '#43464C' }};
+      --fl-abp-dots: {{ section.settings.dots_color | default: '#C6E2FC' }};
+    {% else %}
+      --fl-abp-badge-bg: var(--color-primary, #FED102);
+      --fl-abp-badge-text: var(--text-color, #090A0C);
+      --fl-abp-title: var(--text-color, #090A0C);
+      --fl-abp-highlight: var(--color-primary, #FED102);
+      --fl-abp-desc: var(--text-color-muted, #43464C);
+      --fl-abp-btn-bg: var(--color-primary, #FED102);
+      --fl-abp-btn-text: var(--text-color, #090A0C);
+      --fl-abp-btn-icon-bg: #FFFFFF;
+      --fl-abp-phone-bg: #C6E2FC;
+      --fl-abp-phone-icon: var(--color-secondary, #052846);
+      --fl-abp-phone-label: var(--text-color-muted, #43464C);
+      --fl-abp-phone-num: var(--text-color, #090A0C);
+      --fl-abp-stat-bg: #FFFFFF;
+      --fl-abp-stat-num: var(--color-secondary, #052846);
+      --fl-abp-stat-label: var(--text-color-muted, #43464C);
+      --fl-abp-dots: #C6E2FC;
+    {% endif %}
+    --fl-abp-pt-d: {{ section.settings.padding_top_desktop | default: 64 }}px;
+    --fl-abp-pb-d: {{ section.settings.padding_bottom_desktop | default: 64 }}px;
+    --fl-abp-pt-m: {{ section.settings.padding_top_mobile | default: 40 }}px;
+    --fl-abp-pb-m: {{ section.settings.padding_bottom_mobile | default: 40 }}px;
+    --fl-abp-mb-d: {{ section.settings.section_margin_bottom | default: 0 }}px;
+    --fl-abp-mb-m: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-abp-media-bg" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-abp-media-bg" aria-hidden="true">
+      <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-abp-inner {% if sec_width == 'full_width' %}fl-abp-full{% else %}fl-abp-container{% endif %}">
+    <div class="fl-abp-layout">
+      <!-- Text Column (inline-start: Right in RTL, Left in LTR) -->
+      <div class="fl-abp-content">
+        {% if show_badge and badge_text != blank %}
+          <span class="fl-abp-badge">
+            <span>{{ badge_text }}</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <ellipse cx="3.2" cy="7.1" rx="1.4" ry="1.8" transform="rotate(-18 3.2 7.1)"/>
+              <ellipse cx="6.2" cy="4.1" rx="1.4" ry="1.9" transform="rotate(-6 6.2 4.1)"/>
+              <ellipse cx="9.8" cy="4.1" rx="1.4" ry="1.9" transform="rotate(6 9.8 4.1)"/>
+              <ellipse cx="12.8" cy="7.1" rx="1.4" ry="1.8" transform="rotate(18 12.8 7.1)"/>
+              <path d="M8 7.6c-2.4 0-4 2-4 3.7 0 1.4 1.1 2.3 2.4 2.3.7 0 1.1-.4 1.6-.4s.9.4 1.6.4c1.3 0 2.4-.9 2.4-2.3 0-1.7-1.6-3.7-4-3.7z"/>
+            </svg>
+          </span>
+        {% endif %}
+
+        {% if heading_text != blank %}
+          <h2 class="fl-abp-heading">
+            {% assign h_parts = heading_text | split: '**' %}
+            {% for part in h_parts %}
+              {% assign h_mod = forloop.index | modulo: 2 %}
+              {% if h_mod == 0 %}
+                <span class="fl-abp-highlight">{{ part }}</span>
+              {% else %}
+                {{ part }}
+              {% endif %}
+            {% endfor %}
+          </h2>
+        {% endif %}
+
+        {% if desc_1 != blank or desc_2 != blank %}
+          <div class="fl-abp-descriptions">
+            {% if desc_1 != blank %}
+              <p class="fl-abp-desc">{{ desc_1 }}</p>
+            {% endif %}
+            {% if desc_2 != blank %}
+              <p class="fl-abp-desc">{{ desc_2 }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if show_button or show_phone %}
+          <div class="fl-abp-actions">
+            {% if show_button and btn_text != blank %}
+              <a href="{{ btn_url }}" class="fl-abp-btn">
+                <span class="fl-abp-btn-text">{{ btn_text }}</span>
+                <span class="fl-abp-btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                    <ellipse cx="3.2" cy="7.1" rx="1.4" ry="1.8" transform="rotate(-18 3.2 7.1)"/>
+                    <ellipse cx="6.2" cy="4.1" rx="1.4" ry="1.9" transform="rotate(-6 6.2 4.1)"/>
+                    <ellipse cx="9.8" cy="4.1" rx="1.4" ry="1.9" transform="rotate(6 9.8 4.1)"/>
+                    <ellipse cx="12.8" cy="7.1" rx="1.4" ry="1.8" transform="rotate(18 12.8 7.1)"/>
+                    <path d="M8 7.6c-2.4 0-4 2-4 3.7 0 1.4 1.1 2.3 2.4 2.3.7 0 1.1-.4 1.6-.4s.9.4 1.6.4c1.3 0 2.4-.9 2.4-2.3 0-1.7-1.6-3.7-4-3.7z"/>
+                  </svg>
+                </span>
+              </a>
+            {% endif %}
+
+            {% if show_phone and phone_number != blank %}
+              <a href="tel:{{ phone_href }}" class="fl-abp-phone">
+                <span class="fl-abp-phone-icon" aria-hidden="true">
+                  <i class="fa-solid fa-phone-volume"></i>
+                </span>
+                <span class="fl-abp-phone-meta">
+                  {% if phone_label != blank %}
+                    <span class="fl-abp-phone-label">{{ phone_label }}</span>
+                  {% endif %}
+                  <span class="fl-abp-phone-number" dir="ltr">{{ phone_number }}</span>
+                </span>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Media Collage Column (inline-end: Left in RTL, Right in LTR) -->
+      <div class="fl-abp-media-col">
+        <div class="fl-abp-collage{% unless show_secondary_image %} is-single{% endunless %}">
+          {% if show_dots %}
+            <div class="fl-abp-dots" aria-hidden="true">
+              {% for i in (1..20) %}
+                <span></span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="fl-abp-photo-main">
+            <img src="{{ main_img_url }}" alt="{{ heading_text | replace: '**', '' | escape }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+          </div>
+
+          {% if show_secondary_image %}
+            <div class="fl-abp-photo-secondary">
+              <img src="{{ sec_img_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_warm }}';">
+            </div>
+          {% endif %}
+
+          {% if show_stat and stat_number != blank %}
+            <div class="fl-abp-stat-card">
+              <span class="fl-abp-stat-number" dir="ltr">{{ stat_number }}</span>
+              {% if stat_label != blank %}
+                <span class="fl-abp-stat-label">{{ stat_label }}</span>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #fl-abp-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    padding-top: var(--fl-abp-pt-d, 64px);
+    padding-bottom: var(--fl-abp-pb-d, 64px);
+    margin-bottom: var(--fl-abp-mb-d, 0px);
+    box-sizing: border-box;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    overflow: hidden;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-media-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-media-bg img,
+  #fl-abp-{{ section_id }} .fl-abp-media-bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-inner {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-container {
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-full {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 4vw, 64px);
+  }
+
+  /* 2-Column Asymmetric Layout */
+  #fl-abp-{{ section_id }} .fl-abp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 4.5vw, 64px);
+    align-items: center;
+  }
+
+  /* Text Column */
+  #fl-abp-{{ section_id }} .fl-abp-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  /* Yellow Eyebrow Pill Badge */
+  #fl-abp-{{ section_id }} .fl-abp-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    background-color: var(--fl-abp-badge-bg, #FED102);
+    color: var(--fl-abp-badge-text, #090A0C);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-badge svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Display Heading */
+  #fl-abp-{{ section_id }} .fl-abp-heading {
+    margin: 0;
+    width: 100%;
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: clamp(34px, 3.6vw, 48px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--fl-abp-title, #090A0C);
+    word-break: break-word;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-highlight {
+    color: var(--fl-abp-highlight, #FED102);
+  }
+
+  /* Paragraphs */
+  #fl-abp-{{ section_id }} .fl-abp-descriptions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-desc {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.75;
+    color: var(--fl-abp-desc, #43464C);
+    word-break: break-word;
+  }
+
+  /* Actions Row */
+  #fl-abp-{{ section_id }} .fl-abp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-top: 8px;
+  }
+
+  /* Primary Pill CTA Button */
+  #fl-abp-{{ section_id }} .fl-abp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 54px;
+    padding-inline: 10px 24px;
+    border-radius: 999px;
+    background-color: var(--fl-abp-btn-bg, #FED102);
+    color: var(--fl-abp-btn-text, #090A0C);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: filter 0.2s ease;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-btn:hover {
+    filter: brightness(0.96);
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-btn-icon {
+    order: -1;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--fl-abp-btn-icon-bg, #FFFFFF);
+    color: var(--fl-abp-btn-text, #090A0C);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-btn-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Phone Link */
+  #fl-abp-{{ section_id }} .fl-abp-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-phone-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--fl-abp-phone-bg, #C6E2FC);
+    color: var(--fl-abp-phone-icon, #052846);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-phone-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-phone-label {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--fl-abp-phone-label, #43464C);
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-phone-number {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--fl-abp-phone-num, #090A0C);
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  /* Overlapping Dual-Photo Collage Column */
+  #fl-abp-{{ section_id }} .fl-abp-media-col {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-collage {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 600 / 470;
+    box-sizing: border-box;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-collage.is-single {
+    aspect-ratio: 600 / 400;
+  }
+
+  /* Decorative Blue Dot Grid (4 cols × 5 rows, top-start corner) */
+  #fl-abp-{{ section_id }} .fl-abp-dots {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 4%;
+    display: grid;
+    grid-template-columns: repeat(4, 8px);
+    gap: 12px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--fl-abp-dots, #C6E2FC);
+    display: block;
+  }
+
+  /* Main Large Photo (blue background, top-end corner) */
+  #fl-abp-{{ section_id }} .fl-abp-photo-main {
+    position: absolute;
+    top: 2%;
+    inset-inline-end: 0;
+    width: 80%;
+    height: 75%;
+    border-radius: 36px;
+    overflow: hidden;
+    background-color: #C6E2FC;
+    z-index: 1;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-collage.is-single .fl-abp-photo-main {
+    width: 92%;
+    height: 92%;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-photo-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Secondary Overlapping Photo (warm yellow background, bottom-start corner) */
+  #fl-abp-{{ section_id }} .fl-abp-photo-secondary {
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 42%;
+    height: 62%;
+    border-radius: 32px;
+    overflow: hidden;
+    background-color: #FCE7A2;
+    border: 6px solid #FFFFFF;
+    box-sizing: border-box;
+    z-index: 2;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-photo-secondary img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Floating White Stat Card (+850 / جليسة موثّقة) */
+  #fl-abp-{{ section_id }} .fl-abp-stat-card {
+    position: absolute;
+    bottom: 11%;
+    inset-inline-end: 6%;
+    min-width: 170px;
+    padding: 18px 26px;
+    border-radius: 26px;
+    background-color: var(--fl-abp-stat-bg, #FFFFFF);
+    box-shadow: 0 18px 40px rgba(5, 40, 70, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    z-index: 3;
+    box-sizing: border-box;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--fl-abp-stat-num, #052846);
+    unicode-bidi: isolate;
+  }
+
+  #fl-abp-{{ section_id }} .fl-abp-stat-label {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--fl-abp-stat-label, #43464C);
+    white-space: nowrap;
+  }
+
+  /* Tablet (768px - 1024px) */
+  @media (max-width: 1024px) {
+    #fl-abp-{{ section_id }} .fl-abp-layout {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-content {
+      max-width: 680px;
+      margin-inline: auto;
+      align-items: flex-start;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-collage {
+      max-width: 540px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-stat-card {
+      min-width: 150px;
+      padding: 14px 22px;
+      border-radius: 22px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-stat-number {
+      font-size: 28px;
+    }
+  }
+
+  /* Mobile (<= 767px) */
+  @media (max-width: 767px) {
+    #fl-abp-{{ section_id }} {
+      padding-top: var(--fl-abp-pt-m, 40px);
+      padding-bottom: var(--fl-abp-pb-m, 40px);
+      margin-bottom: var(--fl-abp-mb-m, 0px);
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-layout {
+      gap: 32px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-content {
+      gap: 16px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-badge {
+      height: 32px;
+      padding-inline: 14px;
+      font-size: 12px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-heading {
+      font-size: 30px;
+      line-height: 1.28;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-descriptions {
+      gap: 10px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-desc {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-actions {
+      gap: 16px;
+      width: 100%;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-btn {
+      height: 48px;
+      padding-inline: 8px 20px;
+      font-size: 15px;
+      gap: 10px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-btn-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-phone-icon {
+      width: 42px;
+      height: 42px;
+      font-size: 16px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-phone-label {
+      font-size: 12px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-phone-number {
+      font-size: 14px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-collage {
+      max-width: 100%;
+      aspect-ratio: 343 / 285;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-dots {
+      grid-template-columns: repeat(4, 6px);
+      gap: 8px;
+      inset-inline-start: 2%;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-dots span {
+      width: 6px;
+      height: 6px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-photo-main {
+      border-radius: 24px;
+      width: 82%;
+      height: 76%;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-photo-secondary {
+      border-radius: 20px;
+      border-width: 4px;
+      width: 42%;
+      height: 62%;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-stat-card {
+      min-width: 112px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      bottom: 8%;
+      inset-inline-end: 4%;
+      gap: 2px;
+      box-shadow: 0 12px 28px rgba(5, 40, 70, 0.09);
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-stat-number {
+      font-size: 22px;
+    }
+
+    #fl-abp-{{ section_id }} .fl-abp-stat-label {
+      font-size: 11px;
+    }
+  }
+</style>
+
+{% if debug_mode %}
+  <script>
+    (function () {
+      const el = document.getElementById('fl-abp-{{ section_id }}');
+      if (!el || el.dataset.initialized === 'true') return;
+      el.dataset.initialized = 'true';
+      console.info('[FL-about-platform {{ section_id }}] Initialized');
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "slug": "FL-about-platform",
+  "name": {
+    "en": "Image with Text - Fluffy",
+    "ar": "صورة مع نص - فلافي"
+  },
+  "category": "content",
+  "template": "sections/FL-about-platform.liquid",
+  "preview": "",
+  "reusable": true,
+  "page_types": [
+    "home",
+    "about-us",
+    "services",
+    "service",
+    "contact-us",
+    "custom"
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "Transparent (Theme Default)", "label_ar": "شفاف (خلفية الثيم)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video (MP4/WebM URL)", "label_ar": "فيديو (رابط MP4/WebM)" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL",
+      "label_ar": "رابط فيديو خلفية القسم",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Content",
+      "content_ar": "المحتوى"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show Eyebrow Badge",
+      "label_ar": "إظهار الشارة الترويجية",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text_ar",
+      "label": "Eyebrow Badge (Arabic)",
+      "label_ar": "العنوان الترويجي بالعربية",
+      "default": "عن Fluffy",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Eyebrow Badge (English)",
+      "label_ar": "العنوان الترويجي بالإنجليزية",
+      "default": "About Fluffy",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg_color",
+      "label": "Badge Background Color",
+      "label_ar": "لون خلفية الشارة",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge Text Color",
+      "label_ar": "لون نص الشارة",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "نرعى حيوانك كأنه **فرد من العائلة**"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "We Care for Your Pet Like **Family**"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Word Color",
+      "label_ar": "لون التمييز",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "description_1_ar",
+      "label": "First Paragraph (Arabic)",
+      "label_ar": "الفقرة الأولى بالعربية",
+      "default": "في Fluffy نجمع لك جليسات موثّقات ومدرّبات يعتنين بحيوانك في بيتك أو في بيتهن، مع تحديثات وصور لحظة بلحظة، لتسافر وتعمل وأنت مرتاح البال."
+    },
+    {
+      "type": "textarea",
+      "id": "description_1",
+      "label": "First Paragraph (English)",
+      "label_ar": "الفقرة الأولى بالإنجليزية",
+      "default": "At Fluffy, we connect you with trusted, trained pet sitters who care for your pet at your home or theirs, with real-time updates and photos so you can travel and work with peace of mind."
+    },
+    {
+      "type": "textarea",
+      "id": "description_2_ar",
+      "label": "Second Paragraph (Arabic)",
+      "label_ar": "الفقرة الثانية بالعربية",
+      "default": "بدأنا من سؤال بسيط: كيف نسافر أو نداوم على عملنا ونحن مطمئنون على حيواناتنا؟ لم نجد جليسة نثق بها فقررنا أن نبنيها بأنفسنا."
+    },
+    {
+      "type": "textarea",
+      "id": "description_2",
+      "label": "Second Paragraph (English)",
+      "label_ar": "الفقرة الثانية بالإنجليزية",
+      "default": "We started from a simple question: how can we travel or go to work feeling completely reassured about our pets? We couldn't find a sitter we trusted, so we built it ourselves."
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Color",
+      "label_ar": "لون النص الوصفي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Button & Phone",
+      "content_ar": "الزر والهاتف"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show Button",
+      "label_ar": "إضافة زر تفاعلي",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text_ar",
+      "label": "Button Text (Arabic)",
+      "label_ar": "نص الزر بالعربية",
+      "default": "تواصل معنا",
+      "visible_if": "{{ section.settings.show_button == true }}"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text (English)",
+      "label_ar": "نص الزر بالإنجليزية",
+      "default": "Contact Us",
+      "visible_if": "{{ section.settings.show_button == true }}"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button URL",
+      "label_ar": "رابط الزر",
+      "default": "/contact-us",
+      "visible_if": "{{ section.settings.show_button == true }}"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "button_icon_bg_color",
+      "label": "Button Icon Circle Color",
+      "label_ar": "لون دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "Show Phone Contact",
+      "label_ar": "إظهار رقم الهاتف",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "phone_label_ar",
+      "label": "Phone Label (Arabic)",
+      "label_ar": "عنوان الهاتف بالعربية",
+      "default": "اتصل بنا",
+      "visible_if": "{{ section.settings.show_phone == true }}"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone Label (English)",
+      "label_ar": "عنوان الهاتف بالإنجليزية",
+      "default": "Call Us",
+      "visible_if": "{{ section.settings.show_phone == true }}"
+    },
+    {
+      "type": "text",
+      "id": "phone_number",
+      "label": "Phone Number",
+      "label_ar": "رقم الهاتف",
+      "default": "000 123 456 789",
+      "visible_if": "{{ section.settings.show_phone == true }}"
+    },
+    {
+      "type": "color",
+      "id": "phone_icon_bg_color",
+      "label": "Phone Icon Circle Color",
+      "label_ar": "لون خلفية أيقونة الهاتف",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "phone_icon_color",
+      "label": "Phone Icon Color",
+      "label_ar": "لون أيقونة الهاتف",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "phone_label_color",
+      "label": "Phone Label Color",
+      "label_ar": "لون عنوان الهاتف",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "phone_number_color",
+      "label": "Phone Number Color",
+      "label_ar": "لون رقم الهاتف",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Images & Stat Card",
+      "content_ar": "الصور وبطاقة الإحصائية"
+    },
+    {
+      "type": "image",
+      "id": "main_image",
+      "label": "Main Image",
+      "label_ar": "الصورة الرئيسية"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Show Overlapping Secondary Image",
+      "label_ar": "إظهار الصورة الثانوية المتداخلة",
+      "default": true
+    },
+    {
+      "type": "image",
+      "id": "secondary_image",
+      "label": "Secondary Image",
+      "label_ar": "الصورة الثانوية",
+      "visible_if": "{{ section.settings.show_secondary_image == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show Decorative Dots",
+      "label_ar": "إظهار شبكة النقاط الزخرفية",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "dots_color",
+      "label": "Decorative Dots Color",
+      "label_ar": "لون النقاط الزخرفية",
+      "default": "#C6E2FC",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stat",
+      "label": "Show Floating Stat Card",
+      "label_ar": "إظهار بطاقة الإحصائية",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "stat_number",
+      "label": "Stat Number",
+      "label_ar": "رقم الإحصائية",
+      "default": "+850",
+      "visible_if": "{{ section.settings.show_stat == true }}"
+    },
+    {
+      "type": "text",
+      "id": "stat_label_ar",
+      "label": "Stat Label (Arabic)",
+      "label_ar": "وصف الإحصائية بالعربية",
+      "default": "جليسة موثّقة",
+      "visible_if": "{{ section.settings.show_stat == true }}"
+    },
+    {
+      "type": "text",
+      "id": "stat_label",
+      "label": "Stat Label (English)",
+      "label_ar": "وصف الإحصائية بالإنجليزية",
+      "default": "Trusted Sitters",
+      "visible_if": "{{ section.settings.show_stat == true }}"
+    },
+    {
+      "type": "color",
+      "id": "stat_bg_color",
+      "label": "Stat Card Background Color",
+      "label_ar": "لون خلفية بطاقة الإحصائية",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "stat_number_color",
+      "label": "Stat Number Color",
+      "label_ar": "لون رقم الإحصائية",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "stat_label_color",
+      "label": "Stat Label Color",
+      "label_ar": "لون وصف الإحصائية",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing",
+      "content_ar": "التخطيط والمسافات"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل الحاوية" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Padding Top – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 64,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Padding Top – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 40,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Margin Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Margin Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "show_badge": true,
+    "badge_text_ar": "عن Fluffy",
+    "badge_text": "About Fluffy",
+    "badge_bg_color": "#FED102",
+    "badge_text_color": "#090A0C",
+    "heading_ar": "نرعى حيوانك كأنه **فرد من العائلة**",
+    "heading": "We Care for Your Pet Like **Family**",
+    "title_color": "#090A0C",
+    "highlight_color": "#FED102",
+    "description_1_ar": "في Fluffy نجمع لك جليسات موثّقات ومدرّبات يعتنين بحيوانك في بيتك أو في بيتهن، مع تحديثات وصور لحظة بلحظة، لتسافر وتعمل وأنت مرتاح البال.",
+    "description_1": "At Fluffy, we connect you with trusted, trained pet sitters who care for your pet at your home or theirs, with real-time updates and photos so you can travel and work with peace of mind.",
+    "description_2_ar": "بدأنا من سؤال بسيط: كيف نسافر أو نداوم على عملنا ونحن مطمئنون على حيواناتنا؟ لم نجد جليسة نثق بها فقررنا أن نبنيها بأنفسنا.",
+    "description_2": "We started from a simple question: how can we travel or go to work feeling completely reassured about our pets? We couldn't find a sitter we trusted, so we built it ourselves.",
+    "description_color": "#43464C",
+    "show_button": true,
+    "button_text_ar": "تواصل معنا",
+    "button_text": "Contact Us",
+    "button_url": "/contact-us",
+    "button_bg_color": "#FED102",
+    "button_text_color": "#090A0C",
+    "button_icon_bg_color": "#FFFFFF",
+    "show_phone": true,
+    "phone_label_ar": "اتصل بنا",
+    "phone_label": "Call Us",
+    "phone_number": "000 123 456 789",
+    "phone_icon_bg_color": "#C6E2FC",
+    "phone_icon_color": "#052846",
+    "phone_label_color": "#43464C",
+    "phone_number_color": "#090A0C",
+    "show_secondary_image": true,
+    "show_dots": true,
+    "dots_color": "#C6E2FC",
+    "show_stat": true,
+    "stat_number": "+850",
+    "stat_label_ar": "جليسة موثّقة",
+    "stat_label": "Trusted Sitters",
+    "stat_bg_color": "#FFFFFF",
+    "stat_number_color": "#052846",
+    "stat_label_color": "#43464C",
+    "section_width": "container",
+    "padding_top_desktop": 64,
+    "padding_bottom_desktop": 64,
+    "padding_top_mobile": 40,
+    "padding_bottom_mobile": 40,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

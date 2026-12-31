@@ -598,6 +598,7 @@
 
   #fl-categories-{{ section_id }} .fl-cats__cta {
     display: inline-flex;
+    flex-direction: {% if is_rtl %}row-reverse{% else %}row{% endif %};
     align-items: center;
     justify-content: center;
     gap: 12px;
@@ -617,7 +618,7 @@
   }
 
   #fl-categories-{{ section_id }}[dir="rtl"] .fl-cats__cta {
-    padding: 6px 10px 6px 26px;
+    padding: 6px 26px 6px 10px;
   }
 
   #fl-categories-{{ section_id }} .fl-cats__cta:hover {

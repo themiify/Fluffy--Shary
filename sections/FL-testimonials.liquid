@@ -723,6 +723,12 @@
     display: block;
   }
 
+  @media (max-width: 1023px) {
+    #fl-testimonials-{{ section_id }}:not(.fl-test-has-custom-bg) {
+      background-color: #F1F8FE;
+    }
+  }
+
   #fl-testimonials-{{ section_id }} .fl-test-quote {
     margin: 0;
     font-family: inherit;
@@ -730,7 +736,7 @@
     font-size: 0.94rem;
     line-height: 1.65;
     color: var(--fl-test-quote, #43464C);
-    text-align: start;
+    text-align: center;
     flex: 1;
   }
 

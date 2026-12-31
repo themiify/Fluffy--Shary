@@ -231,6 +231,8 @@
     --fl-ft-border: {% if use_custom_colors %}{{ section.settings.footer_border_color | default: '#0E4674' }}{% else %}var(--color-discrimination, #0E4674){% endif %};
     --fl-ft-btn-bg: {% if use_custom_colors %}{{ section.settings.newsletter_btn_bg | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
     --fl-ft-btn-color: {% if use_custom_colors %}{{ section.settings.newsletter_btn_color | default: '#052846' }}{% else %}var(--color-secondary, #052846){% endif %};
+    --fl-ft-social-color: {% if use_custom_colors %}{{ section.settings.social_icon_color | default: '#F1F8FE' }}{% else %}var(--text-color-secondary, #F1F8FE){% endif %};
+    --fl-ft-social-hover: {% if use_custom_colors %}{{ section.settings.social_icon_hover_color | default: '#FED102' }}{% else %}var(--color-primary, #FED102){% endif %};
   "
 >
   {% if show_wave %}
@@ -241,6 +243,7 @@
           fill="var(--fl-ft-bg)"
         />
         <path
+          class="fl-footer__wave-stroke"
           d="M0 90C240 128 480 28 800 28C1120 28 1360 128 1600 90"
           stroke="var(--fl-ft-accent)"
           stroke-width="4"
@@ -999,14 +1002,18 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    color: var(--fl-ft-text);
+    color: var(--fl-ft-social-color, var(--fl-ft-text));
     font-size: 20px;
     text-decoration: none;
     transition: color 0.2s ease, transform 0.2s ease;
   }
 
+  #fl-footer .fl-footer__social-link i {
+    color: inherit;
+  }
+
   #fl-footer .fl-footer__social-link:hover {
-    color: var(--fl-ft-accent);
+    color: var(--fl-ft-social-hover, var(--fl-ft-accent));
     transform: translateY(-2px);
   }
 
@@ -1124,6 +1131,10 @@
       height: 44px;
     }
 
+    #fl-footer .fl-footer__wave-stroke {
+      display: none;
+    }
+
     #fl-footer .fl-footer__container {
       padding-inline: 16px;
     }
@@ -1238,6 +1249,7 @@
       border-radius: 40px;
       font-size: 17px;
       gap: 10px;
+      flex-direction: {% if is_rtl %}row-reverse{% else %}row{% endif %};
     }
 
     #fl-footer .fl-footer__nl-btn-paw {

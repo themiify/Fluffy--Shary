@@ -227,10 +227,10 @@
       --fl-hero-award-title: {{ section.settings.award_title_color | default: '#2286D2' }};
       --fl-hero-award-sub: {{ section.settings.award_subtitle_color | default: '#575B62' }};
     {% else %}
-      --fl-hero-grad-top: color-mix(in srgb, var(--color-discrimination, #0E4674) 12%, #FFFFFF);
-      --fl-hero-grad-bottom: var(--color-background, #F8F6F0);
-      --fl-hero-eyebrow: var(--text-color, #090A0C);
-      --fl-hero-title: var(--color-primary, #FED102);
+      --fl-hero-grad-top: #E1F0FD;
+      --fl-hero-grad-bottom: #F9F9FA;
+      --fl-hero-eyebrow: var(--text-color, #1C1D21);
+      --fl-hero-title: var(--color-primary, #DCB101);
       --fl-hero-subtitle: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
       --fl-hero-rec-title: var(--color-secondary, #052846);
       --fl-hero-cta-bg: var(--color-primary, #FED102);
@@ -240,16 +240,16 @@
       --fl-hero-cta-hover-text: var(--text-color-secondary, #FFFFFF);
       --fl-hero-cta-hover-icon-bg: var(--color-primary, #FED102);
       --fl-hero-cta-hover-icon: var(--text-color, #090A0C);
-      --fl-hero-card-bg: color-mix(in srgb, var(--color-discrimination, #0E4674) 22%, #FFFFFF);
+      --fl-hero-card-bg: #C6E2FC;
       --fl-hero-pillbar-bg: var(--color-background-subtle, #F1F8FE);
-      --fl-hero-pillbar-border: color-mix(in srgb, var(--color-discrimination, #0E4674) 22%, #FFFFFF);
-      --fl-hero-chip-border: var(--color-discrimination, #0E4674);
+      --fl-hero-pillbar-border: #C6E2FC;
+      --fl-hero-chip-border: #196AAA;
       --fl-hero-chip-text: var(--color-secondary, #052846);
-      --fl-hero-paw-ring: var(--color-discrimination, #0E4674);
+      --fl-hero-paw-ring: #12558B;
       --fl-hero-profile-bg: var(--color-secondary, #052846);
-      --fl-hero-profile-text: var(--text-color-secondary, #FFFFFF);
+      --fl-hero-profile-text: #FFF9E7;
       --fl-hero-profile-accent: var(--color-primary, #FED102);
-      --fl-hero-award-title: var(--color-discrimination, #0E4674);
+      --fl-hero-award-title: #2286D2;
       --fl-hero-award-sub: var(--text-color-muted, color-mix(in srgb, var(--text-color, #090A0C) 68%, transparent));
     {% endif %}
     --fl-hero-pt-d: {{ section.settings.padding_top_desktop | default: 48 }}px;
@@ -283,15 +283,21 @@
       {% endif %}
     {% endif %}
     {% if watermark_url != blank %}
-    <div class="fl-hero-paws-bg" aria-hidden="true">
-      <img
-        src="{{ watermark_url }}"
-        alt=""
-        loading="eager"
-        class="fl-hero-bg-watermark"
-        onerror="this.style.display='none';"
-      >
-    </div>
+      <div class="fl-hero-paws-bg" aria-hidden="true">
+        <img
+          src="{{ watermark_url }}"
+          alt=""
+          loading="eager"
+          class="fl-hero-bg-watermark"
+          onerror="this.style.display='none';"
+        >
+      </div>
+    {% else %}
+      <div class="fl-hero-paws-bg fl-hero-paws-bg--svg" aria-hidden="true">
+        <svg class="fl-hero-paw-wm fl-hero-paw-wm--1" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/><ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/><ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/><ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/><path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/></svg>
+        <svg class="fl-hero-paw-wm fl-hero-paw-wm--2" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/><ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/><ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/><ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/><path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/></svg>
+        <svg class="fl-hero-paw-wm fl-hero-paw-wm--3" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/><ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/><ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/><ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/><path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/></svg>
+      </div>
     {% endif %}
   {% endif %}
 
@@ -522,6 +528,42 @@
     align-items: center;
     justify-content: center;
     opacity: 1;
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-paws-bg--svg {
+    display: block;
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-paw-wm {
+    position: absolute;
+    color: #9EC5E8;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-paw-wm--1 {
+    width: 110px;
+    height: 110px;
+    top: 120px;
+    inset-inline-start: 7%;
+    transform: rotate(-18deg);
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-paw-wm--2 {
+    width: 82px;
+    height: 82px;
+    top: 150px;
+    inset-inline-end: 8%;
+    transform: rotate(22deg);
+  }
+
+  #fl-hero-{{ section_id }} .fl-hero-paw-wm--3 {
+    width: 140px;
+    height: 140px;
+    bottom: 90px;
+    inset-inline-start: 4%;
+    transform: rotate(12deg);
+    opacity: 0.12;
   }
 
   #fl-hero-{{ section_id }} .fl-hero-bg-watermark {
@@ -1130,7 +1172,7 @@
     #fl-hero-{{ section_id }} .fl-hero-description--mobile {
       display: block;
       text-align: center;
-      font-size: 14px;
+      font-size: 14px !important;
       line-height: 1.6;
       max-width: 330px;
       margin-top: 8px;

@@ -1,0 +1,1834 @@
+{% comment %}
+  Fluffy Theme — Team Members / Expert Care Team Section (FL-expert-team)
+  Matches عن المنصه: فريق الرعاية الخبير (without ratings / التقييمات)
+  Dual data_source: manual repeater OR team_picker (service_catalog.team)
+  Grid & Slider, Bilingual (AR/EN), RTL/LTR Mirrored, Responsive Desktop & Mobile, keepsuit/liquid Compliant.
+{% endcomment %}
+
+{% assign section_id = section.id | default: 'fl-expert-team' %}
+{% assign fl_fallback_raw = theme.fallback_image | default: theme.settings.fallback_image %}
+{% assign fl_fallback_url = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 320%22%3E%3Ccircle cx=%22150%22 cy=%22120%22 r=%2252%22 fill=%22%23052846%22 fill-opacity=%220.16%22/%3E%3Cpath d=%22M60 288c0-50 40-86 90-86s90 36 90 86%22 fill=%22%23052846%22 fill-opacity=%220.16%22/%3E%3C/svg%3E' %}
+{% assign fl_fallback_candidate = '' %}
+{% if fl_fallback_raw != blank %}
+  {% if fl_fallback_raw.url != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.url %}
+  {% elsif fl_fallback_raw.src != blank %}
+    {% assign fl_fallback_candidate = fl_fallback_raw.src %}
+  {% else %}
+    {% assign fl_fallback_candidate = fl_fallback_raw | image_url %}
+  {% endif %}
+{% endif %}
+{% if fl_fallback_candidate != blank %}
+  {% assign fl_fallback_url = fl_fallback_candidate %}
+{% endif %}
+
+{% assign is_rtl = false %}
+{% if request.is_rtl or shop.locale == 'ar' %}
+  {% assign is_rtl = true %}
+{% endif %}
+
+{% assign use_custom_colors = false %}
+{% if section.settings.use_custom_colors == true %}
+  {% assign use_custom_colors = true %}
+{% endif %}
+
+{% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+{% assign sec_width = section.settings.section_width | default: 'container' %}
+{% assign data_source = section.settings.data_source | default: 'manual' %}
+
+{% assign show_header = true %}
+{% if section.settings.show_header == false %}
+  {% assign show_header = false %}
+{% endif %}
+
+{% assign show_divider = true %}
+{% if section.settings.show_divider == false %}
+  {% assign show_divider = false %}
+{% endif %}
+
+{% assign show_subtitle = true %}
+{% if section.settings.show_subtitle == false %}
+  {% assign show_subtitle = false %}
+{% endif %}
+
+{% assign show_social = true %}
+{% if section.settings.show_social == false %}
+  {% assign show_social = false %}
+{% endif %}
+
+{% assign layout_mode = section.settings.layout_mode | default: 'grid' %}
+{% assign cols_desktop = section.settings.columns_desktop | default: '4' %}
+{% assign cols_tablet = section.settings.columns_tablet | default: '2' %}
+{% assign cols_mobile = section.settings.columns_mobile | default: '2' %}
+{% assign cols_mobile_grid = cols_mobile | round %}
+{% if cols_mobile_grid < 1 %}
+  {% assign cols_mobile_grid = 1 %}
+{% endif %}
+
+{% assign show_arrows = true %}
+{% if section.settings.show_arrows == false %}
+  {% assign show_arrows = false %}
+{% endif %}
+
+{% assign show_dots = true %}
+{% if section.settings.show_dots == false %}
+  {% assign show_dots = false %}
+{% endif %}
+
+{% assign slider_loop = false %}
+{% if section.settings.loop == true %}
+  {% assign slider_loop = true %}
+{% endif %}
+
+{% assign slider_autoplay = false %}
+{% if section.settings.autoplay == true %}
+  {% assign slider_autoplay = true %}
+{% endif %}
+
+{% assign autoplay_speed = section.settings.autoplay_speed | default: 4000 %}
+
+{% assign debug_mode = false %}
+{% if section.settings.debug_mode == true %}
+  {% assign debug_mode = true %}
+{% endif %}
+
+{% assign heading_text = section.settings.heading | default: 'Our Expert **Care** Team' %}
+{% if shop.locale == 'ar' %}
+  {% assign heading_text = section.settings.heading_ar | default: 'فريق **الرعاية** الخبير' %}
+{% endif %}
+
+{% assign subtitle_text = section.settings.subtitle | default: 'A dedicated team overseeing every service and caring for every detail of your pet.' %}
+{% if shop.locale == 'ar' %}
+  {% assign subtitle_text = section.settings.subtitle_ar | default: 'فريق متخصص يشرف على جودة كل خدمة ويتابع تفاصيل رعاية حيوانك.' %}
+{% endif %}
+
+{% assign bg_img_url = '' %}
+{% if section.settings.section_bg_image != blank %}
+  {% if section.settings.section_bg_image.url != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.url %}
+  {% elsif section.settings.section_bg_image.src != blank %}
+    {% assign bg_img_url = section.settings.section_bg_image.src %}
+  {% else %}
+    {% assign bg_img_url = section.settings.section_bg_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign divider_icon_type = section.settings.divider_icon_type | default: 'paw' %}
+{% assign divider_img_url = '' %}
+{% if section.settings.divider_icon_image != blank %}
+  {% if section.settings.divider_icon_image.url != blank %}
+    {% assign divider_img_url = section.settings.divider_icon_image.url %}
+  {% elsif section.settings.divider_icon_image.src != blank %}
+    {% assign divider_img_url = section.settings.divider_icon_image.src %}
+  {% else %}
+    {% assign divider_img_url = section.settings.divider_icon_image | image_url %}
+  {% endif %}
+{% endif %}
+
+{% assign global_team = service_catalog.team %}
+{% assign picked_members = section.settings.team_ids %}
+{% assign manual_members = section.settings.members %}
+{% assign use_picked = false %}
+{% assign members_list = manual_members %}
+
+{% if data_source == 'team_picker' %}
+  {% assign use_picked = true %}
+  {% if picked_members != blank and picked_members.size > 0 %}
+    {% assign members_list = picked_members %}
+  {% elsif global_team != blank and global_team.size > 0 %}
+    {% assign members_list = global_team %}
+  {% else %}
+    {% assign members_list = blank %}
+  {% endif %}
+{% endif %}
+
+{% assign social_platforms = 'linkedin,youtube,twitter,facebook,instagram,whatsapp,snapchat,tiktok,website' | split: ',' %}
+
+{% assign prev_label = translations.common.previous | default: 'Previous' %}
+{% assign next_label = translations.common.next | default: 'Next' %}
+{% if shop.locale == 'ar' %}
+  {% assign prev_label = translations.common.previous | default: 'السابق' %}
+  {% assign next_label = translations.common.next | default: 'التالي' %}
+{% endif %}
+
+<section
+  id="fl-et-{{ section_id }}"
+  class="fl-et-section"
+  dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-source="{{ data_source }}"
+  data-layout-mode="{{ layout_mode }}"
+  data-loop="{% if slider_loop %}true{% else %}false{% endif %}"
+  data-autoplay="{% if slider_autoplay %}true{% else %}false{% endif %}"
+  data-autoplay-speed="{{ autoplay_speed }}"
+  data-debug="{% if debug_mode %}true{% else %}false{% endif %}"
+  style="
+    {% if bg_type == 'color' %}
+      background-color: {{ section.settings.section_bg | default: 'var(--color-background, #F8F6F0)' }};
+    {% endif %}
+    {% if use_custom_colors %}
+      --fl-et-divider-line: {{ section.settings.divider_line_color | default: '#FED102' }};
+      --fl-et-divider-icon: {{ section.settings.divider_icon_color | default: '#FED102' }};
+      --fl-et-title: {{ section.settings.title_color | default: '#090A0C' }};
+      --fl-et-highlight: {{ section.settings.highlight_color | default: '#EBBF02' }};
+      --fl-et-subtitle: {{ section.settings.subtitle_color | default: '#43464C' }};
+      --fl-et-card-bg: {{ section.settings.card_bg_color | default: '#FFFFFF' }};
+      --fl-et-name: {{ section.settings.member_name_color | default: '#052846' }};
+      --fl-et-role: {{ section.settings.member_role_color | default: '#575B62' }};
+      --fl-et-social: {{ section.settings.social_color | default: '#052846' }};
+    {% else %}
+      --fl-et-divider-line: var(--color-primary, #FED102);
+      --fl-et-divider-icon: var(--color-primary, #FED102);
+      --fl-et-title: var(--text-color, #090A0C);
+      --fl-et-highlight: var(--color-primary, #EBBF02);
+      --fl-et-subtitle: var(--text-color-muted, #43464C);
+      --fl-et-card-bg: var(--color-background-card, #FFFFFF);
+      --fl-et-name: var(--color-secondary, #052846);
+      --fl-et-role: var(--text-color-muted, #575B62);
+      --fl-et-social: var(--color-secondary, #052846);
+    {% endif %}
+    --fl-et-cols-d: {{ cols_desktop }};
+    --fl-et-cols-t: {{ cols_tablet }};
+    --fl-et-cols-m: {{ cols_mobile_grid }};
+    --fl-et-cols-m-slide: {{ cols_mobile }};
+    --fl-et-pt-d: {{ section.settings.padding_top_desktop | default: 56 }}px;
+    --fl-et-pb-d: {{ section.settings.padding_bottom_desktop | default: 56 }}px;
+    --fl-et-pt-m: {{ section.settings.padding_top_mobile | default: 36 }}px;
+    --fl-et-pb-m: {{ section.settings.padding_bottom_mobile | default: 36 }}px;
+    --fl-et-mb-d: {{ section.settings.section_margin_bottom | default: 0 }}px;
+    --fl-et-mb-m: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+  "
+>
+  {% if bg_type == 'image' and bg_img_url != blank %}
+    <div class="fl-et-media-bg" aria-hidden="true">
+      <img src="{{ bg_img_url }}" alt="" loading="lazy">
+    </div>
+  {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+    <div class="fl-et-media-bg" aria-hidden="true">
+      <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+    </div>
+  {% endif %}
+
+  <div class="fl-et-inner {% if sec_width == 'full_width' %}fl-et-full{% else %}fl-et-container{% endif %}">
+    {% if show_header %}
+      <header class="fl-et-header">
+        {% if show_divider %}
+          <div class="fl-et-divider" aria-hidden="true">
+            <span class="fl-et-divider-line"></span>
+            <span class="fl-et-divider-icon">
+              {% if divider_icon_type == 'fa' and section.settings.divider_icon_class != blank %}
+                <i class="{{ section.settings.divider_icon_class }}" aria-hidden="true"></i>
+              {% elsif divider_icon_type == 'image' and divider_img_url != blank %}
+                <img src="{{ divider_img_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+              {% elsif divider_icon_type == 'custom_svg' and section.settings.divider_icon_svg != blank %}
+                {{ section.settings.divider_icon_svg }}
+              {% else %}
+                <svg viewBox="0 0 36 36" width="36" height="36" fill="currentColor" aria-hidden="true">
+                  <ellipse cx="7.2" cy="15.8" rx="3.1" ry="4.1" transform="rotate(-18 7.2 15.8)"/>
+                  <ellipse cx="13.8" cy="9.2" rx="3.1" ry="4.3" transform="rotate(-6 13.8 9.2)"/>
+                  <ellipse cx="22.2" cy="9.2" rx="3.1" ry="4.3" transform="rotate(6 22.2 9.2)"/>
+                  <ellipse cx="28.8" cy="15.8" rx="3.1" ry="4.1" transform="rotate(18 28.8 15.8)"/>
+                  <path d="M18 17c-5.4 0-9.1 4.5-9.1 8.4 0 3.2 2.6 5.3 5.5 5.3 1.5 0 2.5-.9 3.6-.9s2.1.9 3.6.9c2.9 0 5.5-2.1 5.5-5.3 0-3.9-3.7-8.4-9.1-8.4z"/>
+                </svg>
+              {% endif %}
+            </span>
+            <span class="fl-et-divider-line"></span>
+          </div>
+        {% endif %}
+
+        {% if heading_text != blank %}
+          <h2 class="fl-et-heading">
+            {% assign h_parts = heading_text | split: '**' %}
+            {% for part in h_parts %}
+              {% assign h_mod = forloop.index | modulo: 2 %}
+              {% if h_mod == 0 %}
+                <span class="fl-et-highlight">{{ part }}</span>
+              {% else %}
+                {{ part }}
+              {% endif %}
+            {% endfor %}
+          </h2>
+        {% endif %}
+
+        {% if show_subtitle and subtitle_text != blank %}
+          <p class="fl-et-subtitle">{{ subtitle_text }}</p>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% if members_list != blank and members_list.size > 0 %}
+      <div class="fl-et-shell{% if layout_mode == 'slider' %} is-slider{% endif %}">
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-et-arrow fl-et-arrow--prev"
+            aria-label="{{ prev_label }}"
+            data-dir="prev"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        <div class="fl-et-track" role="list">
+          {% for member in members_list %}
+            {% assign m_name = '' %}
+            {% assign m_role = '' %}
+            {% assign m_img = '' %}
+            {% assign m_url = '' %}
+            {% assign m_social = blank %}
+            {% assign bg_mod = forloop.index | modulo: 4 %}
+            {% assign photo_bg = '#FDE8A6' %}
+            {% if bg_mod == 2 %}
+              {% assign photo_bg = '#F2B441' %}
+            {% elsif bg_mod == 3 %}
+              {% assign photo_bg = '#9BC7EB' %}
+            {% elsif bg_mod == 0 %}
+              {% assign photo_bg = '#EFE0C9' %}
+            {% endif %}
+
+            {% if use_picked %}
+              {% assign member_obj = blank %}
+              {% if member.name != blank %}
+                {% assign member_obj = member %}
+              {% elsif global_team != blank and global_team.size > 0 %}
+                {% assign member_ref_str = member | append: '' %}
+                {% for gm in global_team %}
+                  {% assign gm_id_str = gm.id | append: '' %}
+                  {% if gm_id_str == member_ref_str %}
+                    {% assign member_obj = gm %}
+                    {% break %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+
+              {% if member_obj != blank %}
+                {% assign m_name = member_obj.name | default: '' %}
+                {% assign m_role = member_obj.title | default: member_obj.role | default: '' %}
+                {% assign m_url = member_obj.url | default: '' %}
+                {% assign m_social = member_obj.social_links %}
+                {% assign m_img_raw = member_obj.image | default: member_obj.avatar %}
+                {% if m_img_raw != blank %}
+                  {% if m_img_raw.url != blank %}
+                    {% assign m_img = m_img_raw.url %}
+                  {% elsif m_img_raw.src != blank %}
+                    {% assign m_img = m_img_raw.src %}
+                  {% else %}
+                    {% assign m_img = m_img_raw %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% else %}
+              {% assign m_name = member.name | default: '' %}
+              {% if shop.locale == 'ar' and member.name_ar != blank %}
+                {% assign m_name = member.name_ar %}
+              {% endif %}
+              {% assign m_role = member.role | default: '' %}
+              {% if shop.locale == 'ar' and member.role_ar != blank %}
+                {% assign m_role = member.role_ar %}
+              {% endif %}
+              {% assign m_url = member.profile_url | default: '' %}
+              {% if member.photo_bg != blank and use_custom_colors %}
+                {% assign photo_bg = member.photo_bg %}
+              {% endif %}
+              {% assign m_img_raw = member.image %}
+              {% if m_img_raw != blank %}
+                {% if m_img_raw.url != blank %}
+                  {% assign m_img = m_img_raw.url %}
+                {% elsif m_img_raw.src != blank %}
+                  {% assign m_img = m_img_raw.src %}
+                {% else %}
+                  {% assign m_img = m_img_raw | image_url %}
+                {% endif %}
+              {% endif %}
+            {% endif %}
+
+            {% if m_name != blank or m_img != blank %}
+              <article
+                class="fl-et-card"
+                role="listitem"
+                {% if use_custom_colors and use_picked == false %}
+                  style="
+                    {% if member.card_bg != blank %}--fl-et-card-bg: {{ member.card_bg }};{% endif %}
+                    {% if member.name_color != blank %}--fl-et-name: {{ member.name_color }};{% endif %}
+                    {% if member.role_color != blank %}--fl-et-role: {{ member.role_color }};{% endif %}
+                  "
+                {% endif %}
+              >
+                <div class="fl-et-photo-wrap" style="background-color: {{ photo_bg }};">
+                  {% if m_url != blank %}
+                    <a href="{{ m_url }}" class="fl-et-photo-link" aria-label="{{ m_name | escape }}">
+                      <img src="{% if m_img != blank %}{{ m_img }}{% else %}{{ fl_fallback_url }}{% endif %}" alt="{{ m_name | escape }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+                    </a>
+                  {% else %}
+                    <img src="{% if m_img != blank %}{{ m_img }}{% else %}{{ fl_fallback_url }}{% endif %}" alt="{{ m_name | escape }}" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+                  {% endif %}
+                </div>
+
+                <div class="fl-et-body">
+                  {% if m_name != blank %}
+                    <h3 class="fl-et-name">
+                      {% if m_url != blank %}
+                        <a href="{{ m_url }}">{{ m_name }}</a>
+                      {% else %}
+                        {{ m_name }}
+                      {% endif %}
+                    </h3>
+                  {% endif %}
+
+                  {% if m_role != blank %}
+                    <p class="fl-et-role">{{ m_role }}</p>
+                  {% endif %}
+
+                  {% if show_social %}
+                    {% if use_picked %}
+                      {% assign has_social = false %}
+                      {% if m_social != blank %}
+                        {% for platform in social_platforms %}
+                          {% assign s_url = m_social[platform] %}
+                          {% if s_url != blank %}{% assign has_social = true %}{% endif %}
+                        {% endfor %}
+                      {% endif %}
+                      {% if has_social %}
+                        <div class="fl-et-socials">
+                          {% for platform in social_platforms %}
+                            {% assign s_url = m_social[platform] %}
+                            {% if s_url != blank %}
+                              <a href="{{ s_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform }}" class="fl-et-social-link">
+                                {% case platform %}
+                                  {% when 'facebook' %}<i class="fa-brands fa-facebook"></i>
+                                  {% when 'twitter' %}<i class="fa-brands fa-x-twitter"></i>
+                                  {% when 'youtube' %}<i class="fa-brands fa-youtube"></i>
+                                  {% when 'linkedin' %}<i class="fa-brands fa-linkedin"></i>
+                                  {% when 'instagram' %}<i class="fa-brands fa-instagram"></i>
+                                  {% when 'whatsapp' %}<i class="fa-brands fa-whatsapp"></i>
+                                  {% when 'snapchat' %}<i class="fa-brands fa-snapchat"></i>
+                                  {% when 'tiktok' %}<i class="fa-brands fa-tiktok"></i>
+                                  {% else %}<i class="fa-solid fa-globe"></i>
+                                {% endcase %}
+                              </a>
+                            {% endif %}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    {% else %}
+                      {% assign has_manual_social = false %}
+                      {% if member.linkedin_url != blank or member.youtube_url != blank or member.twitter_url != blank or member.facebook_url != blank or member.instagram_url != blank %}
+                        {% assign has_manual_social = true %}
+                      {% endif %}
+                      {% if has_manual_social %}
+                        <div class="fl-et-socials">
+                          {% if member.linkedin_url != blank %}
+                            <a href="{{ member.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="fl-et-social-link"><i class="fa-brands fa-linkedin"></i></a>
+                          {% endif %}
+                          {% if member.youtube_url != blank %}
+                            <a href="{{ member.youtube_url }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="fl-et-social-link"><i class="fa-brands fa-youtube"></i></a>
+                          {% endif %}
+                          {% if member.twitter_url != blank %}
+                            <a href="{{ member.twitter_url }}" target="_blank" rel="noopener noreferrer" aria-label="X" class="fl-et-social-link"><i class="fa-brands fa-x-twitter"></i></a>
+                          {% endif %}
+                          {% if member.facebook_url != blank %}
+                            <a href="{{ member.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="fl-et-social-link"><i class="fa-brands fa-facebook"></i></a>
+                          {% endif %}
+                          {% if member.instagram_url != blank %}
+                            <a href="{{ member.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="fl-et-social-link"><i class="fa-brands fa-instagram"></i></a>
+                          {% endif %}
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </article>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        {% if layout_mode == 'slider' and show_arrows %}
+          <button
+            type="button"
+            class="fl-et-arrow fl-et-arrow--next"
+            aria-label="{{ next_label }}"
+            data-dir="next"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        {% if layout_mode == 'slider' and show_dots %}
+          <div class="fl-et-dots" aria-label="Slide pagination"></div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #fl-et-{{ section_id }} {
+    position: relative;
+    width: 100%;
+    padding-top: var(--fl-et-pt-d, 56px);
+    padding-bottom: var(--fl-et-pb-d, 56px);
+    margin-bottom: var(--fl-et-mb-d, 0px);
+    box-sizing: border-box;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+    overflow: hidden;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-media-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-media-bg img,
+  #fl-et-{{ section_id }} .fl-et-media-bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    box-sizing: border-box;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-container {
+    width: 100%;
+    max-width: var(--container, 1280px);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-full {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(16px, 4vw, 64px);
+  }
+
+  /* Header */
+  #fl-et-{{ section_id }} .fl-et-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: center;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-divider {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-divider-line {
+    width: 100px;
+    height: 3px;
+    border-radius: 1.5px;
+    background-color: var(--fl-et-divider-line, #FED102);
+    flex-shrink: 0;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-divider-icon {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-et-divider-icon, #FED102);
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-divider-icon svg,
+  #fl-et-{{ section_id }} .fl-et-divider-icon img {
+    width: 36px;
+    height: 36px;
+    display: block;
+    object-fit: contain;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-heading {
+    margin: 0;
+    width: 100%;
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--fl-et-title, #090A0C);
+    word-break: break-word;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-highlight {
+    color: var(--fl-et-highlight, #EBBF02);
+  }
+
+  #fl-et-{{ section_id }} .fl-et-subtitle {
+    margin: 0;
+    width: 100%;
+    max-width: 640px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--fl-et-subtitle, #43464C);
+    word-break: break-word;
+  }
+
+  /* Track Wrapper */
+  #fl-et-{{ section_id }} .fl-et-shell {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-track {
+    display: grid;
+    grid-template-columns: repeat(var(--fl-et-cols-d, 4), minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Slider Mode */
+  #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-track {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    gap: 24px;
+    padding-block: 4px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-card {
+    flex: 0 0 calc((100% - (var(--fl-et-cols-d, 4) - 1) * 24px) / var(--fl-et-cols-d, 4));
+    scroll-snap-align: start;
+  }
+
+  /* Team Card (No hover lift, no ratings) */
+  #fl-et-{{ section_id }} .fl-et-card {
+    background-color: var(--fl-et-card-bg, #FFFFFF);
+    border-radius: 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(5, 40, 70, 0.04);
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* Curved Arch Portrait Frame */
+  #fl-et-{{ section_id }} .fl-et-photo-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1.05;
+    border-radius: 28px 28px 50% 50% / 28px 28px 34% 34%;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-photo-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Body */
+  #fl-et-{{ section_id }} .fl-et-body {
+    padding: 20px 18px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    flex: 1;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-name {
+    margin: 0;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--fl-et-name, #052846);
+    word-break: break-word;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-role {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--fl-et-role, #575B62);
+    word-break: break-word;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-socials {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-social-link {
+    color: var(--fl-et-social, #052846);
+    font-size: 19px;
+    line-height: 1;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Slider Arrows */
+  #fl-et-{{ section_id }} .fl-et-arrow {
+    position: absolute;
+    top: 46%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-secondary, #052846) 12%, transparent);
+    background-color: #FFFFFF;
+    color: var(--color-secondary, #052846);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(5, 40, 70, 0.1);
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-arrow:hover {
+    background-color: var(--color-primary, #FED102);
+  }
+
+  #fl-et-{{ section_id }} .fl-et-arrow--prev {
+    inset-inline-start: -18px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-arrow--next {
+    inset-inline-end: -18px;
+  }
+
+  #fl-et-{{ section_id }}[dir="rtl"] .fl-et-arrow svg {
+    transform: scaleX(-1);
+  }
+
+  #fl-et-{{ section_id }} .fl-et-arrow.is-disabled,
+  #fl-et-{{ section_id }} .fl-et-arrow:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+    transform: translateY(-50%);
+  }
+
+  /* Slider Dots */
+  #fl-et-{{ section_id }} .fl-et-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-secondary, #052846) 18%, transparent);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  #fl-et-{{ section_id }} .fl-et-dot.is-active {
+    width: 26px;
+    background-color: var(--fl-et-divider-line, var(--color-primary, #FED102));
+  }
+
+  /* Tablet (768px - 1024px) */
+  @media (max-width: 1024px) {
+    #fl-et-{{ section_id }} .fl-et-inner {
+      gap: 32px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-divider-line {
+      width: 72px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-heading {
+      font-size: 36px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-subtitle {
+      font-size: 15px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-track {
+      grid-template-columns: repeat(var(--fl-et-cols-t, 2), minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-track {
+      gap: 18px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-card {
+      flex: 0 0 calc((100% - (var(--fl-et-cols-t, 2) - 1) * 18px) / var(--fl-et-cols-t, 2));
+    }
+
+    #fl-et-{{ section_id }} .fl-et-card {
+      border-radius: 26px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-photo-wrap {
+      border-radius: 24px 24px 50% 50% / 24px 24px 32% 32%;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-arrow--prev {
+      inset-inline-start: -8px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-arrow--next {
+      inset-inline-end: -8px;
+    }
+  }
+
+  /* Mobile (<= 767px) */
+  @media (max-width: 767px) {
+    #fl-et-{{ section_id }} {
+      padding-top: var(--fl-et-pt-m, 36px);
+      padding-bottom: var(--fl-et-pb-m, 36px);
+      margin-bottom: var(--fl-et-mb-m, 0px);
+    }
+
+    #fl-et-{{ section_id }} .fl-et-inner {
+      gap: 24px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-header {
+      gap: 8px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-divider {
+      gap: 10px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-divider-line {
+      width: 56px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-divider-icon {
+      width: 28px;
+      height: 28px;
+      font-size: 22px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-divider-icon svg,
+    #fl-et-{{ section_id }} .fl-et-divider-icon img {
+      width: 28px;
+      height: 28px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-heading {
+      font-size: 28px;
+      line-height: 1.28;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-subtitle {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-track {
+      grid-template-columns: repeat(var(--fl-et-cols-m, 2), minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-track {
+      gap: 12px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-shell.is-slider .fl-et-card {
+      flex: 0 0 calc((100% - (var(--fl-et-cols-m-slide, 2) - 1) * 12px) / var(--fl-et-cols-m-slide, 2));
+    }
+
+    #fl-et-{{ section_id }} .fl-et-card {
+      border-radius: 22px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-photo-wrap {
+      border-radius: 20px 20px 50% 50% / 20px 20px 30% 30%;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-body {
+      padding: 14px 12px 18px;
+      gap: 4px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-name {
+      font-size: 15px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-role {
+      font-size: 12px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-socials {
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-social-link {
+      font-size: 16px;
+    }
+
+    #fl-et-{{ section_id }} .fl-et-arrow {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('fl-et-{{ section_id }}');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const debug = root.dataset.debug === 'true';
+    const layoutMode = root.dataset.layoutMode;
+    const log = (...args) => {
+      if (debug) console.info('[FL-expert-team {{ section_id }}]', ...args);
+    };
+
+    log('Initialized', { layoutMode, source: root.dataset.source });
+    if (layoutMode !== 'slider') return;
+
+    const track = root.querySelector('.fl-et-track');
+    const items = track ? Array.from(track.querySelectorAll('.fl-et-card')) : [];
+    const prevBtn = root.querySelector('.fl-et-arrow--prev');
+    const nextBtn = root.querySelector('.fl-et-arrow--next');
+    const dotsWrap = root.querySelector('.fl-et-dots');
+    if (!track || items.length === 0) return;
+
+    const loop = root.dataset.loop === 'true';
+    const autoplay = root.dataset.autoplay === 'true';
+    const autoplaySpeed = Math.max(1500, parseInt(root.dataset.autoplaySpeed || '4000', 10) || 4000);
+
+    let currentIndex = 0;
+    let maxIdx = 0;
+    let scrollLockUntil = 0;
+    let scrollTimer = null;
+    let autoplayTimer = null;
+
+    function getStep() {
+      if (items.length < 2) return items[0].offsetWidth;
+      return Math.max(1, Math.abs(items[1].offsetLeft - items[0].offsetLeft));
+    }
+
+    function computeMaxIdx() {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 2) return 0;
+      return Math.max(0, Math.round(maxScroll / getStep()));
+    }
+
+    function updateState() {
+      maxIdx = computeMaxIdx();
+      if (currentIndex > maxIdx) currentIndex = maxIdx;
+      if (currentIndex < 0) currentIndex = 0;
+
+      const noOverflow = maxIdx <= 0;
+      if (prevBtn) {
+        const dis = noOverflow || (!loop && currentIndex <= 0);
+        prevBtn.disabled = dis;
+        prevBtn.setAttribute('aria-disabled', dis ? 'true' : 'false');
+        prevBtn.classList.toggle('is-disabled', dis);
+      }
+      if (nextBtn) {
+        const dis = noOverflow || (!loop && currentIndex >= maxIdx);
+        nextBtn.disabled = dis;
+        nextBtn.setAttribute('aria-disabled', dis ? 'true' : 'false');
+        nextBtn.classList.toggle('is-disabled', dis);
+      }
+      if (dotsWrap) {
+        Array.from(dotsWrap.querySelectorAll('.fl-et-dot')).forEach((dot, idx) => {
+          dot.classList.toggle('is-active', idx === currentIndex);
+          dot.setAttribute('aria-current', idx === currentIndex ? 'true' : 'false');
+        });
+      }
+    }
+
+    function buildDots() {
+      if (!dotsWrap) return;
+      maxIdx = computeMaxIdx();
+      dotsWrap.innerHTML = '';
+      if (maxIdx <= 0) {
+        dotsWrap.style.display = 'none';
+        return;
+      }
+      dotsWrap.style.display = 'flex';
+      for (let i = 0; i <= maxIdx; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fl-et-dot' + (i === currentIndex ? ' is-active' : '');
+        btn.setAttribute('aria-label', 'Slide ' + (i + 1));
+        btn.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(btn);
+      }
+    }
+
+    function goTo(index) {
+      maxIdx = computeMaxIdx();
+      if (maxIdx <= 0) {
+        currentIndex = 0;
+        updateState();
+        return;
+      }
+      let target = index;
+      if (loop) {
+        if (target < 0) target = maxIdx;
+        else if (target > maxIdx) target = 0;
+      } else {
+        target = Math.max(0, Math.min(maxIdx, target));
+      }
+      currentIndex = target;
+      scrollLockUntil = Date.now() + 500;
+      const baseLeft = items[0].offsetLeft;
+      const targetLeft = items[currentIndex].offsetLeft - baseLeft;
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      log('Slider goTo', { currentIndex, maxIdx, targetLeft });
+      updateState();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+    track.addEventListener('scroll', () => {
+      if (Date.now() < scrollLockUntil) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const baseLeft = items[0].offsetLeft;
+        const currentScroll = track.scrollLeft;
+        let closest = 0;
+        let minDiff = Infinity;
+        for (let i = 0; i <= maxIdx; i++) {
+          const diff = Math.abs((items[i].offsetLeft - baseLeft) - currentScroll);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closest = i;
+          }
+        }
+        if (closest !== currentIndex) {
+          currentIndex = closest;
+          updateState();
+        }
+      }, 60);
+    }, { passive: true });
+
+    function startAutoplay() {
+      if (!autoplay || maxIdx <= 0) return;
+      stopAutoplay();
+      autoplayTimer = setInterval(() => {
+        if (loop || currentIndex < maxIdx) goTo(currentIndex + 1);
+        else goTo(0);
+      }, autoplaySpeed);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+    root.addEventListener('focusin', stopAutoplay);
+    root.addEventListener('focusout', startAutoplay);
+
+    window.addEventListener('resize', () => {
+      buildDots();
+      updateState();
+    });
+
+    buildDots();
+    updateState();
+    startAutoplay();
+  })();
+</script>
+
+{% schema %}
+{
+  "slug": "FL-expert-team",
+  "name": {
+    "en": "Team Members - Fluffy",
+    "ar": "فريق العمل - فلافي"
+  },
+  "category": "team",
+  "template": "sections/FL-expert-team.liquid",
+  "preview": "",
+  "reusable": true,
+  "page_types": [
+ 
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors",
+      "content_ar": "الألوان"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_colors",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "section_bg_type",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "Transparent (Theme Default)", "label_ar": "شفاف (خلفية الثيم)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video (MP4/WebM URL)", "label_ar": "فيديو (رابط MP4/WebM)" }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F8F6F0",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "type": "image",
+      "id": "section_bg_image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "type": "text",
+      "id": "section_bg_video",
+      "label": "Section Background Video URL",
+      "label_ar": "رابط فيديو خلفية القسم",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "عنوان القسم"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show Section Titles",
+      "label_ar": "إظهار عناوين القسم",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show Decorative Divider",
+      "label_ar": "إظهار الفاصل الزخرفي",
+      "default": true,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_line_color",
+      "label": "Divider Line Color",
+      "label_ar": "لون خط الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "select",
+      "id": "divider_icon_type",
+      "label": "Title Icon Type",
+      "label_ar": "نوع أيقونة العنوان",
+      "default": "paw",
+      "visible_if": "{{ section.settings.show_divider == true }}",
+      "options": [
+        { "value": "paw", "label": "Fluffy Paw (SVG)", "label_ar": "زخرفة فلافي (SVG)." },
+        { "value": "fa", "label": "Font Awesome Icon", "label_ar": "أيقونة Font Awesome." },
+        { "value": "image", "label": "Custom Icon Image", "label_ar": "صورة أيقونية مخصصة." },
+        { "value": "custom_svg", "label": "Custom SVG Code", "label_ar": "كود SVG مخصص." }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "divider_icon_class",
+      "label": "Font Awesome Icon Class",
+      "label_ar": "كلاس أيقونة Font Awesome",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.divider_icon_type == 'fa' }}"
+    },
+    {
+      "type": "image",
+      "id": "divider_icon_image",
+      "label": "Custom Icon Image",
+      "label_ar": "صورة الأيقونة المخصصة",
+      "visible_if": "{{ section.settings.divider_icon_type == 'image' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "divider_icon_svg",
+      "label": "Custom SVG Code",
+      "label_ar": "كود SVG مخصص",
+      "default": "",
+      "visible_if": "{{ section.settings.divider_icon_type == 'custom_svg' }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_icon_color",
+      "label": "Divider Icon Color",
+      "label_ar": "لون أيقونة الفاصل",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading_ar",
+      "label": "Main Title (Arabic)",
+      "label_ar": "العنوان الرئيسي بالعربية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "فريق **الرعاية** الخبير",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Title (English)",
+      "label_ar": "العنوان الرئيسي بالإنجليزية",
+      "info_ar": "أدخل العنوان، وضع الكلمة المراد تميزها بين نجمتين (**).",
+      "default": "Our Expert **Care** Team",
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Main Title Color",
+      "label_ar": "لون العنوان الرئيسي",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Word Color",
+      "label_ar": "لون التمييز",
+      "default": "#EBBF02",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show Subtitle",
+      "label_ar": "إضافة عنوان فرعي",
+      "default": true,
+      "visible_if": "{{ section.settings.show_header == true }}"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_ar",
+      "label": "Subtitle (Arabic)",
+      "label_ar": "العنوان الفرعي بالعربية",
+      "default": "فريق متخصص يشرف على جودة كل خدمة ويتابع تفاصيل رعاية حيوانك.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle (English)",
+      "label_ar": "العنوان الفرعي بالإنجليزية",
+      "default": "A dedicated team overseeing every service and caring for every detail of your pet.",
+      "visible_if": "{{ section.settings.show_subtitle == true }}"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle Color",
+      "label_ar": "لون العنوان الفرعي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Team Members",
+      "content_ar": "أعضاء الفريق"
+    },
+    {
+      "type": "select",
+      "id": "data_source",
+      "label": "Data Source",
+      "label_ar": "مصدر البيانات",
+      "default": "manual",
+      "options": [
+        { "value": "manual", "label": "Manual Entry", "label_ar": "إدخال يدوي" },
+        { "value": "team_picker", "label": "Select from Catalog", "label_ar": "الاختيار من الكتالوج" }
+      ]
+    },
+    {
+      "type": "team_picker",
+      "id": "team_ids",
+      "label": "Select Team Members",
+      "label_ar": "اختر أعضاء الفريق",
+      "default": [],
+      "visible_if": "{{ section.settings.data_source == 'team_picker' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show Social Icons",
+      "label_ar": "إظهار أيقونات التواصل الاجتماعي",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "social_color",
+      "label": "Social Icons Color",
+      "label_ar": "لون أيقونات التواصل",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background Color",
+      "label_ar": "لون خلفية البطاقة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "member_name_color",
+      "label": "Member Name Color",
+      "label_ar": "لون اسم العضو",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "member_role_color",
+      "label": "Member Role Color",
+      "label_ar": "لون المسمى الوظيفي",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "repeater",
+      "id": "members",
+      "label": "Team Members (Manual)",
+      "label_ar": "أعضاء الفريق (يدوي)",
+      "visible_if": "{{ section.settings.data_source == 'manual' }}",
+      "fields": [
+        {
+          "type": "image",
+          "id": "image",
+          "label": "Photo",
+          "label_ar": "الصورة"
+        },
+        {
+          "type": "color",
+          "id": "photo_bg",
+          "label": "Photo Backdrop Color",
+          "label_ar": "لون خلفية الصورة",
+          "default": "#FDE8A6",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "name_ar",
+          "label": "Name (Arabic)",
+          "label_ar": "الاسم بالعربية",
+          "default": "عبدالله القحطاني"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name (English)",
+          "label_ar": "الاسم بالإنجليزية",
+          "default": "Abdullah Al-Qahtani"
+        },
+        {
+          "type": "color",
+          "id": "name_color",
+          "label": "Name Color",
+          "label_ar": "لون الاسم",
+          "default": "#052846",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "text",
+          "id": "role_ar",
+          "label": "Role (Arabic)",
+          "label_ar": "المسمى الوظيفي بالعربية",
+          "default": "مدير الرعاية المنزلية"
+        },
+        {
+          "type": "text",
+          "id": "role",
+          "label": "Role (English)",
+          "label_ar": "المسمى الوظيفي بالإنجليزية",
+          "default": "Home Care Manager"
+        },
+        {
+          "type": "color",
+          "id": "role_color",
+          "label": "Role Color",
+          "label_ar": "لون المسمى الوظيفي",
+          "default": "#575B62",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "card_bg",
+          "label": "Card Background Color",
+          "label_ar": "لون خلفية البطاقة",
+          "default": "#FFFFFF",
+          "visible_if": "{{ section.settings.use_custom_colors == true }}"
+        },
+        {
+          "type": "url",
+          "id": "profile_url",
+          "label": "Profile Link (optional)",
+          "label_ar": "رابط الملف الشخصي (اختياري)",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "linkedin_url",
+          "label": "LinkedIn URL",
+          "label_ar": "رابط لينكدإن",
+          "default": "#"
+        },
+        {
+          "type": "url",
+          "id": "youtube_url",
+          "label": "YouTube URL",
+          "label_ar": "رابط يوتيوب",
+          "default": "#"
+        },
+        {
+          "type": "url",
+          "id": "twitter_url",
+          "label": "X (Twitter) URL",
+          "label_ar": "رابط إكس (تويتر)",
+          "default": "#"
+        },
+        {
+          "type": "url",
+          "id": "facebook_url",
+          "label": "Facebook URL",
+          "label_ar": "رابط فيسبوك",
+          "default": "#"
+        },
+        {
+          "type": "url",
+          "id": "instagram_url",
+          "label": "Instagram URL",
+          "label_ar": "رابط إنستغرام",
+          "default": ""
+        }
+      ],
+      "default": [
+        {
+          "photo_bg": "#FDE8A6",
+          "name_ar": "عبدالله القحطاني",
+          "name": "Abdullah Al-Qahtani",
+          "name_color": "#052846",
+          "role_ar": "مدير الرعاية المنزلية",
+          "role": "Home Care Manager",
+          "role_color": "#575B62",
+          "card_bg": "#FFFFFF",
+          "profile_url": "",
+          "linkedin_url": "#",
+          "youtube_url": "#",
+          "twitter_url": "#",
+          "facebook_url": "#",
+          "instagram_url": ""
+        },
+        {
+          "photo_bg": "#F2B441",
+          "name_ar": "فيصل العتيبي",
+          "name": "Faisal Al-Otaibi",
+          "name_color": "#052846",
+          "role_ar": "مشرف الإقامة المؤقتة",
+          "role": "Boarding Supervisor",
+          "role_color": "#575B62",
+          "card_bg": "#FFFFFF",
+          "profile_url": "",
+          "linkedin_url": "#",
+          "youtube_url": "#",
+          "twitter_url": "#",
+          "facebook_url": "#",
+          "instagram_url": ""
+        },
+        {
+          "photo_bg": "#9BC7EB",
+          "name_ar": "سلطان الشمري",
+          "name": "Sultan Al-Shammari",
+          "name_color": "#052846",
+          "role_ar": "أخصائي الزيارات المنزلية",
+          "role": "Home Visit Specialist",
+          "role_color": "#575B62",
+          "card_bg": "#FFFFFF",
+          "profile_url": "",
+          "linkedin_url": "#",
+          "youtube_url": "#",
+          "twitter_url": "#",
+          "facebook_url": "#",
+          "instagram_url": ""
+        },
+        {
+          "photo_bg": "#EFE0C9",
+          "name_ar": "خالد الدوسري",
+          "name": "Khalid Al-Dosari",
+          "name_color": "#052846",
+          "role_ar": "منسق رعاية السفر",
+          "role": "Travel Care Coordinator",
+          "role_color": "#575B62",
+          "card_bg": "#FFFFFF",
+          "profile_url": "",
+          "linkedin_url": "#",
+          "youtube_url": "#",
+          "twitter_url": "#",
+          "facebook_url": "#",
+          "instagram_url": ""
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout & Slider",
+      "content_ar": "التخطيط والسلايدر"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل الحاوية" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Layout Mode",
+      "label_ar": "نمط العرض",
+      "default": "grid",
+      "options": [
+        { "value": "grid", "label": "Grid", "label_ar": "شبكة" },
+        { "value": "slider", "label": "Slider", "label_ar": "سلايدر" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns – Desktop",
+      "label_ar": "عدد الأعمدة – شاشة كبيرة",
+      "default": "4",
+      "options": [
+        { "value": "2", "label": "2", "label_ar": "2" },
+        { "value": "3", "label": "3", "label_ar": "3" },
+        { "value": "4", "label": "4", "label_ar": "4" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_tablet",
+      "label": "Columns – Tablet",
+      "label_ar": "عدد الأعمدة – تابلت",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1", "label_ar": "1" },
+        { "value": "2", "label": "2", "label_ar": "2" },
+        { "value": "3", "label": "3", "label_ar": "3" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns – Mobile",
+      "label_ar": "عدد الأعمدة – جوال",
+      "default": "2",
+      "options": [
+        { "value": "1", "label": "1", "label_ar": "1" },
+        { "value": "1.25", "label": "1.25 (Peek)", "label_ar": "1.25 (معاينة)" },
+        { "value": "1.5", "label": "1.5 (Peek)", "label_ar": "1.5 (معاينة)" },
+        { "value": "2", "label": "2", "label_ar": "2" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show Arrows",
+      "label_ar": "إظهار أسهم التنقل",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show Dots",
+      "label_ar": "إظهار نقاط التنقل",
+      "default": true,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Infinite Loop",
+      "label_ar": "تكرار لا نهائي للشرائح",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "label_ar": "تشغيل الشرائح تلقائيًا",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_mode == 'slider' }}"
+    },
+    {
+      "type": "number",
+      "id": "autoplay_speed",
+      "label": "Autoplay Speed (ms)",
+      "label_ar": "مدة عرض الشريحة (بالمللي ثانية)",
+      "default": 4000,
+      "min": 1500,
+      "max": 12000,
+      "visible_if": "{{ section.settings.autoplay == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing",
+      "content_ar": "المسافات"
+    },
+    {
+      "type": "number",
+      "id": "padding_top_desktop",
+      "label": "Padding Top – Desktop (px)",
+      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "default": 56,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "padding_top_mobile",
+      "label": "Padding Top – Mobile (px)",
+      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "default": 36,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "default": 36,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom",
+      "label": "Margin Bottom – Desktop (px)",
+      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 200
+    },
+    {
+      "type": "number",
+      "id": "section_margin_bottom_mobile",
+      "label": "Margin Bottom – Mobile (px)",
+      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "default": 0,
+      "min": 0,
+      "max": 160
+    },
+    {
+      "type": "checkbox",
+      "id": "debug_mode",
+      "label": "Debug Mode",
+      "label_ar": "وضع التصحيح",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F8F6F0",
+    "section_bg_video": "",
+    "show_header": true,
+    "show_divider": true,
+    "divider_line_color": "#FED102",
+    "divider_icon_type": "paw",
+    "divider_icon_class": "fa-solid fa-paw",
+    "divider_icon_svg": "",
+    "divider_icon_color": "#FED102",
+    "heading_ar": "فريق **الرعاية** الخبير",
+    "heading": "Our Expert **Care** Team",
+    "title_color": "#090A0C",
+    "highlight_color": "#EBBF02",
+    "show_subtitle": true,
+    "subtitle_ar": "فريق متخصص يشرف على جودة كل خدمة ويتابع تفاصيل رعاية حيوانك.",
+    "subtitle": "A dedicated team overseeing every service and caring for every detail of your pet.",
+    "subtitle_color": "#43464C",
+    "data_source": "manual",
+    "team_ids": [],
+    "show_social": true,
+    "social_color": "#052846",
+    "card_bg_color": "#FFFFFF",
+    "member_name_color": "#052846",
+    "member_role_color": "#575B62",
+    "members": [
+      {
+        "photo_bg": "#FDE8A6",
+        "name_ar": "عبدالله القحطاني",
+        "name": "Abdullah Al-Qahtani",
+        "name_color": "#052846",
+        "role_ar": "مدير الرعاية المنزلية",
+        "role": "Home Care Manager",
+        "role_color": "#575B62",
+        "card_bg": "#FFFFFF",
+        "profile_url": "",
+        "linkedin_url": "#",
+        "youtube_url": "#",
+        "twitter_url": "#",
+        "facebook_url": "#",
+        "instagram_url": ""
+      },
+      {
+        "photo_bg": "#F2B441",
+        "name_ar": "فيصل العتيبي",
+        "name": "Faisal Al-Otaibi",
+        "name_color": "#052846",
+        "role_ar": "مشرف الإقامة المؤقتة",
+        "role": "Boarding Supervisor",
+        "role_color": "#575B62",
+        "card_bg": "#FFFFFF",
+        "profile_url": "",
+        "linkedin_url": "#",
+        "youtube_url": "#",
+        "twitter_url": "#",
+        "facebook_url": "#",
+        "instagram_url": ""
+      },
+      {
+        "photo_bg": "#9BC7EB",
+        "name_ar": "سلطان الشمري",
+        "name": "Sultan Al-Shammari",
+        "name_color": "#052846",
+        "role_ar": "أخصائي الزيارات المنزلية",
+        "role": "Home Visit Specialist",
+        "role_color": "#575B62",
+        "card_bg": "#FFFFFF",
+        "profile_url": "",
+        "linkedin_url": "#",
+        "youtube_url": "#",
+        "twitter_url": "#",
+        "facebook_url": "#",
+        "instagram_url": ""
+      },
+      {
+        "photo_bg": "#EFE0C9",
+        "name_ar": "خالد الدوسري",
+        "name": "Khalid Al-Dosari",
+        "name_color": "#052846",
+        "role_ar": "منسق رعاية السفر",
+        "role": "Travel Care Coordinator",
+        "role_color": "#575B62",
+        "card_bg": "#FFFFFF",
+        "profile_url": "",
+        "linkedin_url": "#",
+        "youtube_url": "#",
+        "twitter_url": "#",
+        "facebook_url": "#",
+        "instagram_url": ""
+      }
+    ],
+    "section_width": "container",
+    "layout_mode": "grid",
+    "columns_desktop": "4",
+    "columns_tablet": "2",
+    "columns_mobile": "2",
+    "show_arrows": true,
+    "show_dots": true,
+    "loop": false,
+    "autoplay": false,
+    "autoplay_speed": 4000,
+    "padding_top_desktop": 56,
+    "padding_bottom_desktop": 56,
+    "padding_top_mobile": 36,
+    "padding_bottom_mobile": 36,
+    "section_margin_bottom": 0,
+    "section_margin_bottom_mobile": 0,
+    "debug_mode": false
+  }
+}
+{% endschema %}

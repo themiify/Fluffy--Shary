@@ -296,7 +296,7 @@
   text-decoration: none;
   color: var(--text-color-light);
   align-items: center;
-  flex: 1 1 0%;
+  flex: 0 0 auto;
 }
 
 .gl-logo img {

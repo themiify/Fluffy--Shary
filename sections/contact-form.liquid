@@ -1,145 +1,251 @@
 {% comment %}
-  Contact Form & Information Section — Qimmah Theme
-  - Built from active-designe/Contact form and information.svg & Contact form and information (1).svg
-  - Preserves official GoSharry contact_form contract, data-sharry-* attributes, and api_routes
-  - Includes customizable Contact Info & Map card with grayscale-to-color hover option
+  Fluffy Theme — Contact Form & Information Section
+  Matches Figma: Contact Desktop (253:598) & Contact Mobile (375)
+  Preserves official GoSharry contact_form contract, data-sharry-* attributes, and api_routes.
+  100% Dynamic, Bilingual (AR/EN), Theme-Token Driven, keepsuit/liquid Compliant.
 {% endcomment %}
 
 {% if contact_form.enabled %}
-  {% assign is_rtl = request.is_rtl %}
-  {% if shop.locale == 'ar' %}
+  {% assign is_rtl = false %}
+  {% if request.is_rtl or shop.locale == 'ar' %}
     {% assign is_rtl = true %}
   {% endif %}
 
-  {% assign section_id = section.id | default: 'qm-contact' %}
+  {% assign section_id = section.id | default: 'fl-contact' %}
 
-  {% assign show_info_card = section.settings.show_info_card %}
-  {% if show_info_card == nil %}{% assign show_info_card = true %}{% endif %}
-  {% assign show_map = section.settings.show_map %}
-  {% if show_map == nil %}{% assign show_map = true %}{% endif %}
-  {% assign grayscale_map = section.settings.grayscale_map_image %}
-  {% if grayscale_map == nil %}{% assign grayscale_map = true %}{% endif %}
+  {% assign use_custom_colors = false %}
+  {% if section.settings.use_custom_colors == true %}
+    {% assign use_custom_colors = true %}
+  {% endif %}
+
+  {% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+  {% assign sec_width = section.settings.section_width | default: 'container' %}
+
+  {% assign show_section_header = true %}
+  {% if section.settings.show_section_header == false %}
+    {% assign show_section_header = false %}
+  {% endif %}
+
+  {% assign show_paw_divider = true %}
+  {% if section.settings.show_paw_divider == false %}
+    {% assign show_paw_divider = false %}
+  {% endif %}
+
+  {% assign show_info_card = true %}
+  {% if section.settings.show_info_card == false %}
+    {% assign show_info_card = false %}
+  {% endif %}
+
+  {% assign show_hours_card = true %}
+  {% if section.settings.show_hours_card == false %}
+    {% assign show_hours_card = false %}
+  {% endif %}
 
   {% if is_rtl %}
-    {% assign info_eyebrow = section.settings.info_eyebrow_ar | default: 'تواصل معنا' %}
-    {% assign info_title = section.settings.info_title_ar | default: 'معلومات التواصل' %}
-    {% assign info_subtitle = section.settings.info_subtitle_ar | default: 'يسعدنا تواصلك معنا، فريقنا جاهز للإجابة عن جميع استفساراتك.' %}
-    {% assign info_address = section.settings.info_address_ar | default: theme.store_address %}
-    {% assign info_hours = section.settings.info_hours_ar | default: theme.store_hours %}
-    {% assign phone_label = 'رقم الهاتف' %}
-    {% assign email_label = 'البريد الإلكتروني' %}
-    {% assign address_label = 'العنوان' %}
-    {% assign hours_label = 'ساعات العمل' %}
-    {% assign map_badge_label = 'عرض الموقع على الخريطة' %}
+    {% assign sec_heading = section.settings.section_heading_ar | default: 'تواصل **معنا**' %}
+    {% assign sec_subtitle = section.settings.section_subtitle_ar | default: 'يسعدنا سماعك! اكتب لنا أو تواصل مباشرة وسنرد عليك بأسرع وقت' %}
+    {% assign form_title_text = section.settings.form_title_ar | default: 'أرسل لنا **رسالة**' %}
+    {% assign form_subtitle_text = section.settings.form_subtitle_ar | default: 'املأ النموذج وسيتواصل معك فريقنا قريبًا.' %}
+    {% assign whatsapp_label = section.settings.whatsapp_label_ar | default: 'واتساب' %}
+    {% assign whatsapp_btn = section.settings.whatsapp_btn_ar | default: 'ابدأ محادثة' %}
+    {% assign phone_label = section.settings.phone_label_ar | default: 'الهاتف' %}
+    {% assign phone_btn = section.settings.phone_btn_ar | default: 'اتصل الآن' %}
+    {% assign email_label = section.settings.email_label_ar | default: 'البريد الإلكتروني' %}
+    {% assign email_btn = section.settings.email_btn_ar | default: 'أرسل رسالة' %}
+    {% assign hours_title = section.settings.hours_title_ar | default: 'ساعات العمل' %}
+    {% assign hours_days_1 = section.settings.hours_days_1_ar %}
+    {% assign hours_time_1 = section.settings.hours_time_1_ar | default: theme.store_hours %}
+    {% assign hours_days_2 = section.settings.hours_days_2_ar %}
+    {% assign hours_time_2 = section.settings.hours_time_2_ar %}
+    {% assign default_hours_day_label = 'أيام العمل' %}
   {% else %}
-    {% assign info_eyebrow = section.settings.info_eyebrow | default: 'Contact Us' %}
-    {% assign info_title = section.settings.info_title | default: 'Contact Information' %}
-    {% assign info_subtitle = section.settings.info_subtitle | default: "We'd love to hear from you. Our team is ready to answer all your inquiries." %}
-    {% assign info_address = section.settings.info_address | default: theme.store_address %}
-    {% assign info_hours = section.settings.info_hours | default: theme.store_hours %}
-    {% assign phone_label = 'Phone Number' %}
-    {% assign email_label = 'Email Address' %}
-    {% assign address_label = 'Address' %}
-    {% assign hours_label = 'Working Hours' %}
-    {% assign map_badge_label = 'View on Map' %}
+    {% assign sec_heading = section.settings.section_heading | default: 'Contact **Us**' %}
+    {% assign sec_subtitle = section.settings.section_subtitle | default: 'We’d love to hear from you! Write to us or reach out directly and we’ll reply as soon as possible.' %}
+    {% assign form_title_text = section.settings.form_title | default: 'Send Us a **Message**' %}
+    {% assign form_subtitle_text = section.settings.form_subtitle | default: 'Fill out the form and our team will get back to you shortly.' %}
+    {% assign whatsapp_label = section.settings.whatsapp_label | default: 'WhatsApp' %}
+    {% assign whatsapp_btn = section.settings.whatsapp_btn | default: 'Start Chat' %}
+    {% assign phone_label = section.settings.phone_label | default: 'Phone' %}
+    {% assign phone_btn = section.settings.phone_btn | default: 'Call Now' %}
+    {% assign email_label = section.settings.email_label | default: 'Email Address' %}
+    {% assign email_btn = section.settings.email_btn | default: 'Send Email' %}
+    {% assign hours_title = section.settings.hours_title | default: 'Working Hours' %}
+    {% assign hours_days_1 = section.settings.hours_days_1 %}
+    {% assign hours_time_1 = section.settings.hours_time_1 | default: theme.store_hours %}
+    {% assign hours_days_2 = section.settings.hours_days_2 %}
+    {% assign hours_time_2 = section.settings.hours_time_2 %}
+    {% assign default_hours_day_label = 'Working Days' %}
   {% endif %}
 
+  {% assign has_hours_rows = false %}
+  {% if hours_time_1 != blank or hours_time_2 != blank %}
+    {% assign has_hours_rows = true %}
+  {% endif %}
+
+  {% assign info_whatsapp = section.settings.info_whatsapp | default: theme.store_whatsapp | default: theme.store_phone %}
+  {% assign info_whatsapp_url = section.settings.social_whatsapp %}
+  {% if info_whatsapp_url == blank and info_whatsapp != blank %}
+    {% assign clean_wa = info_whatsapp | remove: ' ' | remove: '+' | remove: '-' %}
+    {% assign info_whatsapp_url = 'https://wa.me/' | append: clean_wa %}
+  {% endif %}
   {% assign info_phone = section.settings.info_phone | default: theme.store_phone %}
   {% assign info_email = section.settings.info_email | default: theme.store_email %}
-  {% assign map_img = section.settings.map_image.url | default: section.settings.map_image.src | default: section.settings.map_image %}
-  {% assign map_url = section.settings.map_url | default: '' %}
 
-  {% if section.settings.use_custom_colors == true %}
-    {% assign cf_bg = section.settings.section_bg | default: 'var(--color-background)' %}
-    {% assign cf_form_bg = section.settings.form_card_bg | default: 'var(--color-background-card, #FFFFFF)' %}
-    {% assign cf_form_text = section.settings.form_text_color | default: 'var(--text-color)' %}
-    {% assign cf_info_bg = section.settings.card_bg | default: 'var(--text-color)' %}
-    {% assign cf_info_title = section.settings.title_color | default: 'var(--text-color-secondary)' %}
-    {% assign cf_info_text = section.settings.text_color | default: 'var(--text-color-secondary)' %}
-    {% assign cf_accent = section.settings.accent_color | default: 'var(--color-primary)' %}
-    {% assign cf_highlight = section.settings.highlight_color | default: 'var(--color-discrimination)' %}
-    {% assign cf_secondary = section.settings.secondary_accent | default: 'var(--color-secondary)' %}
-    {% assign cf_btn_text = section.settings.button_text_color | default: 'var(--text-color)' %}
-  {% else %}
-    {% assign cf_bg = 'var(--color-background, #FFFFFF)' %}
-    {% assign cf_form_bg = 'var(--color-background-card, #FFFFFF)' %}
-    {% assign cf_form_text = 'var(--text-color, #052846)' %}
-    {% assign cf_info_bg = 'var(--color-secondary, #052846)' %}
-    {% assign cf_info_title = 'var(--text-color, #052846)' %}
-    {% assign cf_info_text = 'var(--text-color, #052846)' %}
-    {% assign cf_accent = 'var(--color-primary, #FED102)' %}
-    {% assign cf_highlight = 'var(--color-primary, #FED102)' %}
-    {% assign cf_secondary = 'var(--color-discrimination, #0E4674)' %}
-    {% assign cf_btn_text = 'var(--text-color, #052846)' %}
+  {% assign has_info_content = false %}
+  {% if info_whatsapp != blank or info_phone != blank or info_email != blank %}
+    {% assign has_info_content = true %}
   {% endif %}
+  {% if show_hours_card and has_hours_rows %}
+    {% assign has_info_content = true %}
+  {% endif %}
+
+  {% assign bg_img_raw = section.settings.section_bg_image %}
+  {% assign bg_img_url = '' %}
+  {% if bg_img_raw != blank %}
+    {% if bg_img_raw.url != blank %}
+      {% assign bg_img_url = bg_img_raw.url %}
+    {% elsif bg_img_raw.src != blank %}
+      {% assign bg_img_url = bg_img_raw.src %}
+    {% else %}
+      {% assign bg_img_url = bg_img_raw | image_url %}
+    {% endif %}
+  {% endif %}
+
+  {% capture sec_heading_html %}
+    {% if sec_heading contains '**' %}
+      {% assign h_parts = sec_heading | split: '**' %}
+      {% for part in h_parts %}
+        {% assign mod = forloop.index0 | modulo: 2 %}
+        {% if mod == 1 %}
+          <span class="fl-contact__accent">{{ part }}</span>
+        {% else %}
+          {{ part }}
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {{ sec_heading }}
+    {% endif %}
+  {% endcapture %}
+
+  {% capture form_title_html %}
+    {% if form_title_text contains '**' %}
+      {% assign f_parts = form_title_text | split: '**' %}
+      {% for part in f_parts %}
+        {% assign mod = forloop.index0 | modulo: 2 %}
+        {% if mod == 1 %}
+          <span class="fl-contact__accent">{{ part }}</span>
+        {% else %}
+          {{ part }}
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {{ form_title_text }}
+    {% endif %}
+  {% endcapture %}
 
   <section
     id="sharry-contact-section-{{ section_id }}"
-    class="gl-section sharry-contact-section qm-contact"
+    class="gl-section sharry-contact-section fl-contact fl-contact--{{ sec_width }}"
     dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
     data-sharry-contact-section
     data-sharry-section-id="{{ section.id }}"
-    data-grayscale-map="{{ grayscale_map }}"
     style="
-      --qm-cf-bg: {{ cf_bg }};
-      --qm-cf-form-bg: {{ cf_form_bg }};
-      --qm-cf-form-text: {{ cf_form_text }};
-      --qm-cf-info-bg: {{ cf_info_bg }};
-      --qm-cf-info-title: {{ cf_info_title }};
-      --qm-cf-info-text: {{ cf_info_text }};
-      --qm-cf-accent: {{ cf_accent }};
-      --qm-cf-highlight: {{ cf_highlight }};
-      --qm-cf-secondary: {{ cf_secondary }};
-      --qm-cf-btn-text: {{ cf_btn_text }};
-      --qm-cf-ink: var(--text-color, #052846);
-      --qm-cf-input-bg: var(--color-background-card, #FFFFFF);
-      --qm-cf-input-border: var(--color-border-soft, #C6E2FC);
-      --qm-cf-info-item-bg: var(--color-background-card, #FFFFFF);
-      --qm-cf-info-item-border: var(--color-border, #C6E2FC);
-      --qm-cf-pt-desktop: {{ section.settings.padding_top_desktop | default: 96 }}px;
-      --qm-cf-pb-desktop: {{ section.settings.padding_bottom_desktop | default: 96 }}px;
-      --qm-cf-pt-mobile: {{ section.settings.padding_top_mobile | default: 32 }}px;
-      --qm-cf-pb-mobile: {{ section.settings.padding_bottom_mobile | default: 48 }}px;
-      --qm-cf-mb-desktop: {{ section.settings.section_margin_bottom | default: 0 }}px;
-      --qm-cf-mb-mobile: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
+      {% if bg_type == 'color' %}
+        --fl-cf-bg: {{ section.settings.section_bg | default: '#FFFFFF' }};
+      {% else %}
+        --fl-cf-bg: transparent;
+      {% endif %}
+      {% if use_custom_colors %}
+        --fl-cf-form-bg: {{ section.settings.form_card_bg | default: '#FFFFFF' }};
+        --fl-cf-title: {{ section.settings.form_text_color | default: '#090A0C' }};
+        --fl-cf-accent: {{ section.settings.accent_color | default: '#FED102' }};
+        --fl-cf-accent-text: {{ section.settings.highlight_color | default: '#EBBF02' }};
+        --fl-cf-border: {{ section.settings.input_border_color | default: '#C6E2FC' }};
+        --fl-cf-btn-text: {{ section.settings.button_text_color | default: '#090A0C' }};
+        --fl-cf-info-card-bg: {{ section.settings.info_item_bg | default: '#FFFFFF' }};
+        --fl-cf-icon-bg: {{ section.settings.info_icon_bg | default: '#E1F0FD' }};
+        --fl-cf-icon-color: {{ section.settings.info_icon_color | default: '#052846' }};
+        --fl-cf-hours-bg: {{ section.settings.card_bg | default: '#052846' }};
+        --fl-cf-hours-row-bg: {{ section.settings.hours_row_bg | default: '#0E4674' }};
+        --fl-cf-hours-text: {{ section.settings.text_color | default: '#FFFFFF' }};
+      {% else %}
+        --fl-cf-form-bg: var(--color-background-card, #FFFFFF);
+        --fl-cf-title: var(--text-color, #090A0C);
+        --fl-cf-accent: var(--color-primary, #FED102);
+        --fl-cf-accent-text: var(--color-primary, #EBBF02);
+        --fl-cf-border: #C6E2FC;
+        --fl-cf-btn-text: var(--text-color, #090A0C);
+        --fl-cf-info-card-bg: var(--color-background-card, #FFFFFF);
+        --fl-cf-icon-bg: #E1F0FD;
+        --fl-cf-icon-color: var(--color-secondary, #052846);
+        --fl-cf-hours-bg: var(--color-secondary, #052846);
+        --fl-cf-hours-row-bg: var(--color-discrimination, #0E4674);
+        --fl-cf-hours-text: var(--text-color-secondary, #FFFFFF);
+      {% endif %}
+      --fl-cf-pt-desktop: {{ section.settings.padding_top_desktop | default: 64 }}px;
+      --fl-cf-pb-desktop: {{ section.settings.padding_bottom_desktop | default: 80 }}px;
+      --fl-cf-pt-mobile: {{ section.settings.padding_top_mobile | default: 36 }}px;
+      --fl-cf-pb-mobile: {{ section.settings.padding_bottom_mobile | default: 48 }}px;
+      --fl-cf-mb-desktop: {{ section.settings.section_margin_bottom | default: 0 }}px;
+      --fl-cf-mb-mobile: {{ section.settings.section_margin_bottom_mobile | default: 0 }}px;
     "
   >
-    <div class="gl-container sharry-contact-section__container qm-contact__container">
-      <header class="qm-contact__page-head">
-        <div class="qm-contact__brand-mark" aria-hidden="true">
-          <span></span>
-          <svg viewBox="0 0 40 40" fill="none">
-            <ellipse cx="20" cy="25" rx="10" ry="8" fill="var(--qm-cf-highlight)"/>
-            <ellipse cx="9" cy="16" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
-            <ellipse cx="16" cy="9" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
-            <ellipse cx="24" cy="9" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
-            <ellipse cx="31" cy="16" rx="4" ry="5" fill="var(--qm-cf-highlight)"/>
-          </svg>
-          <span></span>
-        </div>
-        <h1 class="qm-contact__page-title">
-          {% if is_rtl %}تواصل <span>معنا</span>{% else %}Contact <span>us</span>{% endif %}
-        </h1>
-        <p class="qm-contact__page-copy">
-          {% if is_rtl %}يسعدنا سماعك! اكتب لنا أو تواصل مباشرة وسنرد عليك بأسرع وقت{% else %}We’d love to hear from you. Send us a message or get in touch directly and we’ll reply as soon as we can.{% endif %}
-        </p>
-      </header>
-      <div class="qm-contact__grid{% unless show_info_card %} is-single{% endunless %}">
-        <!-- Form Card -->
-        <div class="sharry-contact-section__shell qm-contact__card qm-contact__card--form">
-          {% if section.settings.show_title != false %}
-            <h2 id="sharry-contact-title-{{ section_id }}" class="sharry-contact-section__title qm-contact__title">
-              {% if is_rtl %}أرسل لنا <span>رسالة</span>{% else %}Send us a <span>message</span>{% endif %}
-            </h2>
+    {% if bg_type == 'image' and bg_img_url != blank %}
+      <div class="fl-contact__media-bg" aria-hidden="true">
+        <img src="{{ bg_img_url }}" alt="" loading="lazy">
+      </div>
+    {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+      <div class="fl-contact__media-bg" aria-hidden="true">
+        <video src="{{ section.settings.section_bg_video }}" autoplay muted loop playsinline></video>
+      </div>
+    {% endif %}
+
+    <div class="gl-container sharry-contact-section__container fl-contact__container">
+      {% if show_section_header %}
+        <header class="fl-contact__header">
+          {% if show_paw_divider %}
+            <div class="fl-contact__divider" aria-hidden="true">
+              <span class="fl-contact__divider-line"></span>
+              <span class="fl-contact__divider-paw">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                  <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                  <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                  <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                  <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+                </svg>
+              </span>
+              <span class="fl-contact__divider-line"></span>
+            </div>
           {% endif %}
+
+          {% if sec_heading != blank %}
+            <h2 class="fl-contact__sec-title">{{ sec_heading_html }}</h2>
+          {% endif %}
+          {% if sec_subtitle != blank %}
+            <p class="fl-contact__sec-sub">{{ sec_subtitle }}</p>
+          {% endif %}
+        </header>
+      {% endif %}
+
+      <div class="fl-contact__grid{% unless show_info_card and has_info_content %} is-single{% endunless %}">
+        <!-- Form Column (Right in RTL) -->
+        <div class="sharry-contact-section__shell fl-contact__form-card">
+          {% if section.settings.show_title != false %}
+            <h3 id="sharry-contact-title-{{ section_id }}" class="sharry-contact-section__title fl-contact__form-title">
+              {% if form_title_text != blank %}{{ form_title_html }}{% else %}{{ contact_form.title }}{% endif %}
+            </h3>
+          {% endif %}
+
           {% if section.settings.show_intro != false %}
-            <p id="sharry-contact-intro-{{ section_id }}" class="sharry-contact-section__intro qm-contact__intro">
-              {% if is_rtl %}املأ النموذج وسيتواصل معك فريقنا قريبًا.{% else %}Fill out the form and our team will get back to you soon.{% endif %}
+            <p id="sharry-contact-intro-{{ section_id }}" class="sharry-contact-section__intro fl-contact__form-intro">
+              {% if form_subtitle_text != blank %}{{ form_subtitle_text }}{% else %}{{ contact_form.intro }}{% endif %}
             </p>
           {% endif %}
+
           <div
             id="sharry-contact-feedback-{{ section_id }}"
-            class="sharry-contact-form__feedback qm-contact__feedback"
+            class="sharry-contact-form__feedback fl-contact__feedback"
             data-sharry-contact-feedback
             role="status"
             aria-live="polite"
@@ -148,7 +254,7 @@
 
           <form
             id="sharry-contact-form-{{ section_id }}"
-            class="sharry-contact-form qm-contact__form"
+            class="sharry-contact-form fl-contact__form"
             action="{{ contact_form.action_url }}"
             method="post"
             enctype="multipart/form-data"
@@ -176,7 +282,7 @@
 
             <div
               id="sharry-contact-fields-{{ section_id }}"
-              class="sharry-contact-form__fields qm-contact__fields"
+              class="sharry-contact-form__fields fl-contact__fields"
               data-sharry-contact-fields
             >
               {% for field in contact_form.fields %}
@@ -190,7 +296,7 @@
                   {% if field.type == 'address' %}
                     <fieldset
                       id="{{ field_id }}"
-                      class="sharry-contact-form__field sharry-contact-form__field--address sharry-contact-form__field--full qm-contact__field qm-contact__field--full"
+                      class="sharry-contact-form__field sharry-contact-form__field--address sharry-contact-form__field--full fl-contact__field fl-contact__field--full"
                       data-sharry-contact-field="{{ field.key }}"
                       data-sharry-location
                       data-sharry-location-countries="{{ contact_form.location.countries_url }}"
@@ -199,16 +305,16 @@
                       data-sharry-location-locale="{% if is_rtl %}ar{% else %}en{% endif %}"
                       data-sharry-location-select-hint="{{ 'contact.validation.select_from_list' | t }}"
                     >
-                      <legend class="sharry-contact-form__label qm-contact__label">
+                      <legend class="sharry-contact-form__label fl-contact__label">
                         {{ field.label }}
-                        {% if field.required %}<span class="qm-contact__req" aria-hidden="true">*</span>{% endif %}
+                        {% if field.required %}<span class="fl-contact__req" aria-hidden="true">*</span>{% endif %}
                       </legend>
-                      <div class="sharry-contact-form__address-grid qm-contact__address-grid">
-                        <label for="{{ field_id }}-country" class="sharry-contact-form__address-item qm-contact__rel">
+                      <div class="sharry-contact-form__address-grid fl-contact__address-grid">
+                        <label for="{{ field_id }}-country" class="sharry-contact-form__address-item fl-contact__rel">
                           <span class="sr-only">{{ 'contact.country' | t }}</span>
                           <input
                             id="{{ field_id }}-country"
-                            class="sharry-contact-form__control qm-contact__control"
+                            class="sharry-contact-form__control fl-contact__control"
                             type="text"
                             autocomplete="off"
                             placeholder="{{ 'contact.country' | t }}"
@@ -218,11 +324,11 @@
                           <input type="hidden" name="{{ field.address_names.country }}" data-sharry-location-value="country">
                           <div class="sharry-contact-form__catalog-results" data-sharry-location-results="country" hidden></div>
                         </label>
-                        <label for="{{ field_id }}-state" class="sharry-contact-form__address-item qm-contact__rel">
+                        <label for="{{ field_id }}-state" class="sharry-contact-form__address-item fl-contact__rel">
                           <span class="sr-only">{{ 'contact.state' | t }}</span>
                           <input
                             id="{{ field_id }}-state"
-                            class="sharry-contact-form__control qm-contact__control"
+                            class="sharry-contact-form__control fl-contact__control"
                             type="text"
                             autocomplete="off"
                             placeholder="{{ 'contact.state' | t }}"
@@ -232,11 +338,11 @@
                           <input type="hidden" name="{{ field.address_names.state }}" data-sharry-location-value="state">
                           <div class="sharry-contact-form__catalog-results" data-sharry-location-results="state" hidden></div>
                         </label>
-                        <label for="{{ field_id }}-city" class="sharry-contact-form__address-item qm-contact__rel">
+                        <label for="{{ field_id }}-city" class="sharry-contact-form__address-item fl-contact__rel">
                           <span class="sr-only">{{ 'contact.city' | t }}</span>
                           <input
                             id="{{ field_id }}-city"
-                            class="sharry-contact-form__control qm-contact__control"
+                            class="sharry-contact-form__control fl-contact__control"
                             type="text"
                             autocomplete="off"
                             placeholder="{{ 'contact.city' | t }}"
@@ -252,7 +358,7 @@
                   {% elsif field.type == 'checkbox' %}
                     <label
                       id="{{ field_id }}"
-                      class="sharry-contact-form__field sharry-contact-form__field--checkbox qm-contact__field qm-contact__field--full qm-contact__checkbox"
+                      class="sharry-contact-form__field sharry-contact-form__field--checkbox fl-contact__field fl-contact__field--full fl-contact__checkbox"
                       data-sharry-contact-field="{{ field.key }}"
                     >
                       <input
@@ -263,32 +369,32 @@
                       >
                       <span>
                         {{- field.label -}}
-                        {%- if field.required -%}<span class="qm-contact__req" aria-hidden="true"> *</span>{%- endif -%}
+                        {%- if field.required -%}<span class="fl-contact__req" aria-hidden="true">*</span>{%- endif -%}
                       </span>
                     </label>
 
                   {% else %}
                     {% assign is_full = false %}
-                    {% if field.type == 'textarea' or field.type == 'email' or field.type == 'service' or field.type == 'product' or field.type == 'category' or field.type == 'file' %}
+                    {% if field.type == 'textarea' or field.type == 'email' or field.type == 'phone' or field.type == 'service' or field.type == 'product' or field.type == 'category' or field.type == 'file' %}
                       {% assign is_full = true %}
                     {% endif %}
                     <div
                       id="{{ field_id }}"
-                      class="sharry-contact-form__field qm-contact__field{% if is_full %} sharry-contact-form__field--full qm-contact__field--full{% endif %}"
+                      class="sharry-contact-form__field fl-contact__field{% if is_full %} sharry-contact-form__field--full fl-contact__field--full{% endif %}"
                       data-sharry-contact-field="{{ field.key }}"
                       data-sharry-contact-field-type="{{ field.type }}"
                     >
-                      <label for="{{ field_id }}-input" class="qm-contact__label">
+                      <label for="{{ field_id }}-input" class="fl-contact__label">
                         {{ field.label }}
-                        {% if field.required %}<span class="qm-contact__req" aria-hidden="true">*</span>{% endif %}
+                        {% if field.required %}<span class="fl-contact__req" aria-hidden="true">*</span>{% endif %}
                       </label>
 
                       {% if field.type == 'textarea' %}
                         <textarea
                           id="{{ field_id }}-input"
-                          class="sharry-contact-form__control sharry-contact-form__textarea qm-contact__control qm-contact__textarea"
+                          class="sharry-contact-form__control sharry-contact-form__textarea fl-contact__control fl-contact__textarea"
                           name="{{ field.input_name }}"
-                          rows="4"
+                          rows="5"
                           maxlength="10000"
                           placeholder="{{ field.label | escape }}"
                           {% if field.required %}required aria-required="true"{% endif %}
@@ -297,7 +403,7 @@
                       {% elsif field.type == 'service' %}
                         <select
                           id="{{ field_id }}-input"
-                          class="sharry-contact-form__control sharry-contact-form__select qm-contact__control"
+                          class="sharry-contact-form__control sharry-contact-form__select fl-contact__control"
                           name="{{ field.input_name }}"
                           {% if field.required %}required aria-required="true"{% endif %}
                         >
@@ -315,7 +421,7 @@
                       {% elsif field.type == 'select' %}
                         <select
                           id="{{ field_id }}-input"
-                          class="sharry-contact-form__control sharry-contact-form__select qm-contact__control"
+                          class="sharry-contact-form__control sharry-contact-form__select fl-contact__control"
                           name="{{ field.input_name }}"
                           {% if field.required %}required aria-required="true"{% endif %}
                         >
@@ -327,14 +433,14 @@
 
                       {% elsif field.type == 'product' or field.type == 'category' %}
                         <div
-                          class="sharry-contact-form__catalog-picker qm-contact__rel"
+                          class="sharry-contact-form__catalog-picker fl-contact__rel"
                           data-sharry-catalog-picker
                           data-picker-type="{{ field.type }}"
                           data-picker-url="{% if field.type == 'product' %}{{ api_routes.service_contact_products }}{% else %}{{ api_routes.service_contact_categories }}{% endif %}"
                         >
                           <input
                             id="{{ field_id }}-input"
-                            class="sharry-contact-form__control qm-contact__control"
+                            class="sharry-contact-form__control fl-contact__control"
                             type="search"
                             autocomplete="off"
                             placeholder="{{ field.label | escape }}"
@@ -347,10 +453,10 @@
                         </div>
 
                       {% elsif field.type == 'phone' %}
-                        <div class="sharry-contact-form__phone qm-contact__phone">
+                        <div class="sharry-contact-form__phone fl-contact__phone">
                           <select
                             id="{{ field_id }}-country-code"
-                            class="sharry-contact-form__control sharry-contact-form__country-code qm-contact__control qm-contact__country-code"
+                            class="sharry-contact-form__control sharry-contact-form__country-code fl-contact__control fl-contact__country-code"
                             name="{{ field.country_code_name }}"
                             aria-label="{% if is_rtl %}مفتاح الدولة{% else %}Country code{% endif %}"
                           >
@@ -360,33 +466,49 @@
                               </option>
                             {% endfor %}
                           </select>
-                          <input
-                            id="{{ field_id }}-input"
-                            class="sharry-contact-form__control qm-contact__control"
-                            type="tel"
-                            name="{{ field.input_name }}"
-                            inputmode="numeric"
-                            pattern="[0-9]{5,15}"
-                            maxlength="15"
-                            placeholder="{{ field.label | escape }}"
-                            {% if field.required %}required aria-required="true"{% endif %}
-                          >
+                          <div class="fl-contact__input-wrap">
+                            <input
+                              id="{{ field_id }}-input"
+                              class="sharry-contact-form__control fl-contact__control fl-contact__control--with-icon"
+                              type="tel"
+                              name="{{ field.input_name }}"
+                              inputmode="numeric"
+                              pattern="[0-9]{5,15}"
+                              maxlength="15"
+                              placeholder="{{ field.label | escape }}"
+                              {% if field.required %}required aria-required="true"{% endif %}
+                            >
+                            <span class="fl-contact__input-icon" aria-hidden="true">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </span>
+                          </div>
                         </div>
 
                       {% else %}
-                        <input
-                          id="{{ field_id }}-input"
-                          class="sharry-contact-form__control qm-contact__control"
-                          type="{% if field.type == 'number' %}number{% elsif field.type == 'date' %}text{% elsif field.type == 'time' %}text{% elsif field.type == 'email' %}email{% elsif field.type == 'url' %}url{% elsif field.type == 'color' %}color{% elsif field.type == 'file' %}file{% else %}text{% endif %}"
-                          name="{{ field.input_name }}"
-                          placeholder="{{ field.label | escape }}"
-                          onfocus="{% if field.type == 'date' %}this.type='date'{% elsif field.type == 'time' %}this.type='time'{% endif %}"
-                          onblur="{% if field.type == 'date' or field.type == 'time' %}if(!this.value) this.type='text'{% endif %}"
-                          {% if field.type == 'number' and field.min != blank %}min="{{ field.min }}"{% endif %}
-                          {% if field.type == 'number' and field.max != blank %}max="{{ field.max }}"{% endif %}
-                          {% if field.type == 'file' and field.accept != blank %}accept="{{ field.accept }}"{% endif %}
-                          {% if field.required %}required aria-required="true"{% endif %}
-                        >
+                        <div class="fl-contact__input-wrap">
+                          <input
+                            id="{{ field_id }}-input"
+                            class="sharry-contact-form__control fl-contact__control{% if field.type == 'email' or field.type == 'date' %} fl-contact__control--with-icon{% endif %}"
+                            type="{% if field.type == 'number' %}number{% elsif field.type == 'date' %}text{% elsif field.type == 'time' %}text{% elsif field.type == 'email' %}email{% elsif field.type == 'url' %}url{% elsif field.type == 'color' %}color{% elsif field.type == 'file' %}file{% else %}text{% endif %}"
+                            name="{{ field.input_name }}"
+                            placeholder="{{ field.label | escape }}"
+                            onfocus="{% if field.type == 'date' %}this.type='date'{% elsif field.type == 'time' %}this.type='time'{% endif %}"
+                            onblur="{% if field.type == 'date' or field.type == 'time' %}if(!this.value) this.type='text'{% endif %}"
+                            {% if field.type == 'number' and field.min != blank %}min="{{ field.min }}"{% endif %}
+                            {% if field.type == 'number' and field.max != blank %}max="{{ field.max }}"{% endif %}
+                            {% if field.type == 'file' and field.accept != blank %}accept="{{ field.accept }}"{% endif %}
+                            {% if field.required %}required aria-required="true"{% endif %}
+                          >
+                          {% if field.type == 'email' %}
+                            <span class="fl-contact__input-icon" aria-hidden="true">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            </span>
+                          {% elsif field.type == 'date' %}
+                            <span class="fl-contact__input-icon" aria-hidden="true">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </span>
+                          {% endif %}
+                        </div>
                       {% endif %}
                     </div>
                   {% endif %}
@@ -400,58 +522,114 @@
             </label>
 
             {% if section.settings.show_account_notice != false and contact_form.account_notice != blank %}
-              <p id="sharry-contact-notice-{{ section_id }}" class="sharry-contact-form__notice qm-contact__notice">
+              <p id="sharry-contact-notice-{{ section_id }}" class="sharry-contact-form__notice fl-contact__notice">
                 {{ contact_form.account_notice }}
               </p>
             {% endif %}
 
-            <button
-              id="sharry-contact-submit-{{ section_id }}"
-              class="qm-contact__submit"
-              type="submit"
-              data-sharry-contact-submit
-            >
-              <span data-sharry-contact-submit-label>{{ contact_form.submit_label }}</span>
-            </button>
+            <div class="fl-contact__submit-wrap">
+              <button
+                id="sharry-contact-submit-{{ section_id }}"
+                class="fl-contact__submit"
+                type="submit"
+                data-sharry-contact-submit
+              >
+                <span data-sharry-contact-submit-label>{{ contact_form.submit_label }}</span>
+                <span class="fl-contact__submit-paw" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor">
+                    <path d="M4.125 11.333C5.264 11.333 6.188 10.102 6.188 8.583C6.188 7.064 5.264 5.833 4.125 5.833C2.986 5.833 2.062 7.064 2.062 8.583C2.062 10.102 2.986 11.333 4.125 11.333Z"/>
+                    <path d="M8.709 6.521C9.848 6.521 10.771 5.187 10.771 3.542C10.771 1.896 9.848 0.562 8.709 0.562C7.57 0.562 6.646 1.896 6.646 3.542C6.646 5.187 7.57 6.521 8.709 6.521Z"/>
+                    <path d="M13.291 6.521C14.43 6.521 15.354 5.187 15.354 3.542C15.354 1.896 14.43 0.562 13.291 0.562C12.152 0.562 11.229 1.896 11.229 3.542C11.229 5.187 12.152 6.521 13.291 6.521Z"/>
+                    <path d="M17.875 11.333C19.014 11.333 19.938 10.102 19.938 8.583C19.938 7.064 19.014 5.833 17.875 5.833C16.736 5.833 15.812 7.064 15.812 8.583C15.812 10.102 16.736 11.333 17.875 11.333Z"/>
+                    <path d="M11.001 8.583C8.021 8.583 5.271 11.562 5.271 14.083C5.271 15.916 6.646 16.833 8.113 16.833C9.213 16.833 9.946 16.283 11.001 16.283C12.055 16.283 12.788 16.833 13.888 16.833C15.355 16.833 16.73 15.916 16.73 14.083C16.73 11.562 13.98 8.583 11.001 8.583Z"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
           </form>
         </div>
 
-        <!-- Contact Channels and Working Hours -->
-        {% if show_info_card %}
-          {% assign info_hours_parts = info_hours | split: ':' %}
-          {% assign info_hours_days = info_hours_parts | first %}
-          {% assign info_hours_time = info_hours_parts | last %}
-          <aside class="qm-contact__card qm-contact__card--info" aria-label="{{ info_title | escape }}">
-            <div class="qm-contact__info-list">
-              {% if info_phone != blank %}
-                <div class="qm-contact__info-item">
-                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.9-5.6a8.4 8.4 0 1 1 16.1-3.9Z"/><path d="M8.8 8.5c.5 2.8 2.1 4.4 4.9 5.1l1-1.1 2.1 1c-.2 1.4-1.1 2.1-2.4 2-3.7-.4-6.4-3.1-6.8-6.8-.1-1.3.6-2.2 2-2.4l1 2.1-1.1 1.1"/></svg></span>
-                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{% if is_rtl %}واتساب{% else %}WhatsApp{% endif %}</span><strong class="qm-contact__info-value" dir="ltr">{{ info_phone }}</strong></span>
-                  <a class="qm-contact__channel-action" href="{{ section.settings.social_whatsapp | default: '#sharry-contact-form-' | append: section_id | escape }}"{% if section.settings.social_whatsapp != blank %} target="_blank" rel="noopener noreferrer"{% endif %}>{% if is_rtl %}ابدأ محادثة{% else %}Chat now{% endif %}</a>
-                </div>
-                <div class="qm-contact__info-item">
-                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></span>
-                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{{ phone_label }}</span><strong class="qm-contact__info-value" dir="ltr">{{ info_phone }}</strong></span>
-                  <a class="qm-contact__channel-action" href="tel:{{ info_phone | escape }}">{% if is_rtl %}اتصل الآن{% else %}Call now{% endif %}</a>
-                </div>
-              {% endif %}
-              {% if info_email != blank %}
-                <div class="qm-contact__info-item">
-                  <span class="qm-contact__icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-                  <span class="qm-contact__channel-copy"><span class="qm-contact__info-label">{{ email_label }}</span><strong class="qm-contact__info-value">{{ info_email }}</strong></span>
-                  <a class="qm-contact__channel-action" href="mailto:{{ info_email | escape }}">{% if is_rtl %}أرسل رسالة{% else %}Email us{% endif %}</a>
-                </div>
-              {% endif %}
-            </div>
+        <!-- Direct Contact Rows & Working Hours Card (Left in RTL) -->
+        {% if show_info_card and has_info_content %}
+          <aside class="fl-contact__info-col" aria-label="{{ hours_title | escape }}">
+            {% if info_whatsapp != blank or info_phone != blank or info_email != blank %}
+              <div class="fl-contact__channels">
+                {% if info_whatsapp != blank %}
+                  <div class="fl-contact__channel-card">
+                    <div class="fl-contact__channel-start">
+                      <span class="fl-contact__channel-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                      </span>
+                      <div class="fl-contact__channel-meta">
+                        <span class="fl-contact__channel-label">{{ whatsapp_label }}</span>
+                        <strong class="fl-contact__channel-val" dir="ltr">{{ info_whatsapp }}</strong>
+                      </div>
+                    </div>
+                    <a href="{{ info_whatsapp_url | escape }}" target="_blank" rel="noopener noreferrer" class="fl-contact__channel-btn">
+                      {{ whatsapp_btn }}
+                    </a>
+                  </div>
+                {% endif %}
 
-            {% if info_hours != blank %}
-              <div class="qm-contact__hours-card">
-                <div class="qm-contact__hours-heading">
-                  <span>{% if is_rtl %}ساعات العمل{% else %}Working hours{% endif %}</span>
-                  <span class="qm-contact__hours-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                {% if info_phone != blank %}
+                  <div class="fl-contact__channel-card">
+                    <div class="fl-contact__channel-start">
+                      <span class="fl-contact__channel-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </span>
+                      <div class="fl-contact__channel-meta">
+                        <span class="fl-contact__channel-label">{{ phone_label }}</span>
+                        <strong class="fl-contact__channel-val" dir="ltr">{{ info_phone }}</strong>
+                      </div>
+                    </div>
+                    <a href="tel:{{ info_phone | remove: ' ' | escape }}" class="fl-contact__channel-btn">
+                      {{ phone_btn }}
+                    </a>
+                  </div>
+                {% endif %}
+
+                {% if info_email != blank %}
+                  <div class="fl-contact__channel-card">
+                    <div class="fl-contact__channel-start">
+                      <span class="fl-contact__channel-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                      </span>
+                      <div class="fl-contact__channel-meta">
+                        <span class="fl-contact__channel-label">{{ email_label }}</span>
+                        <strong class="fl-contact__channel-val" dir="ltr">{{ info_email }}</strong>
+                      </div>
+                    </div>
+                    <a href="mailto:{{ info_email | escape }}" class="fl-contact__channel-btn">
+                      {{ email_btn }}
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if show_hours_card and has_hours_rows %}
+              <div class="fl-contact__hours-card">
+                <div class="fl-contact__hours-head">
+                  <span class="fl-contact__hours-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                  <h4 class="fl-contact__hours-title">{{ hours_title }}</h4>
                 </div>
-                <div class="qm-contact__hours-row"><strong>{{ info_hours_days }}</strong><span>{{ info_hours_time | default: info_hours }}</span></div>
-                <div class="qm-contact__hours-row"><strong>{% if is_rtl %}الجمعة{% else %}Friday{% endif %}</strong><span>{% if is_rtl %}مغلق{% else %}Closed{% endif %}</span></div>
+
+                <div class="fl-contact__hours-list">
+                  {% if hours_time_1 != blank %}
+                    <div class="fl-contact__hours-row">
+                      <span class="fl-contact__hours-day">{{ hours_days_1 | default: default_hours_day_label }}</span>
+                      <span class="fl-contact__hours-time">{{ hours_time_1 }}</span>
+                    </div>
+                  {% endif %}
+                  {% if hours_time_2 != blank %}
+                    <div class="fl-contact__hours-row">
+                      <span class="fl-contact__hours-day">{{ hours_days_2 | default: default_hours_day_label }}</span>
+                      <span class="fl-contact__hours-time is-muted">{{ hours_time_2 }}</span>
+                    </div>
+                  {% endif %}
+                </div>
               </div>
             {% endif %}
           </aside>
@@ -461,128 +639,174 @@
   </section>
 
   <style>
-    #sharry-contact-section-{{ section_id }}.qm-contact {
-      background-color: var(--qm-cf-bg);
-      padding-top: var(--qm-cf-pt-mobile);
-      padding-bottom: var(--qm-cf-pb-mobile);
-      margin-bottom: var(--qm-cf-mb-mobile);
-      font-family: var(--font-body);
-    }
-
-    @media (min-width: 992px) {
-      #sharry-contact-section-{{ section_id }}.qm-contact {
-        padding-top: var(--qm-cf-pt-desktop);
-        padding-bottom: var(--qm-cf-pb-desktop);
-        margin-bottom: var(--qm-cf-mb-desktop);
-      }
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__container {
+    #sharry-contact-section-{{ section_id }}.fl-contact {
+      position: relative;
       width: 100%;
-      max-width: var(--container, 1520px);
-      margin: 0 auto;
-      padding-inline: 24px;
+      background-color: var(--fl-cf-bg, transparent);
+      padding-top: var(--fl-cf-pt-mobile, 36px);
+      padding-bottom: var(--fl-cf-pb-mobile, 48px);
+      margin-bottom: var(--fl-cf-mb-mobile, 0px);
+      font-family: var(--font-body, 'Marhey', sans-serif);
+      overflow: clip;
       box-sizing: border-box;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__grid {
+    @media (min-width: 992px) {
+      #sharry-contact-section-{{ section_id }}.fl-contact {
+        padding-top: var(--fl-cf-pt-desktop, 64px);
+        padding-bottom: var(--fl-cf-pb-desktop, 80px);
+        margin-bottom: var(--fl-cf-mb-desktop, 0px);
+      }
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__media-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__media-bg img,
+    #sharry-contact-section-{{ section_id }} .fl-contact__media-bg video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: var(--container-max-width, var(--container, 1280px));
+      margin-inline: auto;
+      padding-inline: var(--container-padding, 16px);
+      box-sizing: border-box;
+    }
+
+    #sharry-contact-section-{{ section_id }}.fl-contact--full_width .fl-contact__container {
+      max-width: 100%;
+    }
+
+    /* Section Header */
+    #sharry-contact-section-{{ section_id }} .fl-contact__header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 40px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__divider {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__divider-line {
+      width: 72px;
+      height: 2px;
+      background-color: var(--fl-cf-accent, #FED102);
+      border-radius: 99px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__divider-paw {
+      color: var(--fl-cf-accent, #FED102);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__sec-title {
+      margin: 0 0 10px;
+      font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--fl-cf-title, #090A0C);
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__accent {
+      color: var(--fl-cf-accent-text, #EBBF02);
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__sec-sub {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #575B62;
+    }
+
+    /* Main Grid */
+    #sharry-contact-section-{{ section_id }} .fl-contact__grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
-      align-items: stretch;
+      gap: 28px;
+      align-items: start;
     }
 
     @media (min-width: 992px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__grid {
-        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-        gap: 28px;
+      #sharry-contact-section-{{ section_id }} .fl-contact__grid {
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+        gap: 40px;
       }
 
-      #sharry-contact-section-{{ section_id }} .qm-contact__grid.is-single {
+      #sharry-contact-section-{{ section_id }} .fl-contact__grid.is-single {
         grid-template-columns: minmax(0, 760px);
         justify-content: center;
       }
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__card {
-      border: 1.5px solid var(--qm-cf-ink);
-      box-shadow: 0 4px 0 var(--qm-cf-ink);
-      border-radius: 24px;
-      padding: 24px 18px;
+    /* Form Card */
+    #sharry-contact-section-{{ section_id }} .fl-contact__form-card {
+      background-color: var(--fl-cf-form-bg, #FFFFFF);
+      border: 0;
+      border-radius: 28px;
+      box-shadow: 0 10px 36px rgba(5, 40, 70, 0.05);
+      padding: 22px 18px;
       box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
-      order: 2;
-      background-color: var(--qm-cf-form-bg);
-      color: var(--qm-cf-form-text);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
-      order: 1;
-      background-color: var(--qm-cf-info-bg);
-      color: var(--qm-cf-info-text);
     }
 
     @media (min-width: 768px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__card {
-        padding: 32px 28px;
+      #sharry-contact-section-{{ section_id }} .fl-contact__form-card {
+        padding: 32px 30px;
       }
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__title {
-      margin: 0 0 8px;
-      font-family: var(--font-heading, var(--font-body));
-      font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+    #sharry-contact-section-{{ section_id }} .fl-contact__form-title {
+      margin: 0 0 6px;
+      font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+      font-size: clamp(22px, 2.2vw, 28px);
       font-weight: 800;
-      line-height: 1.25;
-      color: var(--qm-cf-form-text);
+      line-height: 1.3;
+      color: var(--fl-cf-title, #090A0C);
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-title {
-      margin: 0 0 8px;
-      font-family: var(--font-heading, var(--font-body));
-      font-size: clamp(1.45rem, 2.2vw, 1.95rem);
-      font-weight: 800;
-      line-height: 1.25;
-      color: var(--qm-cf-info-title);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__intro {
-      margin: 0 0 24px;
-      font-size: 0.96rem;
+    #sharry-contact-section-{{ section_id }} .fl-contact__form-intro {
+      margin: 0 0 22px;
+      font-size: 14px;
       line-height: 1.65;
-      color: var(--qm-cf-form-text);
-      opacity: 0.78;
+      color: #575B62;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-subtitle {
-      margin: 0 0 20px;
-      font-size: 0.96rem;
-      line-height: 1.65;
-      color: var(--qm-cf-info-text);
-      opacity: 0.85;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__fields {
+    #sharry-contact-section-{{ section_id }} .fl-contact__fields {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
     }
 
     @media (min-width: 640px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__fields {
+      #sharry-contact-section-{{ section_id }} .fl-contact__fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      #sharry-contact-section-{{ section_id }} .qm-contact__field--full {
+      #sharry-contact-section-{{ section_id }} .fl-contact__field--full {
         grid-column: 1 / -1;
       }
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__field {
+    #sharry-contact-section-{{ section_id }} .fl-contact__field {
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -591,345 +815,357 @@
       border: 0;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__label {
-      font-family: var(--font-heading, var(--font-body));
-      font-size: 0.88rem;
+    #sharry-contact-section-{{ section_id }} .fl-contact__label {
+      font-size: 14px;
       font-weight: 700;
-      color: var(--qm-cf-form-text);
+      color: var(--fl-cf-title, #090A0C);
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__req {
-      color: var(--qm-cf-accent);
+    #sharry-contact-section-{{ section_id }} .fl-contact__req {
+      color: var(--fl-cf-title, #090A0C);
       margin-inline-start: 2px;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__control {
+    #sharry-contact-section-{{ section_id }} .fl-contact__input-wrap {
+      position: relative;
       width: 100%;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__control {
+      width: 100%;
+      min-height: 48px;
       box-sizing: border-box;
-      border-radius: 12px;
-      border: 1px solid var(--qm-cf-input-border);
-      background-color: var(--qm-cf-input-bg);
-      color: var(--qm-cf-form-text);
-      padding: 12px 14px;
-      font-family: var(--font-body);
-      font-size: 0.95rem;
+      border-radius: 14px;
+      border: 1.5px solid var(--fl-cf-border, #C6E2FC);
+      background-color: #FFFFFF;
+      color: var(--fl-cf-title, #090A0C);
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
       line-height: 1.4;
+      text-align: start;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__control::placeholder {
-      color: color-mix(in srgb, var(--qm-cf-form-text) 55%, transparent);
+    [dir="rtl"] #sharry-contact-section-{{ section_id }} .fl-contact__control {
+      text-align: right !important;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__control:focus {
+    [dir="ltr"] #sharry-contact-section-{{ section_id }} .fl-contact__control {
+      text-align: left !important;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__control.fl-contact__control--with-icon {
+      padding-inline-end: 46px !important;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__input-icon {
+      position: absolute;
+      inset-inline-end: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #4B5563;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__control::placeholder {
+      color: #8A94A6;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__control:focus {
       outline: none;
-      border-color: var(--qm-cf-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--qm-cf-accent) 20%, transparent);
+      border-color: var(--fl-cf-accent, #FED102);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--fl-cf-accent, #FED102) 22%, transparent);
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__textarea {
-      min-height: 112px;
+    #sharry-contact-section-{{ section_id }} .fl-contact__textarea {
+      min-height: 132px;
+      border-radius: 18px;
       resize: vertical;
+      padding-top: 14px;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__phone {
+    #sharry-contact-section-{{ section_id }} .fl-contact__phone {
       display: grid;
-      grid-template-columns: 115px minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 8px;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__address-grid {
+    #sharry-contact-section-{{ section_id }} .fl-contact__address-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
 
     @media (max-width: 639px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__address-grid {
+      #sharry-contact-section-{{ section_id }} .fl-contact__address-grid {
         grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__rel {
+    #sharry-contact-section-{{ section_id }} .fl-contact__rel {
       position: relative;
       display: block;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__checkbox {
+    #sharry-contact-section-{{ section_id }} .fl-contact__checkbox {
       flex-direction: row;
       align-items: center;
       gap: 10px;
-      font-size: 0.92rem;
-      color: var(--qm-cf-text);
+      font-size: 14px;
+      color: var(--fl-cf-title, #090A0C);
       cursor: pointer;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__notice {
-      margin: 12px 0 0;
-      font-size: 0.85rem;
-      color: var(--qm-cf-text);
-      opacity: 0.78;
+    #sharry-contact-section-{{ section_id }} .fl-contact__notice {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #575B62;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__submit {
-      margin-top: 20px;
-      width: 100%;
-      padding: 13px 28px;
-      border-radius: 999px;
-      background-color: var(--qm-cf-accent);
-      color: var(--qm-cf-btn-text);
-      border: 1.5px solid var(--qm-cf-ink);
-      box-shadow: 0 3px 0 var(--qm-cf-ink);
-      font-family: var(--font-heading, var(--font-body));
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 0 var(--qm-cf-ink);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__submit:active {
-      transform: translateY(1px);
-      box-shadow: 0 1px 0 var(--qm-cf-ink);
-    }
-
-    /* Info & Map Card */
-    #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
-      justify-content: space-between;
-      gap: 22px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-head {
-      text-align: start;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__eyebrow {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 6px 20px;
-      border-radius: 999px;
-      background-color: var(--qm-cf-highlight);
-      color: var(--qm-cf-ink);
-      border: 1.5px solid var(--qm-cf-ink);
-      box-shadow: 0 2px 0 var(--qm-cf-ink);
-      font-family: var(--font-heading, var(--font-body));
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__socials {
+    #sharry-contact-section-{{ section_id }} .fl-contact__submit-wrap {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding-block: 4px;
+      justify-content: flex-end;
+      margin-top: 10px;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__social-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background-color: var(--qm-cf-secondary);
-      color: var(--qm-cf-ink);
-      border: 1.5px solid var(--qm-cf-ink);
-      box-shadow: 0 2px 0 var(--qm-cf-ink);
+    #sharry-contact-section-{{ section_id }} .fl-contact__submit {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      text-decoration: none;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      gap: 10px;
+      min-height: 50px;
+      padding: 8px 22px;
+      border: 0;
+      border-radius: 9999px;
+      background-color: var(--fl-cf-accent, #FED102);
+      color: var(--fl-cf-btn-text, #090A0C);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__social-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 0 var(--qm-cf-ink);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-box {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      margin-top: 24px;
-      background-color: var(--qm-cf-form-bg, #FFFFFF);
-      color: var(--qm-cf-ink);
-      border-radius: 24px;
-      padding: 24px 20px;
-      box-sizing: border-box;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-
-    @media (min-width: 640px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
-        gap: 0;
-      }
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      padding: 8px 12px 14px;
-      border-bottom: 1px dashed color-mix(in srgb, var(--qm-cf-ink) 22%, transparent);
-      text-decoration: none;
-      color: var(--qm-cf-ink);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-item:last-child {
-      border-bottom: 0;
-    }
-
-    @media (min-width: 640px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
-        padding: 4px 12px;
-        border-bottom: 0;
-        border-inline-end: 1px dashed color-mix(in srgb, var(--qm-cf-ink) 22%, transparent);
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__info-item:last-child {
-        border-inline-end: 0;
-      }
-    }
-
-    #sharry-contact-section-{{ section_id }} a.qm-contact__info-item:hover {
-      opacity: 0.85;
+    #sharry-contact-section-{{ section_id }} .fl-contact__submit:hover {
+      filter: brightness(0.95);
       transform: translateY(-1px);
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      border: 0;
-      color: var(--qm-cf-ink);
-      background-color: transparent !important;
+    #sharry-contact-section-{{ section_id }} .fl-contact__submit-paw {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      color: #090A0C;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__divider {
-      width: 100%;
-      height: 0;
-      border-top: 1px dashed color-mix(in srgb, var(--qm-cf-ink) 22%, transparent);
-      margin: 0;
+    @media (max-width: 991px) {
+      #sharry-contact-section-{{ section_id }} .fl-contact__submit-wrap {
+        justify-content: center;
+      }
+
+      #sharry-contact-section-{{ section_id }} .fl-contact__submit {
+        width: 100%;
+      }
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-text {
+    /* Info Column: Direct Channels + Working Hours Card */
+    #sharry-contact-section-{{ section_id }} .fl-contact__info-col {
       display: flex;
       flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 992px) {
+      #sharry-contact-section-{{ section_id }} .fl-contact__info-col {
+        position: sticky;
+        top: 112px;
+        align-self: start;
+      }
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channels {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--fl-cf-info-card-bg, #FFFFFF);
+      border-radius: 24px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(5, 40, 70, 0.05);
+      box-sizing: border-box;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-start {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--fl-cf-icon-bg, #E1F0FD);
+      color: var(--fl-cf-icon-color, #052846);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 2px;
       min-width: 0;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-label-row {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #575B62;
     }
 
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-label {
-      font-size: 0.85rem;
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-val {
+      font-size: 15px;
       font-weight: 700;
-      color: var(--qm-cf-ink);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-value {
-      font-family: var(--font-heading, var(--font-body));
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--qm-cf-ink);
+      color: var(--fl-cf-title, #090A0C);
       word-break: break-word;
     }
 
-    /* Map Image + Grayscale Hover */
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-wrap {
-      margin-top: auto;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-link {
-      display: block;
-      text-decoration: none;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-frame {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      border-radius: 24px;
-      border: 1.5px solid var(--qm-cf-ink);
-      overflow: hidden;
-      aspect-ratio: 636 / 279;
-      background-color: var(--qm-cf-input-bg);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: filter 0.4s ease, transform 0.4s ease;
-    }
-
-    #sharry-contact-section-{{ section_id }}[data-grayscale-map="true"] .qm-contact__map-frame img {
-      filter: grayscale(100%);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-frame:hover img,
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-link:focus-visible .qm-contact__map-frame img {
-      transform: scale(1.03);
-    }
-
-    #sharry-contact-section-{{ section_id }}[data-grayscale-map="true"] .qm-contact__map-frame:hover img,
-    #sharry-contact-section-{{ section_id }}[data-grayscale-map="true"] .qm-contact__map-link:focus-visible .qm-contact__map-frame img {
-      filter: grayscale(0%);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-pill {
-      position: absolute;
-      bottom: 12px;
-      inset-inline-start: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background-color: var(--qm-cf-highlight);
-      color: var(--qm-cf-ink);
-      border: 1.5px solid var(--qm-cf-ink);
-      box-shadow: 0 2px 0 var(--qm-cf-ink);
-      font-family: var(--font-heading, var(--font-body));
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__map-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      color: var(--qm-cf-text);
-      opacity: 0.65;
-      font-size: 0.9rem;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      background-color: var(--fl-cf-accent, #FED102);
+      color: var(--fl-cf-btn-text, #090A0C);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__channel-btn:hover {
+      filter: brightness(0.95);
+      transform: translateY(-1px);
+    }
+
+    /* Working Hours Navy Card */
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-card {
+      background-color: var(--fl-cf-hours-bg, #052846);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--fl-cf-accent, #FED102);
+      color: var(--fl-cf-hours-bg, #052846);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--fl-cf-accent, #FED102);
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--fl-cf-hours-row-bg, #0E4674);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-sizing: border-box;
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-day {
+      font-size: 14px;
       font-weight: 600;
-      padding: 16px;
-      text-align: center;
+      color: var(--fl-cf-hours-text, #FFFFFF);
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fl-cf-accent, #FED102);
+    }
+
+    #sharry-contact-section-{{ section_id }} .fl-contact__hours-time.is-muted {
+      color: #C6E2FC;
+      font-weight: 500;
+    }
+
+    @media (max-width: 479px) {
+      #sharry-contact-section-{{ section_id }} .fl-contact__channel-card {
+        padding: 14px;
+        gap: 10px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .fl-contact__channel-start {
+        gap: 10px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .fl-contact__channel-icon {
+        width: 42px;
+        height: 42px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .fl-contact__channel-val {
+        font-size: 13px;
+      }
+
+      #sharry-contact-section-{{ section_id }} .fl-contact__channel-btn {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 12px;
+      }
     }
 
     #sharry-contact-section-{{ section_id }} .sharry-contact-form__honeypot {
@@ -941,527 +1177,25 @@
       white-space: nowrap;
       border: 0;
     }
-
-    /* Figma contact layout: centered intro, blue outlines and yellow actions. */
-    #sharry-contact-section-{{ section_id }}.qm-contact {
-      background: var(--qm-cf-bg);
-      color: var(--qm-cf-ink);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__container {
-      width: 100%;
-      max-width: 1232px;
-      padding-inline: 24px;
-      box-sizing: border-box;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__page-head {
-      max-width: 720px;
-      margin: 0 auto 48px;
-      text-align: center;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark {
-      display: flex;
-      height: 40px;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark span {
-      width: 120px;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--qm-cf-highlight);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark svg {
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__page-title {
-      margin: 0;
-      color: var(--qm-cf-ink);
-      font-family: var(--font-heading, var(--font-body));
-      font-size: clamp(2.5rem, 3.5vw, 3.5rem);
-      font-weight: 800;
-      line-height: 1.18;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__page-title span,
-    #sharry-contact-section-{{ section_id }} .qm-contact__title span {
-      color: var(--qm-cf-highlight);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__page-copy {
-      max-width: 640px;
-      margin: 16px auto 0;
-      color: var(--qm-cf-ink);
-      font-size: 1rem;
-      line-height: 1.65;
-      opacity: 0.78;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__title {
-      margin: 0;
-      color: var(--qm-cf-form-text);
-      font-size: clamp(2rem, 2.7vw, 2.75rem);
-      line-height: 1.2;
-      font-weight: 800;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__intro {
-      margin: 12px 0 0;
-      max-width: 560px;
-      color: var(--qm-cf-form-text);
-      opacity: 0.78;
-      font-size: 1rem;
-      line-height: 1.65;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__grid {
-      width: 100%;
-      min-width: 0;
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-      gap: 32px;
-      align-items: start;
-    }
-
-    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__card {
-      width: 100%;
-      min-width: 0;
-      border: 0;
-      border-radius: 40px;
-      box-shadow: none;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
-      grid-column: 2;
-      order: initial;
-      padding: 40px;
-      background: var(--qm-cf-form-bg);
-      color: var(--qm-cf-form-text);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
-      grid-column: 1;
-      order: initial;
-      min-width: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--qm-cf-info-text);
-    }
-
-    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__card--form {
-      grid-column: 1;
-    }
-
-    #sharry-contact-section-{{ section_id }}[dir="rtl"] .qm-contact__card--info {
-      grid-column: 2;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__form {
-      margin-top: 22px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__fields {
-      column-gap: 22px;
-      row-gap: 24px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field {
-      gap: 10px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__label {
-      color: var(--qm-cf-form-text);
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__control {
-      min-height: 54px;
-      padding: 14px 18px;
-      border: 1.5px solid var(--qm-cf-input-border);
-      border-radius: 19px;
-      background: var(--qm-cf-input-bg);
-      color: var(--qm-cf-form-text);
-      font-size: 1rem;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"],
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"],
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"] {
-      position: relative;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"]::after,
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"]::after,
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"]::after {
-      position: absolute;
-      bottom: 17px;
-      left: 17px;
-      width: 20px;
-      height: 20px;
-      background-color: var(--qm-cf-secondary);
-      content: "";
-      pointer-events: none;
-      mask-repeat: no-repeat;
-      mask-position: center;
-      mask-size: contain;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"]::after {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"]::after {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z'/%3E%3C/svg%3E");
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"]::after {
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E");
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="email"] .qm-contact__control,
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="phone"] .qm-contact__control,
-    #sharry-contact-section-{{ section_id }} .qm-contact__field[data-sharry-contact-field-type="date"] .qm-contact__control {
-      padding-left: 48px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__textarea {
-      min-height: 138px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__submit {
-      width: 183px;
-      min-height: 56px;
-      margin: 20px 0 0 auto;
-      padding: 14px 24px;
-      border: 0;
-      border-radius: 28px;
-      box-shadow: none;
-      background: var(--qm-cf-accent);
-      color: var(--qm-cf-btn-text);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__submit:hover {
-      box-shadow: none;
-      filter: brightness(0.97);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
-      display: flex;
-      flex-direction: column;
-      grid-template-columns: minmax(0, 1fr);
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-      gap: 16px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
-      min-height: 96px;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 16px;
-      padding: 0 24px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--qm-cf-info-text);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge {
-      width: 56px;
-      height: 56px;
-      flex: 0 0 56px;
-      border-radius: 50%;
-      background-color: color-mix(in srgb, var(--qm-cf-input-border) 52%, var(--qm-cf-form-bg)) !important;
-      color: var(--qm-cf-info-bg);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy {
-      display: flex;
-      min-width: 0;
-      flex: 1;
-      flex-direction: column;
-      gap: 2px;
-      text-align: start;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-label {
-      color: var(--qm-cf-info-text);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-value {
-      color: var(--qm-cf-info-title);
-      font-size: 1.1rem;
-      font-weight: 800;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__channel-action {
-      min-width: 109px;
-      padding: 9px 16px;
-      border-radius: 24px;
-      background: var(--qm-cf-accent);
-      color: var(--qm-cf-btn-text);
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: center;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-card {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-top: 0;
-      padding: 24px;
-      border-radius: 28px;
-      background: var(--qm-cf-info-bg);
-      color: var(--color-background, #FFFFFF);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 52px;
-      color: var(--color-background, #FFFFFF);
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
-      margin-bottom: -4px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading > span:first-child {
-      color: var(--qm-cf-highlight);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon {
-      display: inline-flex;
-      width: 52px;
-      height: 52px;
-      flex: 0 0 52px;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--qm-cf-highlight);
-      color: var(--qm-cf-ink);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row {
-      display: flex;
-      min-height: 49px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 20px;
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--qm-cf-info-bg) 76%, var(--color-background, #FFFFFF));
-      color: var(--color-background, #FFFFFF);
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row strong {
-      color: var(--qm-cf-highlight);
-    }
-
-    #sharry-contact-section-{{ section_id }} .qm-contact__hours-row span {
-      color: var(--color-background, #FFFFFF);
-      text-align: end;
-    }
-
-    @media (min-width: 992px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__grid.is-single {
-        grid-template-columns: minmax(0, 640px);
-        justify-content: center;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__grid.is-single .qm-contact__card--form {
-        grid-column: 1;
-      }
-    }
-
-    @media (max-width: 991px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__grid {
-        display: flex;
-        flex-direction: column;
-        gap: 32px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__card--form,
-      #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
-        width: 100%;
-        grid-column: auto;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
-        order: 1;
-        padding: 28px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__card--info {
-        order: 2;
-      }
-    }
-
-    @media (max-width: 639px) {
-      #sharry-contact-section-{{ section_id }} .qm-contact__container {
-        width: 100%;
-        padding-inline: 16px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__page-head {
-        margin-bottom: 32px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark {
-        height: 32px;
-        gap: 16px;
-        margin-bottom: 20px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark span {
-        width: 70px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__brand-mark svg {
-        width: 32px;
-        height: 32px;
-        flex-basis: 32px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__page-title {
-        font-size: 2.5rem;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__page-copy {
-        margin-top: 16px;
-        font-size: 0.95rem;
-        line-height: 1.65;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__title {
-        font-size: 2rem;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__card--form {
-        padding: 24px 20px;
-        border-radius: 32px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__form {
-        margin-top: 18px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__fields {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 16px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__field--full {
-        grid-column: 1;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__submit {
-        width: 100%;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__info-list {
-        gap: 12px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__info-item {
-        min-height: 80px;
-        gap: 10px;
-        padding-inline: 16px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__icon-badge {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__channel-action {
-        min-width: 101px;
-        padding: 8px 10px;
-        font-size: 0.78rem;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__channel-copy .qm-contact__info-value {
-        font-size: 0.95rem;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__hours-card {
-        gap: 12px;
-        margin-top: 32px;
-        padding: 20px;
-        border-radius: 28px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__hours-heading {
-        min-height: 40px;
-        margin-bottom: 0;
-        font-size: 1.2rem;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__hours-row {
-        min-height: 52px;
-      }
-
-      #sharry-contact-section-{{ section_id }} .qm-contact__hours-icon {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-      }
-    }
   </style>
 {% endif %}
 
 {% schema %}
 {
+  "slug": "contact-form",
   "name": {
-    "en": "Contact Form & Info",
-    "ar": "نموذج ومعلومات التواصل"
+    "en": "Contact Form & Info - Fluffy",
+    "ar": "نموذج ومعلومات التواصل - فلافي"
   },
   "category": "service-catalog",
+  "preview": "",
   "reusable": true,
   "page_types": ["home", "contact-us", "about-us", "service", "team", "team-member", "custom"],
   "settings": [
     {
       "type": "header",
-      "content": "Colors",
-      "content_ar": "الألوان"
+      "content": "Colors & Background",
+      "content_ar": "الألوان والخلفية"
     },
     {
       "id": "use_custom_colors",
@@ -1471,12 +1205,40 @@
       "default": false
     },
     {
+      "id": "section_bg_type",
+      "type": "select",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "Transparent (Inherit Theme)", "label_ar": "شفاف (يرث خلفية الثيم)" },
+        { "value": "color", "label": "Solid Color", "label_ar": "لون ثابت" },
+        { "value": "image", "label": "Background Image", "label_ar": "صورة خلفية" },
+        { "value": "video", "label": "Background Video", "label_ar": "فيديو خلفية" }
+      ]
+    },
+    {
       "id": "section_bg",
       "type": "color",
-      "label": "Section Background",
+      "label": "Section Background Color",
       "label_ar": "لون خلفية القسم",
-      "default": "#F8F6F0",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "id": "section_bg_image",
+      "type": "image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "id": "section_bg_video",
+      "type": "text",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
     },
     {
       "id": "form_card_bg",
@@ -1489,66 +1251,94 @@
     {
       "id": "form_text_color",
       "type": "color",
-      "label": "Form Text Color",
-      "label_ar": "لون نص النموذج",
-      "default": "#171717",
+      "label": "Main Text Color",
+      "label_ar": "لون النص الرئيسي",
+      "default": "#090A0C",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
     },
     {
-      "id": "card_bg",
+      "id": "input_border_color",
       "type": "color",
-      "label": "Info Card Background",
-      "label_ar": "لون خلفية بطاقة المعلومات",
-      "default": "#171717",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
-      "id": "title_color",
-      "type": "color",
-      "label": "Main Title Color",
-      "label_ar": "لون العنوان الرئيسي",
-      "default": "#FFFFFF",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
-      "id": "text_color",
-      "type": "color",
-      "label": "Text Color",
-      "label_ar": "لون النص",
-      "default": "#FFFFFF",
+      "label": "Input Border Color",
+      "label_ar": "لون حدود الحقول",
+      "default": "#C6E2FC",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
     },
     {
       "id": "accent_color",
       "type": "color",
       "label": "Accent & Button Color",
-      "label_ar": "لون التمييز والزر",
-      "default": "#FF6B55",
+      "label_ar": "لون التمييز والأزرار",
+      "default": "#FED102",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
     },
     {
       "id": "highlight_color",
       "type": "color",
-      "label": "Highlight Badge Color",
-      "label_ar": "لون التمييز الثانوي",
-      "default": "#F7D84B",
-      "visible_if": "{{ section.settings.use_custom_colors == true }}"
-    },
-    {
-      "id": "secondary_accent",
-      "type": "color",
-      "label": "Secondary Icon Color",
-      "label_ar": "لون الأيقونة الثانوي",
-      "default": "#A58BFA",
+      "label": "Highlighted Word Color",
+      "label_ar": "لون الكلمة المميزة",
+      "default": "#EBBF02",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
     },
     {
       "id": "button_text_color",
       "type": "color",
       "label": "Button Text Color",
-      "label_ar": "لون نص الزر",
-      "default": "#171717",
+      "label_ar": "لون نص الأزرار",
+      "default": "#090A0C",
       "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Header",
+      "content_ar": "رأس القسم"
+    },
+    {
+      "id": "show_section_header",
+      "type": "checkbox",
+      "label": "Show Section Header",
+      "label_ar": "إظهار رأس القسم",
+      "default": true
+    },
+    {
+      "id": "show_paw_divider",
+      "type": "checkbox",
+      "label": "Show Paw Divider",
+      "label_ar": "إظهار فاصل البصمة",
+      "default": true,
+      "visible_if": "{{ section.settings.show_section_header == true }}"
+    },
+    {
+      "id": "section_heading_ar",
+      "type": "text",
+      "label": "Section Heading (Arabic)",
+      "label_ar": "عنوان القسم بالعربية",
+      "default": "تواصل **معنا**",
+      "visible_if": "{{ section.settings.show_section_header == true }}"
+    },
+    {
+      "id": "section_heading",
+      "type": "text",
+      "label": "Section Heading (English)",
+      "label_ar": "عنوان القسم بالإنجليزية",
+      "default": "Contact **Us**",
+      "visible_if": "{{ section.settings.show_section_header == true }}"
+    },
+    {
+      "id": "section_subtitle_ar",
+      "type": "textarea",
+      "label": "Section Subtitle (Arabic)",
+      "label_ar": "وصف القسم بالعربية",
+      "default": "يسعدنا سماعك! اكتب لنا أو تواصل مباشرة وسنرد عليك بأسرع وقت",
+      "visible_if": "{{ section.settings.show_section_header == true }}"
+    },
+    {
+      "id": "section_subtitle",
+      "type": "textarea",
+      "label": "Section Subtitle (English)",
+      "label_ar": "وصف القسم بالإنجليزية",
+      "default": "We’d love to hear from you! Write to us or reach out directly and we’ll reply as soon as possible.",
+      "visible_if": "{{ section.settings.show_section_header == true }}"
     },
     {
       "type": "header",
@@ -1563,11 +1353,43 @@
       "default": true
     },
     {
+      "id": "form_title_ar",
+      "type": "text",
+      "label": "Form Title (Arabic)",
+      "label_ar": "عنوان النموذج بالعربية",
+      "default": "أرسل لنا **رسالة**",
+      "visible_if": "{{ section.settings.show_title == true }}"
+    },
+    {
+      "id": "form_title",
+      "type": "text",
+      "label": "Form Title (English)",
+      "label_ar": "عنوان النموذج بالإنجليزية",
+      "default": "Send Us a **Message**",
+      "visible_if": "{{ section.settings.show_title == true }}"
+    },
+    {
       "id": "show_intro",
       "type": "checkbox",
-      "label": "Show Form Intro",
-      "label_ar": "إظهار مقدمة النموذج",
+      "label": "Show Form Subtitle",
+      "label_ar": "إظهار وصف النموذج",
       "default": true
+    },
+    {
+      "id": "form_subtitle_ar",
+      "type": "text",
+      "label": "Form Subtitle (Arabic)",
+      "label_ar": "وصف النموذج بالعربية",
+      "default": "املأ النموذج وسيتواصل معك فريقنا قريبًا.",
+      "visible_if": "{{ section.settings.show_intro == true }}"
+    },
+    {
+      "id": "form_subtitle",
+      "type": "text",
+      "label": "Form Subtitle (English)",
+      "label_ar": "وصف النموذج بالإنجليزية",
+      "default": "Fill out the form and our team will get back to you shortly.",
+      "visible_if": "{{ section.settings.show_intro == true }}"
     },
     {
       "id": "show_account_notice",
@@ -1578,219 +1400,341 @@
     },
     {
       "type": "header",
-      "content": "Contact Info & Map",
-      "content_ar": "معلومات التواصل والخريطة"
+      "content": "Direct Contact Channels",
+      "content_ar": "قنوات التواصل المباشر"
     },
     {
       "id": "show_info_card",
       "type": "checkbox",
-      "label": "Show Contact Info Card",
-      "label_ar": "إظهار بطاقة معلومات التواصل",
+      "label": "Show Contact Channels & Working Hours",
+      "label_ar": "إظهار قنوات التواصل وساعات العمل",
       "default": true
     },
     {
-      "id": "info_eyebrow_ar",
+      "id": "info_item_bg",
+      "type": "color",
+      "label": "Channel Card Background",
+      "label_ar": "لون خلفية بطاقة القناة",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "info_icon_bg",
+      "type": "color",
+      "label": "Channel Icon Circle Background",
+      "label_ar": "لون خلفية دائرة الأيقونة",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "info_icon_color",
+      "type": "color",
+      "label": "Channel Icon Color",
+      "label_ar": "لون أيقونة القناة",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "whatsapp_label_ar",
       "type": "text",
-      "label": "Promotional Title (Arabic)",
-      "label_ar": "العنوان الترويجي بالعربية",
-      "default": "تواصل معنا",
+      "label": "WhatsApp Label (Arabic)",
+      "label_ar": "عنوان الواتساب بالعربية",
+      "default": "واتساب",
       "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
-      "id": "info_eyebrow",
+      "id": "whatsapp_label",
       "type": "text",
-      "label": "Promotional Title (English)",
-      "label_ar": "العنوان الترويجي بالإنجليزية",
-      "default": "Contact Us",
+      "label": "WhatsApp Label (English)",
+      "label_ar": "عنوان الواتساب بالإنجليزية",
+      "default": "WhatsApp",
       "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
-      "id": "info_title_ar",
+      "id": "info_whatsapp",
       "type": "text",
-      "label": "Info Title (Arabic)",
-      "label_ar": "عنوان معلومات التواصل بالعربية",
-      "default": "معلومات التواصل",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_title",
-      "type": "text",
-      "label": "Info Title (English)",
-      "label_ar": "عنوان معلومات التواصل بالإنجليزية",
-      "default": "Contact Information",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_subtitle_ar",
-      "type": "textarea",
-      "label": "Info Subtitle (Arabic)",
-      "label_ar": "وصف معلومات التواصل بالعربية",
-      "default": "يسعدنا تواصلك معنا، فريقنا جاهز للإجابة عن جميع استفساراتك.",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_subtitle",
-      "type": "textarea",
-      "label": "Info Subtitle (English)",
-      "label_ar": "وصف معلومات التواصل بالإنجليزية",
-      "default": "We'd love to hear from you. Our team is ready to answer all your inquiries.",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_phone",
-      "type": "text",
-      "label": "Phone Number",
-      "label_ar": "رقم الهاتف",
-      "default": "+966 50 123 4567",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_email",
-      "type": "text",
-      "label": "Email Address",
-      "label_ar": "البريد الإلكتروني",
-      "default": "hello@qimmah.sa",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_address_ar",
-      "type": "text",
-      "label": "Address (Arabic)",
-      "label_ar": "العنوان بالعربية",
-      "default": "الرياض، حي العليا، طريق الملك فهد",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_address",
-      "type": "text",
-      "label": "Address (English)",
-      "label_ar": "العنوان بالإنجليزية",
-      "default": "Olaya District, King Fahd Rd, Riyadh",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_hours_ar",
-      "type": "text",
-      "label": "Working Hours (Arabic)",
-      "label_ar": "ساعات العمل بالعربية",
-      "default": "الأحد - الخميس: 9 ص - 6 م",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "info_hours",
-      "type": "text",
-      "label": "Working Hours (English)",
-      "label_ar": "ساعات العمل بالإنجليزية",
-      "default": "Sun - Thu: 9 AM - 6 PM",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "social_instagram",
-      "type": "url",
-      "label": "Instagram Link",
-      "label_ar": "رابط إنستغرام",
-      "default": "https://instagram.com",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "social_twitter",
-      "type": "url",
-      "label": "X / Twitter Link",
-      "label_ar": "رابط إكس (تويتر)",
-      "default": "https://x.com",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "social_linkedin",
-      "type": "url",
-      "label": "LinkedIn Link",
-      "label_ar": "رابط لينكدإن",
-      "default": "https://linkedin.com",
+      "label": "WhatsApp Number (Override)",
+      "label_ar": "رقم الواتساب (تخصيص)",
+      "default": "",
       "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
       "id": "social_whatsapp",
       "type": "url",
-      "label": "WhatsApp Link",
-      "label_ar": "رابط واتساب",
-      "default": "https://wa.me/966501234567",
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "show_map",
-      "type": "checkbox",
-      "label": "Show Map Image",
-      "label_ar": "إظهار صورة الخريطة",
-      "default": true,
-      "visible_if": "{{ section.settings.show_info_card == true }}"
-    },
-    {
-      "id": "map_image",
-      "type": "image",
-      "label": "Map Image",
-      "label_ar": "صورة الخريطة",
+      "label": "WhatsApp Link (Override)",
+      "label_ar": "رابط واتساب (تخصيص)",
       "default": "",
-      "visible_if": "{{ section.settings.show_map == true }}"
+      "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
-      "id": "map_url",
-      "type": "url",
-      "label": "Map Link (Google Maps URL)",
-      "label_ar": "رابط الخريطة",
-      "default": "https://maps.google.com",
-      "visible_if": "{{ section.settings.show_map == true }}"
+      "id": "whatsapp_btn_ar",
+      "type": "text",
+      "label": "WhatsApp Button (Arabic)",
+      "label_ar": "نص زر الواتساب بالعربية",
+      "default": "ابدأ محادثة",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
-      "id": "grayscale_map_image",
-      "type": "checkbox",
-      "label": "Grayscale Map Image (Color on Hover)",
-      "label_ar": "صورة خريطة رمادية (تعود للون الطبيعي عند التمرير)",
-      "default": true,
-      "visible_if": "{{ section.settings.show_map == true }}"
+      "id": "whatsapp_btn",
+      "type": "text",
+      "label": "WhatsApp Button (English)",
+      "label_ar": "نص زر الواتساب بالإنجليزية",
+      "default": "Start Chat",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "phone_label_ar",
+      "type": "text",
+      "label": "Phone Label (Arabic)",
+      "label_ar": "عنوان الهاتف بالعربية",
+      "default": "الهاتف",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "phone_label",
+      "type": "text",
+      "label": "Phone Label (English)",
+      "label_ar": "عنوان الهاتف بالإنجليزية",
+      "default": "Phone",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "info_phone",
+      "type": "text",
+      "label": "Phone Number (Override)",
+      "label_ar": "رقم الهاتف (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "phone_btn_ar",
+      "type": "text",
+      "label": "Phone Button (Arabic)",
+      "label_ar": "نص زر الهاتف بالعربية",
+      "default": "اتصل الآن",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "phone_btn",
+      "type": "text",
+      "label": "Phone Button (English)",
+      "label_ar": "نص زر الهاتف بالإنجليزية",
+      "default": "Call Now",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "email_label_ar",
+      "type": "text",
+      "label": "Email Label (Arabic)",
+      "label_ar": "عنوان البريد بالعربية",
+      "default": "البريد الإلكتروني",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "email_label",
+      "type": "text",
+      "label": "Email Label (English)",
+      "label_ar": "عنوان البريد بالإنجليزية",
+      "default": "Email Address",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "info_email",
+      "type": "text",
+      "label": "Email Address (Override)",
+      "label_ar": "البريد الإلكتروني (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "email_btn_ar",
+      "type": "text",
+      "label": "Email Button (Arabic)",
+      "label_ar": "نص زر البريد بالعربية",
+      "default": "أرسل رسالة",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "email_btn",
+      "type": "text",
+      "label": "Email Button (English)",
+      "label_ar": "نص زر البريد بالإنجليزية",
+      "default": "Send Email",
+      "visible_if": "{{ section.settings.show_info_card == true }}"
     },
     {
       "type": "header",
-      "content": "Spacing",
-      "content_ar": "المسافات"
+      "content": "Working Hours Card",
+      "content_ar": "بطاقة ساعات العمل"
+    },
+    {
+      "id": "show_hours_card",
+      "type": "checkbox",
+      "label": "Show Working Hours Card",
+      "label_ar": "إظهار بطاقة ساعات العمل",
+      "default": true,
+      "visible_if": "{{ section.settings.show_info_card == true }}"
+    },
+    {
+      "id": "card_bg",
+      "type": "color",
+      "label": "Hours Card Background",
+      "label_ar": "لون خلفية بطاقة الساعات",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "hours_row_bg",
+      "type": "color",
+      "label": "Hours Row Background",
+      "label_ar": "لون خلفية صف الساعات",
+      "default": "#0E4674",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": "Hours Card Text Color",
+      "label_ar": "لون نص بطاقة الساعات",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "hours_title_ar",
+      "type": "text",
+      "label": "Hours Title (Arabic)",
+      "label_ar": "عنوان ساعات العمل بالعربية",
+      "default": "ساعات العمل",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_title",
+      "type": "text",
+      "label": "Hours Title (English)",
+      "label_ar": "عنوان ساعات العمل بالإنجليزية",
+      "default": "Working Hours",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_days_1_ar",
+      "type": "text",
+      "label": "Row 1 Days (Arabic Override)",
+      "label_ar": "أيام الصف الأول بالعربية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_days_1",
+      "type": "text",
+      "label": "Row 1 Days (English Override)",
+      "label_ar": "أيام الصف الأول بالإنجليزية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_time_1_ar",
+      "type": "text",
+      "label": "Row 1 Hours (Arabic Override)",
+      "label_ar": "ساعات الصف الأول بالعربية (تخصيص)",
+      "info": "Leave empty to use Store Info working hours",
+      "info_ar": "اتركه فارغاً لاستخدام ساعات العمل من إعدادات المتجر",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_time_1",
+      "type": "text",
+      "label": "Row 1 Hours (English Override)",
+      "label_ar": "ساعات الصف الأول بالإنجليزية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_days_2_ar",
+      "type": "text",
+      "label": "Row 2 Days (Arabic Override)",
+      "label_ar": "أيام الصف الثاني بالعربية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_days_2",
+      "type": "text",
+      "label": "Row 2 Days (English Override)",
+      "label_ar": "أيام الصف الثاني بالإنجليزية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_time_2_ar",
+      "type": "text",
+      "label": "Row 2 Hours (Arabic Override)",
+      "label_ar": "ساعات الصف الثاني بالعربية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "id": "hours_time_2",
+      "type": "text",
+      "label": "Row 2 Hours (English Override)",
+      "label_ar": "ساعات الصف الثاني بالإنجليزية (تخصيص)",
+      "default": "",
+      "visible_if": "{{ section.settings.show_hours_card == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing",
+      "content_ar": "التخطيط والمسافات"
+    },
+    {
+      "id": "section_width",
+      "type": "select",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "داخل الحاوية" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
     },
     {
       "id": "padding_top_desktop",
       "type": "range",
-      "label": "Top Content Spacing – Desktop (px)",
-      "label_ar": "المسافة أعلى المحتوى – شاشة كبيرة (بكسل)",
+      "label": "Top Padding (Desktop)",
+      "label_ar": "الحشوة العلوية (ديسكتوب)",
       "min": 0,
       "max": 160,
       "step": 4,
       "unit": "px",
-      "default": 96
+      "default": 64
     },
     {
       "id": "padding_bottom_desktop",
       "type": "range",
-      "label": "Bottom Content Spacing – Desktop (px)",
-      "label_ar": "المسافة أسفل المحتوى – شاشة كبيرة (بكسل)",
+      "label": "Bottom Padding (Desktop)",
+      "label_ar": "الحشوة السفلية (ديسكتوب)",
       "min": 0,
       "max": 160,
       "step": 4,
       "unit": "px",
-      "default": 96
+      "default": 80
     },
     {
       "id": "padding_top_mobile",
       "type": "range",
-      "label": "Top Content Spacing – Mobile (px)",
-      "label_ar": "المسافة أعلى المحتوى – جوال (بكسل)",
+      "label": "Top Padding (Mobile)",
+      "label_ar": "الحشوة العلوية (موبايل)",
       "min": 0,
       "max": 120,
       "step": 4,
       "unit": "px",
-      "default": 32
+      "default": 36
     },
     {
       "id": "padding_bottom_mobile",
       "type": "range",
-      "label": "Bottom Content Spacing – Mobile (px)",
-      "label_ar": "المسافة أسفل المحتوى – جوال (بكسل)",
+      "label": "Bottom Padding (Mobile)",
+      "label_ar": "الحشوة السفلية (موبايل)",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1800,8 +1744,8 @@
     {
       "id": "section_margin_bottom",
       "type": "range",
-      "label": "Bottom Section Spacing – Desktop (px)",
-      "label_ar": "المسافة أسفل القسم – شاشة كبيرة (بكسل)",
+      "label": "Bottom Margin (Desktop)",
+      "label_ar": "الهامش السفلي (ديسكتوب)",
       "min": 0,
       "max": 160,
       "step": 4,
@@ -1811,8 +1755,8 @@
     {
       "id": "section_margin_bottom_mobile",
       "type": "range",
-      "label": "Bottom Section Spacing – Mobile (px)",
-      "label_ar": "المسافة أسفل القسم – جوال (بكسل)",
+      "label": "Bottom Margin (Mobile)",
+      "label_ar": "الهامش السفلي (موبايل)",
       "min": 0,
       "max": 120,
       "step": 4,
@@ -1822,43 +1766,66 @@
   ],
   "defaults": {
     "use_custom_colors": false,
-    "section_bg": "#F8F6F0",
+    "section_bg_type": "none",
+    "section_bg": "#FFFFFF",
+    "section_bg_video": "",
     "form_card_bg": "#FFFFFF",
-    "form_text_color": "#171717",
-    "card_bg": "#171717",
-    "title_color": "#FFFFFF",
-    "text_color": "#FFFFFF",
-    "accent_color": "#FF6B55",
-    "highlight_color": "#F7D84B",
-    "secondary_accent": "#A58BFA",
-    "button_text_color": "#171717",
+    "form_text_color": "#090A0C",
+    "input_border_color": "#C6E2FC",
+    "accent_color": "#FED102",
+    "highlight_color": "#EBBF02",
+    "button_text_color": "#090A0C",
+    "show_section_header": true,
+    "show_paw_divider": true,
+    "section_heading_ar": "تواصل **معنا**",
+    "section_heading": "Contact **Us**",
+    "section_subtitle_ar": "يسعدنا سماعك! اكتب لنا أو تواصل مباشرة وسنرد عليك بأسرع وقت",
+    "section_subtitle": "We’d love to hear from you! Write to us or reach out directly and we’ll reply as soon as possible.",
     "show_title": true,
+    "form_title_ar": "أرسل لنا **رسالة**",
+    "form_title": "Send Us a **Message**",
     "show_intro": true,
+    "form_subtitle_ar": "املأ النموذج وسيتواصل معك فريقنا قريبًا.",
+    "form_subtitle": "Fill out the form and our team will get back to you shortly.",
     "show_account_notice": true,
     "show_info_card": true,
-    "info_eyebrow_ar": "تواصل معنا",
-    "info_eyebrow": "Contact Us",
-    "info_title_ar": "معلومات التواصل",
-    "info_title": "Contact Information",
-    "info_subtitle_ar": "يسعدنا تواصلك معنا، فريقنا جاهز للإجابة عن جميع استفساراتك.",
-    "info_subtitle": "We'd love to hear from you. Our team is ready to answer all your inquiries.",
-    "info_phone": "+966 50 123 4567",
-    "info_email": "hello@qimmah.sa",
-    "info_address_ar": "الرياض، حي العليا، طريق الملك فهد",
-    "info_address": "Olaya District, King Fahd Rd, Riyadh",
-    "info_hours_ar": "الأحد - الخميس: 9 ص - 6 م",
-    "info_hours": "Sun - Thu: 9 AM - 6 PM",
-    "social_instagram": "https://instagram.com",
-    "social_twitter": "https://x.com",
-    "social_linkedin": "https://linkedin.com",
-    "social_whatsapp": "https://wa.me/966501234567",
-    "show_map": true,
-    "map_image": "",
-    "map_url": "https://maps.google.com",
-    "grayscale_map_image": true,
-    "padding_top_desktop": 96,
-    "padding_bottom_desktop": 96,
-    "padding_top_mobile": 32,
+    "info_item_bg": "#FFFFFF",
+    "info_icon_bg": "#E1F0FD",
+    "info_icon_color": "#052846",
+    "whatsapp_label_ar": "واتساب",
+    "whatsapp_label": "WhatsApp",
+    "info_whatsapp": "",
+    "social_whatsapp": "",
+    "whatsapp_btn_ar": "ابدأ محادثة",
+    "whatsapp_btn": "Start Chat",
+    "phone_label_ar": "الهاتف",
+    "phone_label": "Phone",
+    "info_phone": "",
+    "phone_btn_ar": "اتصل الآن",
+    "phone_btn": "Call Now",
+    "email_label_ar": "البريد الإلكتروني",
+    "email_label": "Email Address",
+    "info_email": "",
+    "email_btn_ar": "أرسل رسالة",
+    "email_btn": "Send Email",
+    "show_hours_card": true,
+    "card_bg": "#052846",
+    "hours_row_bg": "#0E4674",
+    "text_color": "#FFFFFF",
+    "hours_title_ar": "ساعات العمل",
+    "hours_title": "Working Hours",
+    "hours_days_1_ar": "",
+    "hours_days_1": "",
+    "hours_time_1_ar": "",
+    "hours_time_1": "",
+    "hours_days_2_ar": "",
+    "hours_days_2": "",
+    "hours_time_2_ar": "",
+    "hours_time_2": "",
+    "section_width": "container",
+    "padding_top_desktop": 64,
+    "padding_bottom_desktop": 80,
+    "padding_top_mobile": 36,
     "padding_bottom_mobile": 48,
     "section_margin_bottom": 0,
     "section_margin_bottom_mobile": 0

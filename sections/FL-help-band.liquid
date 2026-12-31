@@ -288,6 +288,7 @@
   }
 
   #fl-help-band-{{ section_id }} .fl-help-band__primary-btn {
+    flex-direction: {% if is_rtl %}row-reverse{% else %}row{% endif %};
     min-width: auto;
     height: 48px;
     padding: 6px 28px 6px 8px;
@@ -295,7 +296,7 @@
   }
 
   [dir="rtl"] #fl-help-band-{{ section_id }} .fl-help-band__primary-btn {
-    padding: 6px 8px 6px 28px;
+    padding: 6px 28px 6px 8px;
   }
 
   #fl-help-band-{{ section_id }} .fl-help-band__primary-icon {

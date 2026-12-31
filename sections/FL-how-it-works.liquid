@@ -167,9 +167,9 @@
 
   <div class="fl-hiw-inner {% if sec_width == 'full_width' %}fl-hiw-full{% else %}fl-hiw-container{% endif %}">
     <div class="fl-hiw-frame">
-      {% if show_top_image %}
+      {% if show_top_image and top_img_url_cand != blank %}
         <div class="fl-hiw-pet-peek" aria-hidden="true">
-          <img src="{{ top_img_url }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fl_fallback_url }}';">
+          <img src="{{ top_img_url }}" alt="" loading="lazy" onerror="this.parentElement.style.display='none';">
         </div>
       {% endif %}
 
@@ -182,12 +182,12 @@
         {% if surface_bg_type == 'image' %}
           {% if surface_img_url != blank %}
             <div class="fl-hiw-panel-bg fl-hiw-panel-bg--desktop" aria-hidden="true">
-              <img src="{{ surface_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy">
+              <img src="{{ surface_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy" onerror="this.style.display='none';">
             </div>
           {% endif %}
           {% if surface_mobile_img_url != blank %}
             <div class="fl-hiw-panel-bg fl-hiw-panel-bg--mobile" aria-hidden="true">
-              <img src="{{ surface_mobile_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy">
+              <img src="{{ surface_mobile_img_url }}" alt="" class="fl-hiw-panel-bg-img" loading="lazy" onerror="this.style.display='none';">
             </div>
           {% endif %}
         {% elsif surface_bg_type == 'video' %}
@@ -473,23 +473,23 @@
     position: relative;
     background-color: var(--fl-hiw-card-bg, #FFFFFF);
     border-radius: 32px;
-    padding: 32px 24px 28px;
+    padding: 32px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 16px;
     box-sizing: border-box;
-    box-shadow: 0 12px 28px rgba(5, 40, 70, 0.05);
+    box-shadow: 0 10px 30px rgba(102, 181, 248, 0.22);
   }
 
   #fl-hiw-{{ section_id }} .fl-hiw-step-num {
     position: absolute;
-    top: 14px;
-    inset-inline-start: 22px;
+    top: 16px;
+    inset-inline-start: 24px;
     font-family: inherit;
-    font-size: 64px;
-    font-weight: 900;
+    font-size: 100px;
+    font-weight: 700;
     line-height: 1;
     color: var(--fl-hiw-step-num, #E1F0FD);
     pointer-events: none;
@@ -721,7 +721,16 @@
     }
 
     #fl-hiw-{{ section_id }} .fl-hiw-step-badge {
-      display: none;
+      display: inline-block;
+      background-color: transparent;
+      color: #2286D2;
+      padding: 0;
+      min-width: 0;
+      height: auto;
+      border-radius: 0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
     }
 
     #fl-hiw-{{ section_id }} .fl-hiw-card-title {
@@ -772,7 +781,6 @@
   "sort_order": 3,
   "reusable": true,
   "page_types": [
-    "home"
   ],
   "settings": [
     {

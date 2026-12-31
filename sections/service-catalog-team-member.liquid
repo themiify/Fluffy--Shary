@@ -1,128 +1,1382 @@
-{% if service_catalog.team_member %}
-<section class="gl-section service-catalog-section service-catalog-team-member" data-service-catalog-surface="team-member">
-  <div class="gl-container">
-    <a class="service-catalog-link" href="{{ service_catalog.profile.team_url }}">{{ 'service_catalog.team.back' | t }}</a>
-    <div class="service-catalog-detail-hero">
-      {% if section.settings.show_image != false and service_catalog.team_member.image != blank %}<img src="{{ service_catalog.team_member.image }}" alt="{{ service_catalog.team_member.name }}">{% endif %}
-      <div class="service-catalog-detail-hero__content">
-        <h1>{{ service_catalog.team_member.name }}</h1>
-        {% if service_catalog.team_member.title != blank %}<p class="service-catalog-lead">{{ service_catalog.team_member.title }}</p>{% endif %}
-        {% if service_catalog.team_member.bio != blank %}<div class="service-catalog-richtext">{{ service_catalog.team_member.bio }}</div>{% endif %}
-        {% if service_catalog.team_member.highlights.size > 0 %}<ul class="service-catalog-highlights">{% for highlight in service_catalog.team_member.highlights %}<li>{{ highlight }}</li>{% endfor %}</ul>{% endif %}
-      </div>
-    </div>
+{% comment %}
+  Fluffy Theme — Team Member / Sitter Profile Section
+  Matches Figma: Sitter Profile – ملف الجليسة (279:813) & Mobile 375
+  100% Dynamic (service_catalog.team_member), Bilingual (AR/EN), Theme-Token Driven, keepsuit/liquid Compliant.
+{% endcomment %}
 
-    {% if section.settings.show_contact != false %}
-      {% if service_catalog.team_member.phone != blank or service_catalog.team_member.email != blank %}
-        <div class="service-catalog-contact">
-          {% if service_catalog.team_member.phone != blank %}
-            <a href="tel:{{ service_catalog.team_member.phone_tel | default: service_catalog.team_member.phone }}">
-              <span>{{ 'service_catalog.contact.phone' | t }}</span>
-              <strong dir="ltr">{{ service_catalog.team_member.phone }}</strong>
-            </a>
+{% if service_catalog.team_member %}
+  {% assign section_id = section.id | default: 'sc-tm' %}
+  {% assign member = service_catalog.team_member %}
+
+  {% assign is_rtl = false %}
+  {% if request.is_rtl or shop.locale == 'ar' %}
+    {% assign is_rtl = true %}
+  {% endif %}
+
+  {% assign use_custom_colors = false %}
+  {% if section.settings.use_custom_colors == true %}
+    {% assign use_custom_colors = true %}
+  {% endif %}
+
+  {% assign bg_type = section.settings.section_bg_type | default: 'none' %}
+  {% assign sec_width = section.settings.section_width | default: 'container' %}
+
+  {% assign bg_img_raw = section.settings.section_bg_image %}
+  {% assign bg_img_url = '' %}
+  {% if bg_img_raw != blank %}
+    {% if bg_img_raw.url != blank %}
+      {% assign bg_img_url = bg_img_raw.url %}
+    {% elsif bg_img_raw.src != blank %}
+      {% assign bg_img_url = bg_img_raw.src %}
+    {% else %}
+      {% assign bg_img_url = bg_img_raw | image_url %}
+    {% endif %}
+  {% endif %}
+
+  {% assign show_image = true %}
+  {% if section.settings.show_image == false %}{% assign show_image = false %}{% endif %}
+  {% assign show_contact = true %}
+  {% if section.settings.show_contact == false %}{% assign show_contact = false %}{% endif %}
+  {% assign show_social = true %}
+  {% if section.settings.show_social == false %}{% assign show_social = false %}{% endif %}
+  {% assign show_experience = true %}
+  {% if section.settings.show_experience == false %}{% assign show_experience = false %}{% endif %}
+  {% assign show_certificates = true %}
+  {% if section.settings.show_certificates == false %}{% assign show_certificates = false %}{% endif %}
+  {% assign show_services = true %}
+  {% if section.settings.show_services == false %}{% assign show_services = false %}{% endif %}
+  {% assign show_section_paw = true %}
+  {% if section.settings.show_section_paw == false %}{% assign show_section_paw = false %}{% endif %}
+
+  {% assign member_img = member.image %}
+  {% if member.image.url != blank %}
+    {% assign member_img = member.image.url %}
+  {% elsif member.image.src != blank %}
+    {% assign member_img = member.image.src %}
+  {% endif %}
+
+  {% if is_rtl %}
+    {% assign bio_label = section.settings.bio_label_ar | default: 'نبذة عنه' %}
+    {% assign follow_label = section.settings.follow_label_ar | default: 'تابعه على' %}
+    {% assign cta_label = section.settings.cta_text_ar | default: 'تواصل معنا' %}
+    {% assign certs_title = section.settings.certificates_title_ar | default: 'الشارات والاعتمادات' %}
+    {% assign services_title = section.settings.services_title_ar | default: 'الخدمات والأسعار' %}
+    {% assign price_prefix = section.settings.price_prefix_ar | default: 'ابتداءً من' %}
+    {% assign phone_label = 'الهاتف' %}
+    {% assign email_label = 'البريد الإلكتروني' %}
+  {% else %}
+    {% assign bio_label = section.settings.bio_label | default: 'About' %}
+    {% assign follow_label = section.settings.follow_label | default: 'Follow on' %}
+    {% assign cta_label = section.settings.cta_text | default: 'Contact Us' %}
+    {% assign certs_title = section.settings.certificates_title | default: 'Badges & Certificates' %}
+    {% assign services_title = section.settings.services_title | default: 'Services & Prices' %}
+    {% assign price_prefix = section.settings.price_prefix | default: 'Starting from' %}
+    {% assign phone_label = 'Phone' %}
+    {% assign email_label = 'Email' %}
+  {% endif %}
+
+  {% assign cta_url = section.settings.cta_url | default: '/contact-us' %}
+  {% assign btn_icon_type = section.settings.btn_icon_type | default: 'svg' %}
+  {% assign btn_icon_svg_path = section.settings.btn_icon_svg_path | default: 'M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z' %}
+  {% assign btn_icon_class = section.settings.btn_icon_class | default: 'fa-solid fa-paw' %}
+  {% assign btn_icon_img_raw = section.settings.btn_icon_image %}
+  {% assign btn_icon_img_url = '' %}
+  {% if btn_icon_img_raw != blank %}
+    {% if btn_icon_img_raw.url != blank %}
+      {% assign btn_icon_img_url = btn_icon_img_raw.url %}
+    {% elsif btn_icon_img_raw.src != blank %}
+      {% assign btn_icon_img_url = btn_icon_img_raw.src %}
+    {% else %}
+      {% assign btn_icon_img_url = btn_icon_img_raw | image_url %}
+    {% endif %}
+  {% endif %}
+
+  {% assign experiences = member.resume.experience %}
+  {% assign certificates = member.resume.certificates %}
+  {% assign has_social = false %}
+  {% if member.social_links != blank %}
+    {% assign social_platforms = 'linkedin,youtube,twitter,facebook,instagram,whatsapp,snapchat,tiktok,website' | split: ',' %}
+    {% for platform in social_platforms %}
+      {% assign s_url = member.social_links[platform] %}
+      {% if s_url != blank %}
+        {% assign has_social = true %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  <section
+    id="fl-sc-tm-{{ section_id }}"
+    class="fl-sc-tm fl-sc-tm--{{ sec_width }}"
+    dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}"
+    data-service-catalog-surface="team-member"
+    data-section-id="{{ section_id }}"
+    style="
+      {% if bg_type == 'color' %}
+        --fl-tm-bg: {{ section.settings.section_bg | default: '#F9F9FA' }};
+      {% else %}
+        --fl-tm-bg: var(--color-background, #F9F9FA);
+      {% endif %}
+      {% if use_custom_colors %}
+        --fl-tm-card-bg: {{ section.settings.card_bg | default: '#FFFFFF' }};
+        --fl-tm-title: {{ section.settings.title_color | default: '#052846' }};
+        --fl-tm-text: {{ section.settings.text_color | default: '#43464C' }};
+        --fl-tm-muted: {{ section.settings.muted_color | default: '#575B62' }};
+        --fl-tm-paw: {{ section.settings.paw_color | default: '#FED102' }};
+        --fl-tm-icon-bg: {{ section.settings.service_icon_bg | default: '#E1F0FD' }};
+        --fl-tm-icon-color: {{ section.settings.service_icon_color | default: '#052846' }};
+        --fl-tm-btn-bg: {{ section.settings.btn_bg_color | default: '#FED102' }};
+        --fl-tm-btn-text: {{ section.settings.btn_text_color | default: '#090A0C' }};
+        --fl-tm-btn-icon-bg: {{ section.settings.btn_icon_bg_color | default: '#FFFFFF' }};
+        --fl-tm-btn-icon: {{ section.settings.btn_icon_color | default: '#090A0C' }};
+        --fl-tm-social: {{ section.settings.social_color | default: '#052846' }};
+      {% else %}
+        --fl-tm-card-bg: var(--color-background-card, #FFFFFF);
+        --fl-tm-title: var(--color-secondary, #052846);
+        --fl-tm-text: color-mix(in srgb, var(--text-color, #090A0C) 72%, transparent);
+        --fl-tm-muted: color-mix(in srgb, var(--text-color, #090A0C) 60%, transparent);
+        --fl-tm-paw: var(--color-primary, #FED102);
+        --fl-tm-icon-bg: var(--color-surface-soft, #E1F0FD);
+        --fl-tm-icon-color: var(--color-secondary, #052846);
+        --fl-tm-btn-bg: var(--color-primary, #FED102);
+        --fl-tm-btn-text: var(--text-color, #090A0C);
+        --fl-tm-btn-icon-bg: #FFFFFF;
+        --fl-tm-btn-icon: var(--text-color, #090A0C);
+        --fl-tm-social: var(--color-secondary, #052846);
+      {% endif %}
+    "
+  >
+    {% if bg_type == 'image' and bg_img_url != blank %}
+      <div class="fl-sc-tm__bg-media" aria-hidden="true">
+        <img src="{{ bg_img_url }}" alt="" loading="lazy" onerror="this.style.display='none';">
+      </div>
+    {% elsif bg_type == 'video' and section.settings.section_bg_video != blank %}
+      <div class="fl-sc-tm__bg-media" aria-hidden="true">
+        <video autoplay muted loop playsinline>
+          <source src="{{ section.settings.section_bg_video }}">
+        </video>
+      </div>
+    {% endif %}
+
+    <div class="fl-sc-tm__inner">
+      {% comment %} 1. Hero Profile Card {% endcomment %}
+      <div class="fl-sc-tm__profile-card">
+        {% if show_image and member_img != blank %}
+          <div class="fl-sc-tm__photo-wrap">
+            <img src="{{ member_img }}" alt="{{ member.name | escape }}" class="fl-sc-tm__photo" loading="eager">
+          </div>
+        {% endif %}
+
+        <div class="fl-sc-tm__details">
+          <div class="fl-sc-tm__head">
+            <h1 class="fl-sc-tm__name">{{ member.name }}</h1>
+            {% if member.title != blank %}
+              <p class="fl-sc-tm__role">{{ member.title }}</p>
+            {% endif %}
+          </div>
+
+          {% if show_experience and experiences.size > 0 %}
+            <div class="fl-sc-tm__stats">
+              {% for exp in experiences %}
+                {% assign exp_val = exp.description | default: '' | strip_html | strip %}
+                {% assign exp_label = exp.role | default: '' | strip %}
+                {% if exp_val != blank or exp_label != blank %}
+                  <div class="fl-sc-tm__stat{% if forloop.first %} fl-sc-tm__stat--accent{% endif %}">
+                    {% if exp_val != blank %}
+                      <strong class="fl-sc-tm__stat-num" dir="ltr">{{ exp_val }}</strong>
+                    {% endif %}
+                    {% if exp_label != blank %}
+                      <span class="fl-sc-tm__stat-lbl">{{ exp_label }}</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
           {% endif %}
-          {% if service_catalog.team_member.email != blank %}
-            <a href="mailto:{{ service_catalog.team_member.email }}">
-              <span>{{ 'service_catalog.contact.email' | t }}</span>
-              <strong>{{ service_catalog.team_member.email }}</strong>
-            </a>
+
+          {% if member.bio != blank %}
+            <div class="fl-sc-tm__bio-wrap">
+              {% if bio_label != blank %}
+                <h2 class="fl-sc-tm__bio-label">{{ bio_label }}</h2>
+              {% endif %}
+              <div class="fl-sc-tm__bio">{{ member.bio }}</div>
+            </div>
           {% endif %}
+
+          {% if member.highlights.size > 0 %}
+            <ul class="fl-sc-tm__highlights">
+              {% for highlight in member.highlights %}
+                <li>{{ highlight }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if show_contact %}
+            {% if member.phone != blank or member.email != blank %}
+              <div class="fl-sc-tm__contact">
+                {% if member.phone != blank %}
+                  <a href="tel:{{ member.phone_tel | default: member.phone }}" class="fl-sc-tm__contact-pill">
+                    <span>{{ phone_label }}:</span>
+                    <strong dir="ltr">{{ member.phone }}</strong>
+                  </a>
+                {% endif %}
+                {% if member.email != blank %}
+                  <a href="mailto:{{ member.email }}" class="fl-sc-tm__contact-pill">
+                    <span>{{ email_label }}:</span>
+                    <strong>{{ member.email }}</strong>
+                  </a>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endif %}
+
+          <div class="fl-sc-tm__actions">
+            <a href="{{ cta_url }}" class="fl-sc-tm__cta">
+              <span>{{ cta_label }}</span>
+              <span class="fl-sc-tm__cta-icon" aria-hidden="true">
+                {% if btn_icon_type == 'image' and btn_icon_img_url != blank %}
+                  <img src="{{ btn_icon_img_url }}" alt="" loading="lazy">
+                {% elsif btn_icon_type == 'icon_class' and btn_icon_class != blank %}
+                  <i class="{{ btn_icon_class }}" aria-hidden="true"></i>
+                {% else %}
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                    <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                    <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                    <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                    <path d="{{ btn_icon_svg_path }}"/>
+                  </svg>
+                {% endif %}
+              </span>
+            </a>
+          </div>
+
+          {% if show_social and has_social %}
+            <div class="fl-sc-tm__social">
+              <span class="fl-sc-tm__social-label">{{ follow_label }}</span>
+              <div class="fl-sc-tm__social-links">
+                {% for platform in social_platforms %}
+                  {% assign s_url = member.social_links[platform] %}
+                  {% if s_url != blank %}
+                    <a href="{{ s_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ platform }}" class="fl-sc-tm__social-link">
+                      {% case platform %}
+                        {% when 'facebook' %}<i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                        {% when 'instagram' %}<i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                        {% when 'twitter' %}<i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+                        {% when 'linkedin' %}<i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                        {% when 'youtube' %}<i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                        {% when 'tiktok' %}<i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+                        {% when 'whatsapp' %}<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                        {% when 'snapchat' %}<i class="fa-brands fa-snapchat" aria-hidden="true"></i>
+                        {% else %}<i class="fa-solid fa-globe" aria-hidden="true"></i>
+                      {% endcase %}
+                    </a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% comment %} 2. Certificates / Badges (NO icons — title + description only) {% endcomment %}
+      {% if show_certificates and certificates.size > 0 %}
+        <div class="fl-sc-tm__section">
+          {% if certs_title != blank %}
+            <div class="fl-sc-tm__section-head">
+              {% if show_section_paw %}
+                <span class="fl-sc-tm__section-paw" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                    <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                    <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                    <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                    <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                    <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+                  </svg>
+                </span>
+              {% endif %}
+              <h2 class="fl-sc-tm__section-title">{{ certs_title }}</h2>
+            </div>
+          {% endif %}
+
+          <div class="fl-sc-tm__certs-grid">
+            {% for cert in certificates %}
+              <article class="fl-sc-tm__cert-card{% if forloop.last and certificates.size == 3 %} fl-sc-tm__cert-card--wide-mobile{% endif %}">
+                {% if cert.name != blank %}
+                  <h3 class="fl-sc-tm__cert-title">{{ cert.name }}</h3>
+                {% endif %}
+                {% if cert.description != blank %}
+                  <p class="fl-sc-tm__cert-desc">{{ cert.description }}</p>
+                {% endif %}
+                {% if cert.issuer != blank or cert.issue_date != blank %}
+                  <div class="fl-sc-tm__cert-meta">
+                    {% if cert.issuer != blank %}<span>{{ cert.issuer }}</span>{% endif %}
+                    {% if cert.issue_date != blank %}<span>{{ cert.issue_date }}</span>{% endif %}
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
         </div>
       {% endif %}
-    {% endif %}
 
-    {% if section.settings.show_social != false and service_catalog.team_member.social_links.size > 0 %}
-      {% assign social_platforms = 'website,linkedin,twitter,facebook,instagram,whatsapp,snapchat,youtube,tiktok' | split: ',' %}
-      <div class="service-catalog-social">
-        <h2>{{ 'service_catalog.contact.social' | t }}</h2>
-        <div class="service-catalog-social__links">
-          {% for platform in social_platforms %}
-            {% assign social_url = service_catalog.team_member.social_links[platform] %}
-            {% if social_url != blank %}
-              {% assign social_label = 'service_catalog.social.' | append: platform %}
-              <a href="{{ social_url }}" target="_blank" rel="noopener noreferrer">{{ social_label | t }}</a>
-            {% endif %}
-          {% endfor %}
+      {% comment %} 3. Related Services & Prices {% endcomment %}
+      {% if show_services and member.services.size > 0 %}
+        <div class="fl-sc-tm__section">
+          {% if services_title != blank %}
+            <div class="fl-sc-tm__section-head">
+              {% if show_section_paw %}
+                <span class="fl-sc-tm__section-paw" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                    <ellipse cx="4.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(-18 4.5 10.5)"/>
+                    <ellipse cx="9.2" cy="5.8" rx="2.1" ry="3" transform="rotate(-6 9.2 5.8)"/>
+                    <ellipse cx="14.8" cy="5.8" rx="2.1" ry="3" transform="rotate(6 14.8 5.8)"/>
+                    <ellipse cx="19.5" cy="10.5" rx="2.1" ry="2.8" transform="rotate(18 19.5 10.5)"/>
+                    <path d="M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z"/>
+                  </svg>
+                </span>
+              {% endif %}
+              <h2 class="fl-sc-tm__section-title">{{ services_title }}</h2>
+            </div>
+          {% endif %}
+
+          <div class="fl-sc-tm__services-grid">
+            {% for service in member.services %}
+              {% assign srv_img = service.image %}
+              {% if service.image.url != blank %}
+                {% assign srv_img = service.image.url %}
+              {% elsif service.image.src != blank %}
+                {% assign srv_img = service.image.src %}
+              {% endif %}
+              {% assign has_price = false %}
+              {% if service.formatted_price != blank or service.price != blank %}
+                {% assign has_price = true %}
+              {% endif %}
+              <a href="{{ service.url | default: '#' }}" class="fl-sc-tm__service-card">
+                <span class="fl-sc-tm__service-icon" aria-hidden="true">
+                  {% if srv_img != blank %}
+                    <img src="{{ srv_img }}" alt="{{ service.name | escape }}" loading="lazy">
+                  {% else %}
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 10.5L12 3l9 7.5"/>
+                      <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5"/>
+                      <path d="M9.5 21v-6h5v6"/>
+                    </svg>
+                  {% endif %}
+                </span>
+                <div class="fl-sc-tm__service-info">
+                  <h3 class="fl-sc-tm__service-title">{{ service.name }}</h3>
+                  {% if service.excerpt != blank %}
+                    <p class="fl-sc-tm__service-desc">{{ service.excerpt | strip_html | truncate: 90 }}</p>
+                  {% endif %}
+                </div>
+                {% if has_price %}
+                  <div class="fl-sc-tm__service-price">
+                    <span class="fl-sc-tm__service-price-prefix">{{ price_prefix }}</span>
+                    <strong class="fl-sc-tm__service-price-val">
+                      {% if service.on_sale and service.formatted_special_price != blank %}
+                        {{ service.formatted_special_price }}
+                      {% elsif service.formatted_price != blank %}
+                        {{ service.formatted_price }}
+                      {% else %}
+                        {{ service.price }} {{ shop.currency | default: 'ر.س' }}
+                      {% endif %}
+                    </strong>
+                  </div>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
         </div>
-      </div>
-    {% endif %}
+      {% endif %}
 
-    {% if section.settings.show_resume != false and service_catalog.team_member.resume %}
-      {% for resume_type in 'experience,education,certificates' | split: ',' %}
-        {% assign entries = service_catalog.team_member.resume[resume_type] %}
-        {% if entries.size > 0 %}{% render 'service-catalog-resume', entries: entries, resume_type: resume_type %}{% endif %}
-      {% endfor %}
-    {% endif %}
-
-    {% if section.settings.show_services != false and service_catalog.team_member.services.size > 0 %}
-      <section class="service-catalog-related">
-        <h2>{{ 'service_catalog.services.related' | t }}</h2>
-        <div class="service-catalog-inline-links">{% for service in service_catalog.team_member.services %}<a href="{{ service.url }}">{{ service.name }}</a>{% endfor %}</div>
-      </section>
-    {% endif %}
-    {% if service_catalog.team_member.services != blank %}
-      <script type="application/json" data-member-services>{{ service_catalog.team_member.services | json }}</script>
-    {% endif %}
-  </div>
-</section>
+      {% if member.services != blank %}
+        <script type="application/json" data-member-services>{{ member.services | json }}</script>
+      {% endif %}
+    </div>
+  </section>
 {% else %}
-<section class="gl-section service-catalog-section"><div class="gl-container"><p class="service-catalog-empty">{{ 'service_catalog.team.unavailable' | t }}</p></div></section>
+  <section class="gl-section service-catalog-section">
+    <div class="gl-container">
+      <p class="service-catalog-empty">{{ 'service_catalog.team.unavailable' | t | default: 'بيانات العضو غير متاحة حالياً' }}</p>
+    </div>
+  </section>
 {% endif %}
+
+<style>
+  #fl-sc-tm-{{ section_id }} {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--fl-tm-bg, #F9F9FA);
+    padding: 24px 0 48px;
+    font-family: var(--font-body, 'Marhey', sans-serif);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bg-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bg-media img,
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bg-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  #fl-sc-tm-{{ section_id }}.fl-sc-tm--full_width .fl-sc-tm__inner {
+    max-width: 100%;
+  }
+
+  /* 1. Profile Card (Mobile First) */
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__profile-card {
+    background-color: var(--fl-tm-card-bg);
+    border-radius: 40px;
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__photo-wrap {
+    width: 100%;
+    max-width: 343px;
+    height: 360px;
+    border-radius: 170px 170px 32px 32px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: var(--fl-tm-icon-bg);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__details {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: start;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__name {
+    margin: 0;
+    color: var(--fl-tm-title);
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__role {
+    margin: 0;
+    color: var(--fl-tm-muted);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stat {
+    min-width: 112px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background-color: #F1F8FE;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stat--accent {
+    background-color: color-mix(in srgb, var(--fl-tm-paw, #FED102) 24%, #FFFFFF);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stat-num {
+    color: var(--fl-tm-title);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stat-num--text {
+    font-size: 16px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__stat-lbl {
+    color: var(--fl-tm-text);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio-label {
+    margin: 0;
+    color: var(--fl-tm-title);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio {
+    margin: 0;
+    color: var(--fl-tm-text);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio p {
+    margin: 0 0 8px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio p:last-child {
+    margin-bottom: 0;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__highlights {
+    margin: 0;
+    padding-inline-start: 20px;
+    color: var(--fl-tm-text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background-color: var(--fl-tm-icon-bg);
+    color: var(--fl-tm-title);
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    height: 52px;
+    padding-inline: 28px 6px;
+    padding-block: 6px;
+    gap: 10px;
+    border-radius: 40px;
+    background-color: var(--fl-tm-btn-bg);
+    color: var(--fl-tm-btn-text);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.97);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--fl-tm-btn-icon-bg);
+    color: var(--fl-tm-btn-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta-icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta-icon i {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__social {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__social-label {
+    font-size: 14px;
+    color: var(--fl-tm-muted);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__social-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fl-tm-social);
+    font-size: 18px;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__social-link:hover {
+    opacity: 0.7;
+  }
+
+  /* Section Headings */
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__section-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__section-paw {
+    color: var(--fl-tm-paw);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__section-title {
+    margin: 0;
+    color: var(--fl-tm-title);
+    font-family: var(--font-heading, var(--font-body, 'Marhey', sans-serif));
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* 2. Certificates / Badges Grid (NO icons) */
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__certs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-card {
+    background-color: var(--fl-tm-card-bg);
+    border-radius: 28px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: start;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-card--wide-mobile {
+    grid-column: 1 / -1;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-title {
+    margin: 0;
+    color: var(--fl-tm-title);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-desc {
+    margin: 0;
+    color: var(--fl-tm-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--fl-tm-muted);
+    opacity: 0.85;
+  }
+
+  /* 3. Services Grid */
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-card {
+    background-color: var(--fl-tm-card-bg);
+    border-radius: 28px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    text-decoration: none;
+    text-align: start;
+    transition: transform 0.25s ease;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-card:hover {
+    transform: translateY(-2px);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--fl-tm-icon-bg);
+    color: var(--fl-tm-icon-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-title {
+    margin: 0;
+    color: var(--fl-tm-title);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-desc {
+    margin: 0;
+    color: var(--fl-tm-muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-price-prefix {
+    font-size: 12px;
+    color: var(--fl-tm-muted);
+  }
+
+  #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-price-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--fl-tm-title);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* Desktop (Matches Figma Sitter Profile 279:813) */
+  @media (min-width: 1024px) {
+    #fl-sc-tm-{{ section_id }} {
+      padding: 64px 0 88px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__inner {
+      gap: 64px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__profile-card {
+      flex-direction: row-reverse;
+      align-items: center;
+      padding: 40px;
+      gap: 48px;
+    }
+
+    #fl-sc-tm-{{ section_id }}[dir="ltr"] .fl-sc-tm__profile-card {
+      flex-direction: row;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__photo-wrap {
+      width: 380px;
+      max-width: 380px;
+      height: 460px;
+      border-radius: 190px 190px 32px 32px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__details {
+      gap: 20px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__name {
+      font-size: 40px;
+      line-height: 1.4;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__bio {
+      font-size: 16px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta {
+      height: 56px;
+      padding-inline: 32px 6px;
+      padding-block: 10px;
+      font-size: 16px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__cta-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__section {
+      gap: 28px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__section-title {
+      font-size: 32px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__certs-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-card {
+      padding: 28px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-card--wide-mobile {
+      grid-column: auto;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__cert-title {
+      font-size: 20px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 28px;
+      gap: 18px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-icon {
+      width: 60px;
+      height: 60px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-title {
+      font-size: 20px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-desc {
+      font-size: 14px;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-price {
+      text-align: end;
+      align-items: flex-end;
+    }
+
+    #fl-sc-tm-{{ section_id }} .fl-sc-tm__service-price-val {
+      font-size: 24px;
+    }
+  }
+</style>
 
 {% schema %}
 {
-    "name": {
-        "en": "Team Member",
-        "ar": "عضو الفريق"
+  "name": {
+    "en": "Fluffy — Team Member Profile",
+    "ar": "فلافي — ملف عضو الفريق"
+  },
+  "slug": "service-catalog-team-member",
+  "category": "service-catalog",
+  "preview": "",
+  "page_types": ["team-member"],
+  "reusable": false,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Layout",
+      "content_ar": "تخطيط القسم"
     },
-    "category": "service-catalog",
-    "reusable": false,
-    "page_types": [
-        "team-member"
-    ],
-    "settings": [
-        {
-            "type": "checkbox",
-            "id": "show_image",
-            "label": "Show member image",
-            "label_ar": "إظهار صورة العضو",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_contact",
-            "label": "Show contact details",
-            "label_ar": "إظهار بيانات التواصل",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_social",
-            "label": "Show social links",
-            "label_ar": "إظهار روابط التواصل الاجتماعي",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_resume",
-            "label": "Show resume",
-            "label_ar": "إظهار السيرة الذاتية",
-            "default": true
-        },
-        {
-            "type": "checkbox",
-            "id": "show_services",
-            "label": "Show services",
-            "label_ar": "إظهار الخدمات",
-            "default": true
-        }
-    ],
-    "defaults": {
-        "show_image": true,
-        "show_contact": true,
-        "show_social": true,
-        "show_resume": true,
-        "show_services": true
+    {
+      "id": "section_width",
+      "type": "select",
+      "label": "Section Width",
+      "label_ar": "عرض القسم",
+      "default": "container",
+      "options": [
+        { "value": "container", "label": "Container", "label_ar": "حاوية محددة" },
+        { "value": "full_width", "label": "Full Width", "label_ar": "عرض كامل" }
+      ]
+    },
+    {
+      "id": "show_image",
+      "type": "checkbox",
+      "label": "Show Member Image",
+      "label_ar": "إظهار صورة العضو",
+      "default": true
+    },
+    {
+      "id": "show_contact",
+      "type": "checkbox",
+      "label": "Show Contact Details",
+      "label_ar": "إظهار بيانات التواصل",
+      "default": true
+    },
+    {
+      "id": "show_social",
+      "type": "checkbox",
+      "label": "Show Social Links",
+      "label_ar": "إظهار روابط التواصل الاجتماعي",
+      "default": true
+    },
+    {
+      "id": "show_experience",
+      "type": "checkbox",
+      "label": "Show Experience Stats",
+      "label_ar": "إظهار بطاقة سنوات الخبرة",
+      "default": true
+    },
+    {
+      "id": "show_section_paw",
+      "type": "checkbox",
+      "label": "Show Icon Beside Section Titles",
+      "label_ar": "إظهار أيقونة البصمة بجانب عناوين الأقسام",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors & Background",
+      "content_ar": "الألوان والخلفية"
+    },
+    {
+      "id": "use_custom_colors",
+      "type": "checkbox",
+      "label": "Use Custom Colors",
+      "label_ar": "استخدام ألوان مخصصة",
+      "default": false
+    },
+    {
+      "id": "section_bg_type",
+      "type": "select",
+      "label": "Section Background Type",
+      "label_ar": "نوع خلفية القسم",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None", "label_ar": "بدون" },
+        { "value": "color", "label": "Color", "label_ar": "لون" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" },
+        { "value": "video", "label": "Video", "label_ar": "فيديو" }
+      ]
+    },
+    {
+      "id": "section_bg",
+      "type": "color",
+      "label": "Section Background Color",
+      "label_ar": "لون خلفية القسم",
+      "default": "#F9F9FA",
+      "visible_if": "{{ section.settings.section_bg_type == 'color' }}"
+    },
+    {
+      "id": "section_bg_image",
+      "type": "image",
+      "label": "Section Background Image",
+      "label_ar": "صورة خلفية القسم",
+      "visible_if": "{{ section.settings.section_bg_type == 'image' }}"
+    },
+    {
+      "id": "section_bg_video",
+      "type": "text",
+      "label": "Section Background Video URL (MP4/WebM)",
+      "label_ar": "رابط فيديو الخلفية (MP4/WebM)",
+      "default": "",
+      "visible_if": "{{ section.settings.section_bg_type == 'video' }}"
+    },
+    {
+      "id": "card_bg",
+      "type": "color",
+      "label": "Cards Background Color",
+      "label_ar": "لون خلفية البطاقات",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "title_color",
+      "type": "color",
+      "label": "Titles Color",
+      "label_ar": "لون العناوين",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "text_color",
+      "type": "color",
+      "label": "Body Text Color",
+      "label_ar": "لون النص الأساسي",
+      "default": "#43464C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "muted_color",
+      "type": "color",
+      "label": "Muted Text Color",
+      "label_ar": "لون النص الثانوي",
+      "default": "#575B62",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "paw_color",
+      "type": "color",
+      "label": "Section Title Icon Color",
+      "label_ar": "لون أيقونة عنوان القسم",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "social_color",
+      "type": "color",
+      "label": "Social Icons Color",
+      "label_ar": "لون أيقونات التواصل الاجتماعي",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Profile Labels & CTA Button",
+      "content_ar": "تسميات الملف وزر التواصل"
+    },
+    {
+      "id": "bio_label",
+      "type": "text",
+      "label": "Bio Heading (EN)",
+      "label_ar": "عنوان النبذة (إنجليزي)",
+      "default": "About"
+    },
+    {
+      "id": "bio_label_ar",
+      "type": "text",
+      "label": "Bio Heading (AR)",
+      "label_ar": "عنوان النبذة (عربي)",
+      "default": "نبذة عنه"
+    },
+    {
+      "id": "follow_label",
+      "type": "text",
+      "label": "Follow Label (EN)",
+      "label_ar": "عنوان روابط السوشيال (إنجليزي)",
+      "default": "Follow on"
+    },
+    {
+      "id": "follow_label_ar",
+      "type": "text",
+      "label": "Follow Label (AR)",
+      "label_ar": "عنوان روابط السوشيال (عربي)",
+      "default": "تابعه على"
+    },
+    {
+      "id": "cta_text",
+      "type": "text",
+      "label": "CTA Button Text (EN)",
+      "label_ar": "نص زر التواصل (إنجليزي)",
+      "default": "Contact Us"
+    },
+    {
+      "id": "cta_text_ar",
+      "type": "text",
+      "label": "CTA Button Text (AR)",
+      "label_ar": "نص زر التواصل (عربي)",
+      "default": "تواصل معنا"
+    },
+    {
+      "id": "cta_url",
+      "type": "url",
+      "label": "CTA Button Link",
+      "label_ar": "رابط زر التواصل",
+      "default": "/contact-us"
+    },
+    {
+      "id": "btn_bg_color",
+      "type": "color",
+      "label": "Button Background Color",
+      "label_ar": "لون خلفية الزر",
+      "default": "#FED102",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_text_color",
+      "type": "color",
+      "label": "Button Text Color",
+      "label_ar": "لون نص الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_icon_type",
+      "type": "select",
+      "label": "Button Icon Type",
+      "label_ar": "نوع أيقونة الزر",
+      "default": "svg",
+      "options": [
+        { "value": "svg", "label": "SVG Path", "label_ar": "مسار SVG" },
+        { "value": "icon_class", "label": "FontAwesome Class", "label_ar": "كلاس FontAwesome" },
+        { "value": "image", "label": "Image", "label_ar": "صورة" }
+      ]
+    },
+    {
+      "id": "btn_icon_svg_path",
+      "type": "textarea",
+      "label": "Button Icon SVG Path (d attribute)",
+      "label_ar": "مسار SVG لأيقونة الزر (d)",
+      "default": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+      "visible_if": "{{ section.settings.btn_icon_type == 'svg' }}"
+    },
+    {
+      "id": "btn_icon_class",
+      "type": "text",
+      "label": "Button Icon FontAwesome Class",
+      "label_ar": "كلاس FontAwesome لأيقونة الزر",
+      "default": "fa-solid fa-paw",
+      "visible_if": "{{ section.settings.btn_icon_type == 'icon_class' }}"
+    },
+    {
+      "id": "btn_icon_image",
+      "type": "image",
+      "label": "Button Icon Image",
+      "label_ar": "صورة أيقونة الزر",
+      "visible_if": "{{ section.settings.btn_icon_type == 'image' }}"
+    },
+    {
+      "id": "btn_icon_bg_color",
+      "type": "color",
+      "label": "Button Icon Circle Background",
+      "label_ar": "لون خلفية دائرة أيقونة الزر",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "btn_icon_color",
+      "type": "color",
+      "label": "Button Icon Color",
+      "label_ar": "لون أيقونة الزر",
+      "default": "#090A0C",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Badges & Certificates",
+      "content_ar": "الشارات والشهادات"
+    },
+    {
+      "id": "show_certificates",
+      "type": "checkbox",
+      "label": "Show Certificates Section",
+      "label_ar": "إظهار قسم الشارات والشهادات",
+      "default": true
+    },
+    {
+      "id": "certificates_title",
+      "type": "text",
+      "label": "Certificates Heading (EN)",
+      "label_ar": "عنوان قسم الشهادات (إنجليزي)",
+      "default": "Badges & Certificates",
+      "visible_if": "{{ section.settings.show_certificates == true }}"
+    },
+    {
+      "id": "certificates_title_ar",
+      "type": "text",
+      "label": "Certificates Heading (AR)",
+      "label_ar": "عنوان قسم الشهادات (عربي)",
+      "default": "الشارات والاعتمادات",
+      "visible_if": "{{ section.settings.show_certificates == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Related Services",
+      "content_ar": "الخدمات المرتبطة"
+    },
+    {
+      "id": "show_services",
+      "type": "checkbox",
+      "label": "Show Services Section",
+      "label_ar": "إظهار قسم الخدمات والأسعار",
+      "default": true
+    },
+    {
+      "id": "services_title",
+      "type": "text",
+      "label": "Services Heading (EN)",
+      "label_ar": "عنوان قسم الخدمات (إنجليزي)",
+      "default": "Services & Prices",
+      "visible_if": "{{ section.settings.show_services == true }}"
+    },
+    {
+      "id": "services_title_ar",
+      "type": "text",
+      "label": "Services Heading (AR)",
+      "label_ar": "عنوان قسم الخدمات (عربي)",
+      "default": "الخدمات والأسعار",
+      "visible_if": "{{ section.settings.show_services == true }}"
+    },
+    {
+      "id": "price_prefix",
+      "type": "text",
+      "label": "Price Prefix (EN)",
+      "label_ar": "بادئة السعر (إنجليزي)",
+      "default": "Starting from",
+      "visible_if": "{{ section.settings.show_services == true }}"
+    },
+    {
+      "id": "price_prefix_ar",
+      "type": "text",
+      "label": "Price Prefix (AR)",
+      "label_ar": "بادئة السعر (عربي)",
+      "default": "ابتداءً من",
+      "visible_if": "{{ section.settings.show_services == true }}"
+    },
+    {
+      "id": "service_icon_bg",
+      "type": "color",
+      "label": "Service Icon Background",
+      "label_ar": "خلفية أيقونة الخدمة",
+      "default": "#E1F0FD",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
+    },
+    {
+      "id": "service_icon_color",
+      "type": "color",
+      "label": "Service Icon Color",
+      "label_ar": "لون أيقونة الخدمة",
+      "default": "#052846",
+      "visible_if": "{{ section.settings.use_custom_colors == true }}"
     }
+  ],
+  "defaults": {
+    "section_width": "container",
+    "show_image": true,
+    "show_contact": true,
+    "show_social": true,
+    "show_experience": true,
+    "show_section_paw": true,
+    "use_custom_colors": false,
+    "section_bg_type": "none",
+    "section_bg": "#F9F9FA",
+    "section_bg_video": "",
+    "card_bg": "#FFFFFF",
+    "title_color": "#052846",
+    "text_color": "#43464C",
+    "muted_color": "#575B62",
+    "paw_color": "#FED102",
+    "social_color": "#052846",
+    "bio_label": "About",
+    "bio_label_ar": "نبذة عنه",
+    "follow_label": "Follow on",
+    "follow_label_ar": "تابعه على",
+    "cta_text": "Contact Us",
+    "cta_text_ar": "تواصل معنا",
+    "cta_url": "/contact-us",
+    "btn_bg_color": "#FED102",
+    "btn_text_color": "#090A0C",
+    "btn_icon_type": "svg",
+    "btn_icon_svg_path": "M12 11.2c-3.7 0-6.2 3.1-6.2 5.8 0 2.2 1.8 3.6 3.8 3.6 1 0 1.7-.6 2.4-.6s1.4.6 2.4.6c2 0 3.8-1.4 3.8-3.6 0-2.7-2.5-5.8-6.2-5.8z",
+    "btn_icon_class": "fa-solid fa-paw",
+    "btn_icon_bg_color": "#FFFFFF",
+    "btn_icon_color": "#090A0C",
+    "show_certificates": true,
+    "certificates_title": "Badges & Certificates",
+    "certificates_title_ar": "الشارات والاعتمادات",
+    "show_services": true,
+    "services_title": "Services & Prices",
+    "services_title_ar": "الخدمات والأسعار",
+    "price_prefix": "Starting from",
+    "price_prefix_ar": "ابتداءً من",
+    "service_icon_bg": "#E1F0FD",
+    "service_icon_color": "#052846"
+  }
 }
 {% endschema %}
